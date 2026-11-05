@@ -1,3 +1,5 @@
+![Firebreak](firebreak-icon.png)
+
 # Firebreak
 
 A source-only Result/diagnostics layer for building **incremental Roslyn source generators**.
@@ -31,3 +33,7 @@ zip/combine behaviours this design needs.
 ```sh
 nix-shell shell.nix --run 'dotnet build src/Firebreak/Firebreak.csproj'
 ```
+
+## Attributions
+
+[Fireproof icons created by Magnific](https://www.flaticon.com/free-icons/fireproof)
