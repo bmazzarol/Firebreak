@@ -1,0 +1,16 @@
+<Project>
+  <!--
+    Source-only delivery hook.
+
+    Consumers that use Firebreak as a copied source layer can include this file
+    from a package's build/ directory. For the monorepo integration, this is the
+    starting point for wiring Firebreak.cs into Roslyn generator projects.
+  -->
+  <PropertyGroup>
+    <FirebreakSourceOnly>true</FirebreakSourceOnly>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="$(MSBuildThisFileDirectory)../src/Firebreak/Firebreak.cs" />
+  </ItemGroup>
+</Project>

@@ -24,9 +24,9 @@ failure — a firebreak, not a wildfire.
 
 ## Status
 
-Scaffold only. The API is under design discussion; nothing in `src/` is shipped
-yet. A validated spike (2026-10) proved the caching, diagnostics-location, and
-zip/combine behaviours this design needs.
+Core v1 API is implemented in `src/Firebreak/Firebreak.cs`, with a local smoke
+test in `src/Firebreak.Tests/`. The API is still moving toward the real
+monorepo integration; no shipped NuGet package yet.
 
 ## Dev
 
