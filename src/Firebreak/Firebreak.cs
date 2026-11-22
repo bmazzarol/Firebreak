@@ -3,6 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Linq;
+using System.Text;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.Text;
 
@@ -99,6 +100,14 @@ public sealed record Err<T>(EquatableArray<GenerationError> Errors) : Result<T>
 /// </summary>
 public static class FirebreakPipeline
 {
+    public static Result<T> Ok<T>(T value) => new Ok<T>(value);
+
+    public static Result<T> Err<T>(GenerationError error) =>
+        new Err<T>(EquatableArray<GenerationError>.Create(error));
+
+    public static Result<T> Err<T>(IEnumerable<GenerationError> errors) =>
+        new Err<T>(EquatableArray<GenerationError>.Create(errors));
+
     /// <summary>
     /// Creates a located failure from a descriptor and syntax node.
     /// </summary>
@@ -175,7 +184,8 @@ public sealed record GenerationError(
     DiagnosticDescriptor Descriptor,
     string Message,
     SyntaxTree? Tree,
-    TextSpan Span)
+    TextSpan Span,
+    ImmutableArray<string> MessageArgs = default)
 {
     public static GenerationError At(
         DiagnosticDescriptor descriptor,
@@ -183,8 +193,24 @@ public sealed record GenerationError(
         SyntaxNode? node)
     {
         return node == null
-            ? new GenerationError(descriptor, message, null, default)
-            : new GenerationError(descriptor, message, node.SyntaxTree, node.Span);
+            ? new GenerationError(descriptor, message, null, default, ImmutableArray<string>.Empty)
+            : new GenerationError(descriptor, message, node.SyntaxTree, node.Span, ImmutableArray<string>.Empty);
+    }
+
+    public static GenerationError At(
+        DiagnosticDescriptor descriptor,
+        string message,
+        SyntaxNode? node,
+        ImmutableArray<string> messageArgs)
+    {
+        return node == null
+            ? new GenerationError(descriptor, message, null, default, messageArgs)
+            : new GenerationError(descriptor, message, node.SyntaxTree, node.Span, messageArgs);
+    }
+
+    public GenerationError WithMessageArgs(params string[] messageArgs)
+    {
+        return new GenerationError(Descriptor, Message, Tree, Span, messageArgs.ToImmutableArray());
     }
 
     public static GenerationError FromException(
@@ -198,7 +224,44 @@ public sealed record GenerationError(
     public Diagnostic ToDiagnostic()
     {
         var location = Tree == null ? Location.None : Tree.GetLocation(Span);
-        return Diagnostic.Create(Descriptor, location, Message);
+        return Diagnostic.Create(
+            Descriptor,
+            location,
+            MessageArgs.Length == 0 ? Message : MessageArgs.ToArray());
+    }
+}
+
+/// <summary>
+/// Static helpers for Roslyn source-generator output callbacks.
+/// </summary>
+public static class FirebreakSourceOutputExtensions
+{
+    public static void ReportDiagnostics<T>(this SourceProductionContext context, Result<T> result)
+    {
+        if (result is Err<T> error)
+        {
+            foreach (var diagnostic in error.ToDiagnostics())
+            {
+                context.ReportDiagnostic(diagnostic);
+            }
+        }
+    }
+
+    public static void AddSourceOrReport(this SourceProductionContext context, string hintName, Result<string> result)
+    {
+        if (result is Ok<string> ok)
+        {
+            context.AddSource(hintName, SourceText.From(ok.Value ?? string.Empty, Encoding.UTF8));
+            return;
+        }
+
+        if (result is Err<string> error)
+        {
+            foreach (var diagnostic in error.ToDiagnostics())
+            {
+                context.ReportDiagnostic(diagnostic);
+            }
+        }
     }
 }
 
