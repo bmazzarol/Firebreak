@@ -22,6 +22,42 @@ failure — a firebreak, not a wildfire.
 - No opinionated combinators — only what real dogfooding on
   [Cutout](https://github.com/bmazzarol/Cutout) and [Tuxedo](https://github.com/bmazzarol/Tuxedo) demands.
 
+## Usage pattern
+
+Use `Result<T>` monadically inside the generator pipeline, then unwrap only at
+clear boundaries: source output, diagnostic reporting, tests, or fallback
+rendering.
+
+Typical pipeline:
+
+```csharp
+var result = FirebreakPipeline
+    .Capture(() => ParseTemplate(template))
+    .Map(analysis => analysis.GetSymbols())
+    .Map(render);
+
+context.AddSourceOrReport("Generated.cs", result);
+```
+
+Unwrap helpers:
+
+```csharp
+result.Match(value => Render(value), errors => "/* failed */");
+
+if (result.Try(out var value))
+{
+    Emit(value);
+}
+
+var value = result.UnwrapOr(defaultValue);
+var rendered = result.UnwrapOrElse(errors => Fallback(errors));
+```
+
+Use `Unwrap()` only when failure should loudly throw, for tests or trusted
+boundary code. Inside incremental generators, prefer `AddSourceOrReport`,
+`Report`, `Partition`, `Zip`, and `Match` so failures become diagnostics instead
+of `AD0001`.
+
 ## Status
 
 Core v1 API is implemented in `src/Firebreak/Firebreak.cs`, with a local smoke
