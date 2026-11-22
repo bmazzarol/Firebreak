@@ -4,7 +4,10 @@ using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Linq;
 using System.Text;
+using System.Threading;
 using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
+using Microsoft.CodeAnalysis.Diagnostics;
 using Microsoft.CodeAnalysis.Text;
 
 namespace Firebreak;
@@ -122,6 +125,100 @@ public static class FirebreakPipeline
     public static Result<T> Fail<T>(DiagnosticDescriptor descriptor, string message)
     {
         return new Err<T>(EquatableArray<GenerationError>.Create(GenerationError.At(descriptor, message, null)));
+    }
+
+    /// <summary>
+    /// Captures a synchronous stage as a Result. Exceptions become located Err
+    /// values; LocatedFailureException preserves already-located errors.
+    /// </summary>
+    public static Result<T> Capture<T>(
+        Func<T> action,
+        SyntaxNode? origin = null,
+        DiagnosticDescriptor? fallbackDescriptor = null)
+    {
+        try
+        {
+            return new Ok<T>(action());
+        }
+        catch (LocatedFailureException located)
+        {
+            return new Err<T>(EquatableArray<GenerationError>.Create(located.Error));
+        }
+        catch (Exception ex)
+        {
+            return new Err<T>(
+                EquatableArray<GenerationError>.Create(
+                    GenerationError.FromException(
+                        fallbackDescriptor ?? FirebreakDescriptors.InternalError,
+                        ex,
+                        origin
+                    )
+                )
+            );
+        }
+    }
+
+    /// <summary>
+    /// Splits results into values that succeeded and errors that failed. This is
+    /// the key helper for generators where one bad input should not sink the
+    /// whole output.
+    /// </summary>
+    public static PartitionedResult<T> Partition<T>(IEnumerable<Result<T>> results)
+    {
+        var values = new List<T>();
+        var errors = new List<GenerationError>();
+
+        foreach (var result in results)
+        {
+            if (result is Ok<T> ok)
+            {
+                values.Add(ok.Value);
+            }
+            else if (result is Err<T> error)
+            {
+                errors.AddRange(error.Errors);
+            }
+        }
+
+        return new PartitionedResult<T>(
+            values.ToImmutableArray(),
+            EquatableArray<GenerationError>.Create(errors)
+        );
+    }
+
+    /// <summary>
+    /// Merges many same-type Results. If all succeed, the first value wins. If
+    /// any fail, every collected error is preserved.
+    /// </summary>
+    public static Result<T> CombineMany<T>(IEnumerable<Result<T>> results)
+    {
+        Result<T>? firstOk = null;
+        var errors = new List<GenerationError>();
+
+        foreach (var result in results)
+        {
+            if (result is Ok<T> ok)
+            {
+                firstOk ??= ok;
+            }
+            else if (result is Err<T> error)
+            {
+                errors.AddRange(error.Errors);
+            }
+        }
+
+        if (errors.Count == 0)
+        {
+            return firstOk ?? new Err<T>(EquatableArray<GenerationError>.Create(
+                GenerationError.At(
+                    FirebreakDescriptors.InternalError,
+                    "No result supplied to CombineMany.",
+                    null
+                )
+            ));
+        }
+
+        return new Err<T>(EquatableArray<GenerationError>.Create(errors));
     }
 
     /// <summary>
@@ -262,6 +359,256 @@ public static class FirebreakSourceOutputExtensions
                 context.ReportDiagnostic(diagnostic);
             }
         }
+    }
+}
+
+/// <summary>
+/// Convenience overloads for incremental Roslyn provider pipelines.
+/// </summary>
+public static class IncrementalValuesProviderExtensions
+{
+    public static IncrementalValuesProvider<Result<U>> Select<TIn, U>(
+        this IncrementalValuesProvider<Result<TIn>> source,
+        Func<TIn, U> selector,
+        Func<TIn, SyntaxNode>? originSelector = null,
+        DiagnosticDescriptor? fallbackDescriptor = null)
+    {
+        return source.Select((result, _) => result.Map(selector, originSelector, fallbackDescriptor));
+    }
+}
+
+/// <summary>
+/// The result of splitting a collection of Result values into good values and
+/// collected errors. This is the pattern needed for "one bad item does not sink
+/// the good items".
+/// </summary>
+public sealed record PartitionedResult<T>(
+    ImmutableArray<T> Values,
+    EquatableArray<GenerationError> Errors);
+
+/// <summary>
+/// Reporting helpers for diagnostic analyzers.
+/// </summary>
+public static class FirebreakAnalysisContextExtensions
+{
+    public static void Report<T>(this SyntaxNodeAnalysisContext context, Result<T> result)
+    {
+        if (result is Err<T> error)
+        {
+            foreach (var diagnostic in error.ToDiagnostics())
+            {
+                context.ReportDiagnostic(diagnostic);
+            }
+        }
+    }
+
+    public static void Report<T>(this OperationAnalysisContext context, Result<T> result)
+    {
+        if (result is Err<T> error)
+        {
+            foreach (var diagnostic in error.ToDiagnostics())
+            {
+                context.ReportDiagnostic(diagnostic);
+            }
+        }
+    }
+
+    public static void Report<T>(this CompilationAnalysisContext context, Result<T> result)
+    {
+        if (result is Err<T> error)
+        {
+            foreach (var diagnostic in error.ToDiagnostics())
+            {
+                context.ReportDiagnostic(diagnostic);
+            }
+        }
+    }
+}
+
+/// <summary>
+/// Safe semantic-model accessors that turn common null-forcing failures into
+/// located diagnostics instead of generator crashes.
+/// </summary>
+public static class FirebreakSemanticHelpers
+{
+    public static Result<TSymbol> GetDeclaredSymbol<TSymbol>(
+        SyntaxNode node,
+        SemanticModel semanticModel,
+        CancellationToken cancellationToken,
+        DiagnosticDescriptor? fallbackDescriptor = null)
+        where TSymbol : ISymbol
+    {
+        var symbol = semanticModel.GetDeclaredSymbol(node, cancellationToken);
+        if (symbol is TSymbol typed)
+        {
+            return new Ok<TSymbol>(typed);
+        }
+
+        return new Err<TSymbol>(
+            EquatableArray<GenerationError>.Create(
+                GenerationError.At(
+                    fallbackDescriptor ?? FirebreakDescriptors.InternalError,
+                    "Could not resolve the declared symbol for the target node.",
+                    node
+                )
+            )
+        );
+    }
+
+    public static Result<ITypeSymbol> GetTypeInfo(
+        SyntaxNode node,
+        SemanticModel semanticModel,
+        CancellationToken cancellationToken,
+        DiagnosticDescriptor? fallbackDescriptor = null)
+    {
+        var typeInfo = semanticModel.GetTypeInfo(node, cancellationToken);
+        if (typeInfo.Type != null)
+        {
+            return new Ok<ITypeSymbol>(typeInfo.Type);
+        }
+
+        return new Err<ITypeSymbol>(
+            EquatableArray<GenerationError>.Create(
+                GenerationError.At(
+                    fallbackDescriptor ?? FirebreakDescriptors.InternalError,
+                    "Could not resolve the type of the target expression.",
+                    node
+                )
+            )
+        );
+    }
+
+    public static Result<object?> GetConstantValue(
+        ExpressionSyntax expression,
+        SemanticModel semanticModel,
+        CancellationToken cancellationToken,
+        DiagnosticDescriptor? fallbackDescriptor = null)
+    {
+        var constant = semanticModel.GetConstantValue(expression, cancellationToken);
+        if (constant.HasValue)
+        {
+            return new Ok<object?>(constant.Value);
+        }
+
+        return new Err<object?>(
+            EquatableArray<GenerationError>.Create(
+                GenerationError.At(
+                    fallbackDescriptor ?? FirebreakDescriptors.InternalError,
+                    "Expected a compile-time constant value.",
+                    expression
+                )
+            )
+        );
+    }
+}
+
+/// <summary>
+/// Attribute extraction helpers. These avoid the common AD0001 pattern where
+/// attribute argument code uses Single/! without validating the syntax first.
+/// </summary>
+public static class FirebreakAttributeHelpers
+{
+    public static Result<AttributeSyntax> TryGetAttribute(
+        SyntaxNode node,
+        string attributeName,
+        DiagnosticDescriptor? fallbackDescriptor = null)
+    {
+        var attribute = node.DescendantNodes()
+            .OfType<AttributeSyntax>()
+            .FirstOrDefault(a =>
+                a.Name.ToString() == attributeName ||
+                a.Name.ToString().EndsWith("." + attributeName, StringComparison.Ordinal));
+
+        if (attribute == null)
+        {
+            return new Err<AttributeSyntax>(
+                EquatableArray<GenerationError>.Create(
+                    GenerationError.At(
+                        fallbackDescriptor ?? FirebreakDescriptors.InternalError,
+                        $"Missing attribute: {attributeName}.",
+                        node
+                    )
+                )
+            );
+        }
+
+        return new Ok<AttributeSyntax>(attribute);
+    }
+
+    public static Result<AttributeArgumentSyntax> TryGetArgument(
+        AttributeSyntax attribute,
+        int index,
+        DiagnosticDescriptor? fallbackDescriptor = null)
+    {
+        if (attribute.ArgumentList == null)
+        {
+            return new Err<AttributeArgumentSyntax>(
+                EquatableArray<GenerationError>.Create(
+                    GenerationError.At(
+                        fallbackDescriptor ?? FirebreakDescriptors.InternalError,
+                        "Attribute has no arguments.",
+                        attribute
+                    )
+                )
+            );
+        }
+
+        var arguments = attribute.ArgumentList.Arguments;
+        if (index < 0 || index >= arguments.Count)
+        {
+            return new Err<AttributeArgumentSyntax>(
+                EquatableArray<GenerationError>.Create(
+                    GenerationError.At(
+                        fallbackDescriptor ?? FirebreakDescriptors.InternalError,
+                        $"Attribute argument {index} is missing.",
+                        attribute
+                    )
+                )
+            );
+        }
+
+        return new Ok<AttributeArgumentSyntax>(arguments[index]);
+    }
+
+    public static Result<string> GetConstantStringArgument(
+        AttributeSyntax attribute,
+        int index,
+        SemanticModel semanticModel,
+        CancellationToken cancellationToken,
+        DiagnosticDescriptor? fallbackDescriptor = null)
+    {
+        var argument = FirebreakAttributeHelpers.TryGetArgument(attribute, index, fallbackDescriptor);
+        if (argument is Err<AttributeArgumentSyntax> error)
+        {
+            return new Err<string>(error.Errors);
+        }
+
+        var value = FirebreakSemanticHelpers.GetConstantValue(
+            ((Ok<AttributeArgumentSyntax>)argument).Value.Expression,
+            semanticModel,
+            cancellationToken,
+            fallbackDescriptor);
+
+        if (value is Err<object?> constantError)
+        {
+            return new Err<string>(constantError.Errors);
+        }
+
+        var constant = ((Ok<object?>)value).Value;
+        if (constant == null)
+        {
+            return new Err<string>(
+                EquatableArray<GenerationError>.Create(
+                    GenerationError.At(
+                        fallbackDescriptor ?? FirebreakDescriptors.InternalError,
+                        "Attribute argument constant value is null.",
+                        attribute
+                    )
+                )
+            );
+        }
+
+        return new Ok<string>(constant.ToString() ?? string.Empty);
     }
 }
 

@@ -3,6 +3,7 @@ using System.Linq;
 using Firebreak;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 var failures = 0;
 
@@ -75,6 +76,66 @@ Check("Combine returns left Ok when both Ok", combined is Ok<int> combinedOk && 
 var firstArray = EquatableArray<GenerationError>.Create(GenerationError.At(descriptor, "same", rootNode));
 var secondArray = EquatableArray<GenerationError>.Create(GenerationError.At(descriptor, "same", rootNode));
 Check("EquatableArray is value-equatable", firstArray.Equals(secondArray) && firstArray.GetHashCode() == secondArray.GetHashCode());
+
+var captured = FirebreakPipeline.Capture<int>(
+    () => throw new InvalidOperationException("capture boom"),
+    rootNode,
+    descriptor);
+Check("Capture turns exception into Err", captured is Err<int>);
+
+var locatedCapture = FirebreakPipeline.Capture<int>(
+    () => throw new LocatedFailureException(GenerationError.At(descriptor, "explicit located", rootNode)),
+    rootNode,
+    descriptor);
+Check("Capture preserves LocatedFailureException", locatedCapture is Err<int> locatedErr && locatedErr.Errors.Count == 1);
+
+var partitioned = FirebreakPipeline.Partition<int>(new[]
+{
+    FirebreakPipeline.Ok<int>(1),
+    FirebreakPipeline.Fail<int>(descriptor, "bad", rootNode),
+    FirebreakPipeline.Ok<int>(2)
+});
+Check("Partition keeps good values", partitioned.Values.Length == 2 && partitioned.Errors.Count == 1);
+
+var combinedMany = FirebreakPipeline.CombineMany<int>(new[]
+{
+    FirebreakPipeline.Ok<int>(1),
+    FirebreakPipeline.Fail<int>(descriptor, "bad", rootNode)
+});
+Check("CombineMany preserves errors", combinedMany is Err<int> combinedErr && combinedErr.Errors.Count == 1);
+
+var helperTree = CSharpSyntaxTree.ParseText(@"
+using System.Text;
+
+class Foo
+{
+    [MyAttribute(""hello"")]
+    public void Bar() {}
+}
+");
+
+var helperCompilation = CSharpCompilation.Create(
+    "helpers",
+    new[] { helperTree },
+    new[] { MetadataReference.CreateFromFile(typeof(object).Assembly.Location) });
+var helperModel = helperCompilation.GetSemanticModel(helperTree);
+var classDeclaration = helperTree.GetRoot().DescendantNodes().OfType<ClassDeclarationSyntax>().First();
+var attribute = helperTree.GetRoot().DescendantNodes().OfType<AttributeSyntax>().First();
+
+var declaredSymbol = FirebreakSemanticHelpers.GetDeclaredSymbol<ITypeSymbol>(classDeclaration, helperModel, default);
+Check("GetDeclaredSymbol resolves symbols", declaredSymbol is Ok<ITypeSymbol>);
+
+var attributeFound = FirebreakAttributeHelpers.TryGetAttribute(helperTree.GetRoot(), "MyAttribute");
+Check("TryGetAttribute finds attribute", attributeFound is Ok<AttributeSyntax>);
+
+var missingAttribute = FirebreakAttributeHelpers.TryGetAttribute(helperTree.GetRoot(), "MissingAttribute");
+Check("TryGetAttribute reports missing attribute", missingAttribute is Err<AttributeSyntax>);
+
+var constantArgument = FirebreakAttributeHelpers.GetConstantStringArgument(attribute, 0, helperModel, default);
+Check("GetConstantStringArgument reads literal", constantArgument is Ok<string> arg && arg.Value == "hello");
+
+var badAttributeArgument = FirebreakAttributeHelpers.TryGetArgument(attribute, 1);
+Check("TryGetArgument reports missing argument", badAttributeArgument is Err<AttributeArgumentSyntax>);
 
 Console.WriteLine(failures == 0 ? "ALL CHECKS PASSED" : $"{failures} CHECKS FAILED");
 return failures == 0 ? 0 : 1;
