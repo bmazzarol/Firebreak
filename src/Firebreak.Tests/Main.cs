@@ -137,5 +137,34 @@ Check("GetConstantStringArgument reads literal", constantArgument is Ok<string> 
 var badAttributeArgument = FirebreakAttributeHelpers.TryGetArgument(attribute, 1);
 Check("TryGetArgument reports missing argument", badAttributeArgument is Err<AttributeArgumentSyntax>);
 
+var unwrapped = FirebreakPipeline.Ok<int>(42).Unwrap();
+Check("Unwrap returns Ok value", unwrapped == 42);
+
+var fallback = FirebreakPipeline.Fail<int>(descriptor, "bad", rootNode).UnwrapOr(-1);
+Check("UnwrapOr returns fallback", fallback == -1);
+
+var fallbackFromError = FirebreakPipeline.Fail<int>(descriptor, "bad", rootNode).UnwrapOrElse(err => err.Errors.Count);
+Check("UnwrapOrElse can inspect errors", fallbackFromError == 1);
+
+var orElse = FirebreakPipeline.Fail<int>(descriptor, "bad", rootNode).OrElse(7);
+Check("OrElse replaces Err with Ok", orElse is Ok<int> orElseOk && orElseOk.Value == 7);
+
+var match = FirebreakPipeline.Fail<int>(descriptor, "bad", rootNode).Match(v => v, err => err.Errors.Count);
+Check("Match selects Err branch", match == 1);
+
+Check("Try succeeds for Ok", FirebreakPipeline.Ok<int>(5).Try(out int okValue) && okValue == 5);
+Check("Try fails for Err without throwing", !FirebreakPipeline.Fail<int>(descriptor, "bad", rootNode).Try(out int badValue));
+
+var unwrapThrows = false;
+try
+{
+    FirebreakPipeline.Fail<int>(descriptor, "bad", rootNode).Unwrap();
+}
+catch (LocatedFailureException)
+{
+    unwrapThrows = true;
+}
+Check("Unwrap throws located failure for Err", unwrapThrows);
+
 Console.WriteLine(failures == 0 ? "ALL CHECKS PASSED" : $"{failures} CHECKS FAILED");
 return failures == 0 ? 0 : 1;

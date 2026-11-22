@@ -35,6 +35,76 @@ public abstract record Result<T>
         Func<T, SyntaxNode>? originSelector = null,
         DiagnosticDescriptor? fallbackDescriptor = null
     );
+
+    public abstract TResult Match<TResult>(
+        Func<T, TResult> onOk,
+        Func<Err<T>, TResult> onErr
+    );
+
+    public bool IsOk => this is Ok<T>;
+
+    public bool IsErr => this is Err<T>;
+
+    /// <summary>
+    /// Returns the success value, or throws a located failure when the result is
+    /// an Err. Use this only at trusted boundaries where a failure should be
+    /// surfaced loudly.
+    /// </summary>
+    public T Unwrap()
+    {
+        if (this is Ok<T> ok)
+        {
+            return ok.Value;
+        }
+
+        var error = ((Err<T>)this).Errors.FirstOrDefault();
+        if (error == null)
+        {
+            throw new InvalidOperationException("Err result has no diagnostic payload.");
+        }
+
+        throw new LocatedFailureException(error);
+    }
+
+    /// <summary>
+    /// Returns the success value, or a fallback when the result is an Err.
+    /// </summary>
+    public T UnwrapOr(T fallback)
+    {
+        return this is Ok<T> ok ? ok.Value : fallback;
+    }
+
+    /// <summary>
+    /// Returns the success value, or computes a fallback from the failure payload.
+    /// </summary>
+    public T UnwrapOrElse(Func<Err<T>, T> fallback)
+    {
+        return this is Ok<T> ok ? ok.Value : fallback((Err<T>)this);
+    }
+
+    /// <summary>
+    /// Replaces an Err with a successful fallback Result, preserving Ok unchanged.
+    /// </summary>
+    public Result<T> OrElse(T fallback)
+    {
+        return this is Ok<T> ? this : new Ok<T>(fallback);
+    }
+
+    /// <summary>
+    /// Attempts to extract the success value. Returns false without throwing for
+    /// Err values.
+    /// </summary>
+    public bool Try(out T value)
+    {
+        if (this is Ok<T> ok)
+        {
+            value = ok.Value;
+            return true;
+        }
+
+        value = default!;
+        return false;
+    }
 }
 
 /// <summary>
@@ -42,6 +112,14 @@ public abstract record Result<T>
 /// </summary>
 public sealed record Ok<T>(T Value) : Result<T>
 {
+    public override TResult Match<TResult>(
+        Func<T, TResult> onOk,
+        Func<Err<T>, TResult> onErr
+    )
+    {
+        return onOk(Value);
+    }
+
     public override Result<U> Map<U>(
         Func<T, U> selector,
         Func<T, SyntaxNode>? originSelector = null,
@@ -77,6 +155,14 @@ public sealed record Ok<T>(T Value) : Result<T>
 /// </summary>
 public sealed record Err<T>(EquatableArray<GenerationError> Errors) : Result<T>
 {
+    public override TResult Match<TResult>(
+        Func<T, TResult> onOk,
+        Func<Err<T>, TResult> onErr
+    )
+    {
+        return onErr((Err<T>)this);
+    }
+
     public override Result<U> Map<U>(
         Func<T, U> selector,
         Func<T, SyntaxNode>? originSelector = null,
