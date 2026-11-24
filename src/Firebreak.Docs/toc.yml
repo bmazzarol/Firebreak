@@ -1,0 +1,5 @@
+items:
+  - name: Getting Started
+    href: articles/getting-started.md
+  - name: Pipeline Pattern
+    href: articles/pipeline-pattern.md

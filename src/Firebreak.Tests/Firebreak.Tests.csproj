@@ -1,16 +1,10 @@
 <Project Sdk="Microsoft.NET.Sdk">
-
+  <Import Project="$([MSBuild]::GetPathOfFileAbove('Common.Test.props', '$(MSBuildThisFileDirectory)'))" />
   <PropertyGroup>
-    <TargetFramework>net8.0</TargetFramework>
-    <OutputType>Exe</OutputType>
-    <Nullable>enable</Nullable>
-    <LangVersion>12</LangVersion>
+    <RootNamespace>Firebreak.Tests</RootNamespace>
+    <NoWarn>$(NoWarn);RS2008</NoWarn>
   </PropertyGroup>
-
   <ItemGroup>
-    <ProjectReference Include="../Firebreak/Firebreak.csproj" />
-    <PackageReference Include="Microsoft.CodeAnalysis.Common" Version="4.8.0" />
-    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="4.8.0" />
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" />
   </ItemGroup>
-
 </Project>

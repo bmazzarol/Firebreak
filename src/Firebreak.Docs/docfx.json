@@ -1,0 +1,52 @@
+{
+  "metadata": [],
+  "build": {
+    "content": [
+      {
+        "files": [
+          "api/**.yml",
+          "api/index.md"
+        ]
+      },
+      {
+        "files": [
+          "articles/**.md",
+          "articles/**/toc.yml",
+          "toc.yml",
+          "*.md"
+        ]
+      }
+    ],
+    "resource": [
+      {
+        "files": [
+          "images/**"
+        ]
+      }
+    ],
+    "postProcessors": [
+      "ExtractSearchIndex"
+    ],
+    "overwrite": [
+      {
+        "files": [
+          "src/**"
+        ]
+      }
+    ],
+    "template": [
+      "default",
+      "modern"
+    ],
+    "output": "_site",
+    "globalMetadata": {
+      "_appName": "Firebreak",
+      "_appLogoPath": "images/firebreak-icon.png",
+      "_appFaviconPath": "images/firebreak-icon.png",
+      "_appFooter": "Part of <a href='https://github.com/bmazzarol'>bmazzarol</a> - built with <a href='https://dotnet.github.io/docfx'>docfx</a>",
+      "_disableBreadcrumb": true,
+      "_disableTocFilter": true,
+      "_appLogoUrl": "https://bmazzarol.github.io/bmazzarol/"
+    }
+  }
+}
