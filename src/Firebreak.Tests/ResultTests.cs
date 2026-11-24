@@ -102,6 +102,16 @@ public class ResultTests
   }
 
   [Fact]
+  public void GenerationErrorWithDefaultMessageArgsUsesMessage()
+  {
+    var error = new GenerationError(TestDescriptor, "plain message", null, default, default);
+    var diagnostic = error.ToDiagnostic();
+
+    Assert.Equal("TEST001", diagnostic.Id);
+    Assert.Contains("plain message", diagnostic.GetMessage());
+  }
+
+  [Fact]
   public void ZipCombinesOkValues()
   {
     var result = FirebreakPipeline.Zip<int, int>(1, 2);
