@@ -1,0 +1,19 @@
+{
+  "repo": "bmazzarol/Firebreak",
+  "slug": "firebreak",
+  "title": "Firebreak",
+  "tagline": "A firebreak for Roslyn source generators.",
+  "description": "Result and diagnostics helpers that keep incremental source generator failures from becoming AD0001 wildfires.",
+  "icon": "firebreak-icon.png",
+  "docsUrl": "https://bmazzarol.github.io/Firebreak",
+  "nugetUrl": "https://www.nuget.org/packages/Firebreak",
+  "topics": [
+    "csharp",
+    "roslyn",
+    "source-generator",
+    "result",
+    "diagnostics"
+  ],
+  "status": "active",
+  "websiteUrl": "https://bmazzarol.github.io/bmazzarol/Firebreak"
+}

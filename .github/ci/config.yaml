@@ -1,0 +1,39 @@
+repo: bmazzarol/Firebreak
+sync:
+  workflows:
+    - ci-build.yml
+    - check-code-format.yml
+    - check-commit-message.yml
+    - check-markdown.yml
+    - check-docs.yml
+    - build-deploy-docs.yml
+    - cd-build.yml
+    - test-reporter.yml
+  config:
+    - .github/ci/config.yaml
+    - .github/ci/README.md
+    - .github/ci/repos.json
+    - .github/ci/workflows/
+    - .github/ci/config/
+    - .github/actions/
+    - .github/dependabot.yml
+  paths:
+    - Directory.Build.props
+    - Directory.Packages.props
+    - global.json
+    - NuGet.config
+    - shell.nix
+    - .gitignore
+    - .editorconfig
+  scripts: []
+
+sonar:
+  project: bmazzarol_Firebreak
+  exclude: src/Firebreak.Tests
+
+dotnet:
+  projects:
+    - src/Firebreak/Firebreak.csproj
+    - src/Firebreak.Tests/Firebreak.Tests.csproj
+  docsProjects:
+    - src/Firebreak.Docs/Firebreak.Docs.csproj
