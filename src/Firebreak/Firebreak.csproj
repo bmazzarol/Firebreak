@@ -1,21 +1,35 @@
 <Project Sdk="Microsoft.NET.Sdk">
+    <Import Project="$([MSBuild]::GetPathOfFileAbove('Common.Release.props', '$(MSBuildThisFileDirectory)'))" />
     <PropertyGroup>
         <TargetFramework>netstandard2.0</TargetFramework>
-        <IsPackable>true</IsPackable>
-        <GenerateDocumentationFile>true</GenerateDocumentationFile>
-        <IsRoslynComponent>true</IsRoslynComponent>
+        <Title>Firebreak</Title>
+        <Description>Located failures and Result pipelines for Roslyn source generators</Description>
+        <PackageTags>Roslyn, Source Generator, Diagnostic, Result</PackageTags>
+        <PackageProjectUrl>https://bmazzarol.github.io/Firebreak</PackageProjectUrl>
+        <RepositoryUrl>https://github.com/bmazzarol/Firebreak</RepositoryUrl>
+        <PackageIcon>firebreak-icon.png</PackageIcon>
         <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
         <NoWarn>$(NoWarn);RS1035;MA0037</NoWarn>
     </PropertyGroup>
     <ItemGroup>
-        <PackageReference Include="Microsoft.CodeAnalysis.CSharp" />
-        <PackageReference Include="Microsoft.CodeAnalysis.Analyzers" PrivateAssets="all" />
+        <!--
+      Roslyn loads generator code inside the compiler process. A generator that
+      depends on Firebreak needs Firebreak.dll handed to the compiler as an
+      analyzer reference, so the library dll is packed into the analyzer folder
+      as well as the normal lib folder.
+    -->
+        <None
+            Include="$(OutputPath)\$(AssemblyName).dll"
+            Pack="true"
+            PackagePath="analyzers/dotnet/cs"
+            Visible="false"
+        />
     </ItemGroup>
     <ItemGroup>
-        <!--
-      The helper layer is packed as source under build/Firebreak so a generator
-      project can compile it directly. See build/Firebreak.props.
-    -->
-        <Content Include="*.cs" Pack="true" PackagePath="build/Firebreak" />
+        <None Include="..\..\firebreak-icon.png" Pack="true" PackagePath="\" />
+    </ItemGroup>
+    <ItemGroup>
+        <PackageReference Include="Microsoft.CodeAnalysis.CSharp" />
+        <PackageReference Include="Microsoft.CodeAnalysis.Analyzers" PrivateAssets="all" />
     </ItemGroup>
 </Project>

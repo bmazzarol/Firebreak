@@ -8,7 +8,7 @@ namespace Firebreak;
 /// </summary>
 /// <remarks>
 /// Throw this from inside a pipeline stage when the failure is known and
-/// located. <see cref="FirebreakPipeline.Capture{T}" /> and
+/// located. <c>FirebreakPipeline.Capture</c> and
 /// <see cref="Ok{T}.Map{U}" /> surface it as an <see cref="Err{T}" /> with the
 /// payload intact, instead of treating it as an internal generator bug.
 /// </remarks>

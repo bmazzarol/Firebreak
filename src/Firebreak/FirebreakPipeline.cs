@@ -50,6 +50,27 @@ public static class FirebreakPipeline
         );
 
     /// <summary>
+    /// A failure located at <paramref name="node" /> with message arguments for
+    /// the descriptor's message format.
+    /// </summary>
+    /// <param name="descriptor">The descriptor to report the failure with.</param>
+    /// <param name="message">The human readable failure message.</param>
+    /// <param name="node">The syntax node to blame.</param>
+    /// <param name="messageArgs">Arguments for the descriptor's message format.</param>
+    /// <typeparam name="T">The value type the stage would have produced.</typeparam>
+    public static Result<T> Fail<T>(
+        DiagnosticDescriptor descriptor,
+        string message,
+        SyntaxNode node,
+        ImmutableArray<string> messageArgs
+    ) =>
+        new Err<T>(
+            EquatableArray<GenerationError>.Create(
+                GenerationError.At(descriptor, message, node, messageArgs)
+            )
+        );
+
+    /// <summary>
     /// A failure with no syntax node to point at.
     /// </summary>
     /// <param name="descriptor">The descriptor to report the failure with.</param>
@@ -81,6 +102,32 @@ public static class FirebreakPipeline
         DiagnosticDescriptor? fallbackDescriptor = null
     )
     {
+        return Capture(action, origin, fallbackDescriptor, ImmutableArray<string>.Empty);
+    }
+
+    /// <summary>
+    /// Runs <paramref name="action" /> and captures whatever it produces, using
+    /// <paramref name="fallbackMessageArgs" /> for the fallback descriptor's
+    /// message format when the stage throws.
+    /// </summary>
+    /// <param name="action">The stage to run.</param>
+    /// <param name="origin">The node the stage was working on, if known.</param>
+    /// <param name="fallbackDescriptor">
+    /// The descriptor used for unexpected exceptions. Defaults to
+    /// <see cref="FirebreakDescriptors.InternalError" />.
+    /// </param>
+    /// <param name="fallbackMessageArgs">
+    /// Arguments for the fallback descriptor's message format. The exception
+    /// message is always appended as the last argument.
+    /// </param>
+    /// <typeparam name="T">The value the stage produces.</typeparam>
+    public static Result<T> Capture<T>(
+        Func<T> action,
+        SyntaxNode? origin,
+        DiagnosticDescriptor? fallbackDescriptor,
+        ImmutableArray<string> fallbackMessageArgs
+    )
+    {
         try
         {
             return new Ok<T>(action());
@@ -91,13 +138,18 @@ public static class FirebreakPipeline
         }
         catch (Exception ex)
         {
+            var args = fallbackMessageArgs.IsDefault
+                ? ImmutableArray<string>.Empty
+                : fallbackMessageArgs;
             return new Err<T>(
                 EquatableArray<GenerationError>.Create(
-                    GenerationError.FromException(
-                        fallbackDescriptor ?? FirebreakDescriptors.InternalError,
-                        ex,
-                        origin
-                    )
+                    GenerationError
+                        .FromException(
+                            fallbackDescriptor ?? FirebreakDescriptors.InternalError,
+                            ex,
+                            origin
+                        )
+                        .WithMessageArgs(args.Add(ex.Message).ToArray())
                 )
             );
         }

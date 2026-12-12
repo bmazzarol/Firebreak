@@ -21,6 +21,15 @@ public class PipelineTests
         isEnabledByDefault: true
     );
 
+    private static readonly DiagnosticDescriptor ContextDescriptor = new DiagnosticDescriptor(
+        "TEST004",
+        "Pipeline error",
+        "{0}.{1} failed: {2}",
+        "Tests",
+        DiagnosticSeverity.Error,
+        isEnabledByDefault: true
+    );
+
     [Fact(DisplayName = "Capture returns the value of a stage that succeeds")]
     public Task CaptureReturnsValue() =>
         Arrange(() => FirebreakPipeline.Capture(() => "generated", null, TestDescriptor))
@@ -68,6 +77,29 @@ public class PipelineTests
                 )
             )
             .Assert(result => result.ToDiagnostics()[0].Id == "TEST002");
+
+    [Fact(DisplayName = "a capture fallback names the declaration the stage was working on")]
+    public Task CaptureFallbackCarriesMessageArgs() =>
+        Arrange(() =>
+                CSharpSyntaxTree.ParseText(
+                    "class Widget { void Render() {} }",
+                    cancellationToken: TestContext.Current.CancellationToken
+                )
+            )
+            .Act(tree =>
+                FirebreakPipeline.Capture<int>(
+                    () => throw new InvalidOperationException("stage exploded"),
+                    tree.GetRoot(),
+                    ContextDescriptor,
+                    ImmutableArray.Create("Widget", "Render")
+                )
+            )
+            .Assert(result =>
+            {
+                var diagnostic = result.ToDiagnostics()[0];
+                Assert.Equal("Widget.Render failed: stage exploded", diagnostic.GetMessage());
+                Assert.NotEqual(Location.None, diagnostic.Location);
+            });
 
     [Fact(DisplayName = "Partition keeps the good declarations and reports the bad ones")]
     public Task PartitionKeepsGoodWork() =>
