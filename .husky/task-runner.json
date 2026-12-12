@@ -14,8 +14,8 @@
             "command": "npx",
             "args": [
                 "markdownlint-cli2",
-                "Cutout*/**/*.md",
-                "Cutout.Docs/**/*.md",
+                "src/Firebreak*/**/*.md",
+                "src/Firebreak.Docs/**/*.md",
                 "*.md",
                 "!LICENSE.md"
             ]
@@ -32,7 +32,7 @@
             "command": "dotnet",
             "args": [
                 "build",
-                "Cutout.Docs/Cutout.Docs.csproj"
+                "src/Firebreak.Docs/Firebreak.Docs.csproj"
             ]
         }
     ]
