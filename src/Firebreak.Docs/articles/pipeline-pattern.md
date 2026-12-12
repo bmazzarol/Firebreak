@@ -91,6 +91,34 @@ private static Result<TemplateParts> ReadParts(AttributeSyntax attribute)
 }
 ```
 
+## Where the squiggle goes
+
+`GenerationError` knows how to locate itself:
+
+| factory | squiggle |
+| --- | --- |
+| `At(descriptor, message, node)` | the node, in the file it came from |
+| `AtFile(descriptor, message, path, text, span)` | a span in a file that has no syntax tree |
+| `Unlocated(descriptor, message)` | nowhere, `Location.None` |
+
+Additional files never reach Roslyn as syntax trees, so a failure about one of
+them is located by path. `AtFile` works the line and character out from the file's
+text at the moment the error is created, which keeps the error a plain value —
+the incremental driver compares two errors by equality, so a payload holding a
+`SyntaxNode` or an `AdditionalText` would break incremental caching.
+
+```csharp
+var text = file.GetText(token);
+
+return GenerationError.AtFile(
+    TemplateConfigFailure,
+    "the file names a method that does not exist",
+    file.Path,
+    text,
+    new TextSpan(optionStart, optionEnd)
+);
+```
+
 ## Throwing is still allowed
 
 Stage functions may throw. Two things happen then:

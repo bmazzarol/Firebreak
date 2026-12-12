@@ -24,12 +24,19 @@ namespace Firebreak;
 /// <param name="Tree">The syntax tree the failure was located in, if any.</param>
 /// <param name="Span">The span of the node the failure is attributed to.</param>
 /// <param name="MessageArgs">Arguments for the descriptor's message format.</param>
+/// <param name="Path">The file the failure is located in, when there is no
+/// syntax tree to point at. Additional files have no syntax tree, so a failure
+/// in one of them is located by path and span.</param>
+/// <param name="Positions">The line and character of the span, worked out from
+/// the file's text when the failure is created.</param>
 public sealed record GenerationError(
     DiagnosticDescriptor Descriptor,
     string Message,
     SyntaxTree? Tree,
     TextSpan Span,
-    ImmutableArray<string> MessageArgs
+    ImmutableArray<string> MessageArgs,
+    string? Path = null,
+    LinePositionSpan? Positions = null
 )
 {
     /// <summary>
@@ -66,6 +73,61 @@ public sealed record GenerationError(
         return node is null
             ? Unlocated(descriptor, message, messageArgs)
             : new GenerationError(descriptor, message, node.SyntaxTree, node.Span, messageArgs);
+    }
+
+    /// <summary>
+    /// A failure located in a file that has no syntax tree, such as an
+    /// additional file.
+    /// </summary>
+    /// <param name="descriptor">The descriptor to report the failure with.</param>
+    /// <param name="message">The human readable failure message.</param>
+    /// <param name="path">The path of the file to blame.</param>
+    /// <param name="text">The text of that file, used to work out the line and
+    /// character of the span.</param>
+    /// <param name="span">The span inside that file to squiggle.</param>
+    /// <returns>A located <see cref="GenerationError" />.</returns>
+    public static GenerationError AtFile(
+        DiagnosticDescriptor descriptor,
+        string message,
+        string path,
+        SourceText text,
+        TextSpan span
+    )
+    {
+        return new GenerationError(
+            descriptor,
+            message,
+            null,
+            span,
+            ImmutableArray<string>.Empty,
+            path,
+            new LinePositionSpan(Position(text, span.Start), Position(text, span.End))
+        );
+    }
+
+    // Additional files never become syntax trees, so the line and character have
+    // to be worked out from the text when the failure is created. Counting here
+    // keeps the payload a plain value, which is what the incremental driver needs
+    // to compare two failures.
+    private static LinePosition Position(SourceText text, int offset)
+    {
+        var line = 0;
+        var column = 0;
+
+        for (var i = 0; i < offset && i < text.Length; i++)
+        {
+            if (text[i] == '\n')
+            {
+                line++;
+                column = 0;
+            }
+            else
+            {
+                column++;
+            }
+        }
+
+        return new LinePosition(line, column);
     }
 
     /// <summary>
@@ -126,13 +188,31 @@ public sealed record GenerationError(
     /// <returns>A new <see cref="GenerationError" /> with the same location.</returns>
     public GenerationError WithMessageArgs(params string[] messageArgs)
     {
-        return new GenerationError(Descriptor, Message, Tree, Span, messageArgs.ToImmutableArray());
+        return new GenerationError(
+            Descriptor,
+            Message,
+            Tree,
+            Span,
+            messageArgs.ToImmutableArray(),
+            Path,
+            Positions
+        );
     }
 
     /// <summary>
-    /// True when the failure can be pointed at a node.
+    /// True when the failure can be pointed at something.
     /// </summary>
-    public bool IsLocated => Tree is not null;
+    public bool IsLocated => Tree is not null || Path is not null;
+
+    private Location LocationFor()
+    {
+        if (Tree is not null)
+        {
+            return Tree.GetLocation(Span);
+        }
+
+        return Path is null ? Location.None : Location.Create(Path, Span, Positions ?? default);
+    }
 
     /// <summary>
     /// Materialises the failure as a Roslyn diagnostic.
@@ -146,7 +226,7 @@ public sealed record GenerationError(
     /// </remarks>
     public Diagnostic ToDiagnostic()
     {
-        var location = Tree is null ? Location.None : Tree.GetLocation(Span);
+        var location = LocationFor();
 
         if (!MessageArgs.IsEmpty)
         {

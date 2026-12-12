@@ -2,6 +2,7 @@ using System.Collections.Immutable;
 using Firebreak;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.Text;
 #region Example
 
 using static BunsenBurner.ArrangeActAssert;
@@ -268,6 +269,34 @@ public class OkErrTests
                     Assert.Equal("rewritten", copy.Message);
                     Assert.True(copy.IsLocated);
                     Assert.Equal("Stage failure: copy", copy.ToDiagnostic().GetMessage());
+                }
+            );
+
+    [Fact(DisplayName = "a failure in an additional file is located in that file")]
+    public Task FailuresWithoutATreeCanBeLocatedByPath() =>
+        Arrange(() =>
+                GenerationError.AtFile(
+                    TestDescriptor,
+                    "the file names a method that does not exist",
+                    "Templates/Greet.txt",
+                    SourceText.From("template_method = Templates.NotThere\nsecond line\n"),
+                    new TextSpan(16, 19)
+                )
+            )
+            .Act(error => (error, error.ToDiagnostic()))
+            .Assert(
+                (_, located) =>
+                {
+                    var diagnostic = located.Item2;
+                    var lineSpan = diagnostic.Location.GetLineSpan();
+                    Assert.True(located.Item1.IsLocated);
+                    Assert.Equal("Templates/Greet.txt", lineSpan.Path);
+                    Assert.Equal(0, lineSpan.StartLinePosition.Line);
+                    Assert.Equal(16, lineSpan.StartLinePosition.Character);
+                    Assert.Equal(
+                        "Stage failure: the file names a method that does not exist",
+                        diagnostic.GetMessage()
+                    );
                 }
             );
 
