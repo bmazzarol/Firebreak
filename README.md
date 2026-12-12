@@ -1,75 +1,105 @@
-![Firebreak](firebreak-icon.png)
-
 # Firebreak
 
-A source-only Result/diagnostics layer for building **incremental Roslyn source generators**.
+![Firebreak](src/Firebreak.Docs/images/firebreak-icon.png)
 
-## Why
+**Source generators that report failures against the offending code instead of crashing the compiler.**
 
-When a source generator throws mid-pipeline, Roslyn reports `AD0001` and silently
-drops that generator's entire output for the pass. The user sees a stack trace, not
-a compile error at their code. Firebreak makes every failure a *value* that flows
-through the pipeline and becomes a precise, located `Diagnostic` at the point of
-failure — a firebreak, not a wildfire.
+[![.NET](https://img.shields.io/badge/.NET%20Standard-2.0-blue)](https://bmazzarol.github.io/Firebreak/)
+[![NuGet](https://img.shields.io/badge/NuGet-Firebreak-green)](https://www.nuget.org/packages/Firebreak)
 
-## Shape (v1, design phase)
+## Why?
 
-- Single-file, source-only delivery (netstandard2.0, injected via a
-  `buildTransitive` props file — the PolySharp pattern).
-- `Result<T>` union with implicit conversions (`T -> Ok<T>`, `GenerationError -> Result<T>`).
-- Everything carried through the incremental pipeline is value-equatable
-  (records; `EquatableArray`; `SourceRef` instead of `SyntaxNode`/`Location`).
-- No opinionated combinators — only what real dogfooding on
-  [Cutout](https://github.com/bmazzarol/Cutout) and [Tuxedo](https://github.com/bmazzarol/Tuxedo) demands.
+A source generator that throws is reported as `AD0001 The generator ... failed with an uncaught exception`. That tells you nothing about which declaration is broken and which one is fine, and in a real project the diagnostic points at nothing you can click.
 
-## Usage pattern
+The other option is worse: `continue` on null. That is how a generator ends up emitting a `class Foo { }` with a broken name, or silently skipping a declaration because the semantic model returned null.
 
-Use `Result<T>` monadically inside the generator pipeline, then unwrap only at
-clear boundaries: source output, diagnostic reporting, tests, or fallback
-rendering.
+Firebreak is a small set of value types and helpers that let a generator express every stage of its pipeline as a value, keep the location of the failure, and let one bad declaration fail without taking the good ones with it.
 
-Typical pipeline:
+```csharp
+[Generator]
+public class MyGenerator : ISourceGenerator
+{
+    public void Execute(Compilation compilation, SourceProductionContext context)
+    {
+        var results = compilation.Root
+            .DescendantNodes()
+            .OfType<ClassDeclarationSyntax>()
+            .Select(node => Inspect(node))                      // Result<DeclarationInfo>
+            .Partition();                                       // values + located failures
+
+        context.AddSource("Generated.cs", results.Render());    // the good ones still emit
+        context.ReportDiagnostics(results);                     // the bad ones point at the code
+    }
+}
+```
+
+A failure is a value, so it survives the incremental driver, compares by value,
+and carries the syntax node it came from.
+
+## Install
+
+```shell
+dotnet add package Firebreak
+```
+
+## How it works
+
+`Result<T>` is a two-state type. `Ok<T>` holds the value, `Err<T>` holds an
+`EquatableArray<GenerationError>` where every error has a descriptor, a message
+and a syntax node location.
 
 ```csharp
 var result = FirebreakPipeline
-    .Capture(() => ParseTemplate(template))
-    .Map(analysis => analysis.GetSymbols())
-    .Map(render);
-
-context.AddSourceOrReport("Generated.cs", result);
+    .Capture(() => GetAttribute(node))
+    .Map(attribute => Parse(attribute))
+    .Map(model => Render(model))
+    .Match(
+        value => context.AddSource("Generated.cs", value),
+        errors => context.ReportDiagnostic(errors.Select(e => e.ToDiagnostic()))
+    );
 ```
 
-Unwrap helpers:
+Nothing in the chain throws. `Capture` turns an unexpected exception into an
+`Err` located at the node that was being processed, and a `LocatedFailureException`
+keeps its own located payload.
 
-```csharp
-result.Match(value => Render(value), errors => "/* failed */");
+## API
 
-if (result.Try(out var value))
-{
-    Emit(value);
-}
+| Type | What it gives you |
+| --- | --- |
+| `Result<T>` | `Ok<T>` or `Err<T>`, with `Map`, `FlatMap`, `Match`, `ToDiagnostics` |
+| `GenerationError` | descriptor, message, syntax tree and span, materialised with `ToDiagnostic()` |
+| `EquatableArray<T>` | an `ImmutableArray<T>` that compares by value |
+| `PartitionedResult<T>` | the values that succeeded and the failures that did not |
+| `LocatedFailureException` | an exception that already carries its located error |
+| `FirebreakPipeline` | `Capture`, `Partition`, `Combine`, `CombineMany`, `Zip` |
+| `FirebreakSemanticHelpers` | null-safe `GetDeclaredSymbol`, `GetTypeInfo`, `GetConstantValue` |
+| `FirebreakAttributeHelpers` | attribute and argument access that fails with a location |
+| `FirebreakSourceOutputExtensions` | `AddSourceOrReport`, `ReportDiagnostics` |
+| `IncrementalValuesProviderExtensions` | `MapResult`, `FlatMapResult`, `PartitionResults` |
 
-var value = result.UnwrapOr(defaultValue);
-var rendered = result.UnwrapOrElse(errors => Fallback(errors));
+## Using it in a generator
+
+Firebreak is delivered as source. Roslyn runs generators inside the compiler
+process, and a generator cannot depend on a library the consuming compilation
+does not reference, so the helper layer is injected into the generator project
+as source files.
+
+```xml
+<ItemGroup>
+  <PackageReference Include="Firebreak" PrivateAssets="all" />
+</ItemGroup>
 ```
 
-Use `Unwrap()` only when failure should loudly throw, for tests or trusted
-boundary code. Inside incremental generators, prefer `AddSourceOrReport`,
-`Report`, `Partition`, `Zip`, and `Match` so failures become diagnostics instead
-of `AD0001`.
+Then include the source in the generator project:
 
-## Status
-
-Core v1 API is implemented in `src/Firebreak/Firebreak.cs`, with a local smoke
-test in `src/Firebreak.Tests/`. The API is still moving toward the real
-monorepo integration; no shipped NuGet package yet.
-
-## Dev
-
-```sh
-nix-shell shell.nix --run 'dotnet build src/Firebreak/Firebreak.csproj'
+```xml
+<ItemGroup>
+  <Compile Include="path\to\Firebreak\*.cs" />
+</ItemGroup>
 ```
 
-## Attributions
+## Documentation
 
-[Fireproof icons created by Magnific](https://www.flaticon.com/free-icons/fireproof)
+Full documentation is published at
+[bmazzarol.github.io/Firebreak](https://bmazzarol.github.io/Firebreak/).
