@@ -1,0 +1,106 @@
+using System;
+using System.Collections.Immutable;
+using Microsoft.CodeAnalysis;
+
+namespace Firebreak;
+
+/// <summary>
+/// A pipeline stage that failed, carrying the located diagnostics for the
+/// failure.
+/// </summary>
+/// <remarks>
+/// The payload is value-equatable so the incremental driver can compare two
+/// identical failures across compilation passes without re-reporting them.
+/// </remarks>
+/// <param name="Errors">The located failures, never empty.</param>
+/// <typeparam name="T">The value type the stage would have produced.</typeparam>
+public sealed record Err<T>(EquatableArray<GenerationError> Errors) : Result<T>
+{
+    /// <inheritdoc />
+    public override bool IsOk => false;
+
+    /// <inheritdoc />
+    public override int ErrorCount => Errors.Count;
+
+    /// <inheritdoc />
+    public override T Unwrap()
+    {
+        if (Errors.IsEmpty)
+        {
+            throw new LocatedFailureException(
+                FirebreakDescriptors.InternalError,
+                "The stage failed without a located error."
+            );
+        }
+
+        throw new LocatedFailureException(Errors[0]);
+    }
+
+    /// <inheritdoc />
+    public override T UnwrapOr(T fallback) => fallback;
+
+    /// <inheritdoc />
+    public override T UnwrapOrElse(Func<EquatableArray<GenerationError>, T> fallback) =>
+        fallback(Errors);
+
+    /// <inheritdoc />
+    public override bool Try(out T value)
+    {
+        value = default!;
+        return false;
+    }
+
+    /// <inheritdoc />
+    public override Result<T> OrElse(T fallback) => new Ok<T>(fallback);
+
+    /// <inheritdoc />
+    public override Result<U> Map<U>(Func<T, U> selector, DiagnosticDescriptor? descriptor = null)
+    {
+        return new Err<U>(Errors);
+    }
+
+    /// <inheritdoc />
+    public override Result<U> FlatMap<U>(Func<T, Result<U>> selector)
+    {
+        return new Err<U>(Errors);
+    }
+
+    /// <inheritdoc />
+    public override TResult Match<TResult>(
+        Func<T, TResult> onOk,
+        Func<EquatableArray<GenerationError>, TResult> onErr
+    )
+    {
+        if (onErr is null)
+        {
+            throw new ArgumentNullException(nameof(onErr));
+        }
+
+        return onErr(Errors);
+    }
+
+    /// <inheritdoc />
+    public override ImmutableArray<Diagnostic> ToDiagnostics()
+    {
+        var diagnostics = new Diagnostic[Errors.Count];
+        var index = 0;
+        foreach (var error in Errors)
+        {
+            diagnostics[index++] = error.ToDiagnostic();
+        }
+
+        return diagnostics.ToImmutableArray();
+    }
+
+    /// <summary>
+    /// The first located failure, useful when a stage is known to produce a
+    /// single error.
+    /// </summary>
+    public GenerationError First =>
+        Errors.Count > 0
+            ? Errors[0]
+            : GenerationError.Unlocated(
+                FirebreakDescriptors.InternalError,
+                "Unknown generator failure."
+            );
+}

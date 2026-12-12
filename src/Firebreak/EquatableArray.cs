@@ -1,0 +1,122 @@
+using System;
+using System.Collections;
+using System.Collections.Immutable;
+
+namespace Firebreak;
+
+/// <summary>
+/// An <see cref="ImmutableArray{T}" /> that compares by value.
+/// </summary>
+/// <remarks>
+/// <see cref="ImmutableArray{T}" /> uses reference equality, so an error
+/// payload built from it is never equal to the payload from the previous
+/// compilation pass. Every value that travels through an incremental generator
+/// has to be value-equatable for the driver to cache it, which is what this
+/// wrapper provides.
+/// </remarks>
+/// <typeparam name="T">The element type.</typeparam>
+public sealed class EquatableArray<T> : IEnumerable<T>, IEquatable<EquatableArray<T>>
+{
+    private readonly ImmutableArray<T> _items;
+
+    /// <summary>
+    /// Wraps <paramref name="items" />.
+    /// </summary>
+    /// <param name="items">The items to wrap.</param>
+    public EquatableArray(ImmutableArray<T> items)
+    {
+        _items = items.IsDefault ? ImmutableArray<T>.Empty : items;
+    }
+
+    /// <summary>
+    /// An empty equatable array.
+    /// </summary>
+    public static EquatableArray<T> Empty => new EquatableArray<T>(ImmutableArray<T>.Empty);
+
+    /// <summary>
+    /// Creates an equatable array from the supplied items.
+    /// </summary>
+    /// <param name="items">The items to wrap.</param>
+    /// <returns>An <see cref="EquatableArray{T}" />.</returns>
+    public static EquatableArray<T> Create(params T[] items) =>
+        new EquatableArray<T>(items == null ? ImmutableArray<T>.Empty : items.ToImmutableArray());
+
+    /// <summary>
+    /// Creates an equatable array from a sequence.
+    /// </summary>
+    /// <param name="items">The items to wrap.</param>
+    /// <returns>An <see cref="EquatableArray{T}" />.</returns>
+    public static EquatableArray<T> Create(IEnumerable<T> items) =>
+        new EquatableArray<T>(items == null ? ImmutableArray<T>.Empty : items.ToImmutableArray());
+
+    /// <summary>
+    /// The number of elements.
+    /// </summary>
+    public int Count => _items.Length;
+
+    /// <summary>
+    /// True when there are no elements.
+    /// </summary>
+    public bool IsEmpty => _items.Length == 0;
+
+    /// <summary>
+    /// The element at <paramref name="index" />.
+    /// </summary>
+    /// <param name="index">The zero based index.</param>
+    public T this[int index] => _items[index];
+
+    /// <summary>
+    /// The underlying immutable array.
+    /// </summary>
+    public ImmutableArray<T> ToImmutableArray() => _items;
+
+    /// <inheritdoc />
+    public bool Equals(EquatableArray<T> other)
+    {
+        if (other is null)
+        {
+            return false;
+        }
+
+        if (_items.Length != other._items.Length)
+        {
+            return false;
+        }
+
+        for (var i = 0; i < _items.Length; i++)
+        {
+            if (!EqualityComparer<T>.Default.Equals(_items[i], other._items[i]))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /// <inheritdoc />
+    public override bool Equals(object obj) => obj is EquatableArray<T> other && Equals(other);
+
+    /// <inheritdoc />
+    public override int GetHashCode()
+    {
+        var hash = 0;
+        foreach (var item in _items)
+        {
+            hash = hash * 17 + EqualityComparer<T>.Default.GetHashCode(item);
+        }
+
+        return hash;
+    }
+
+    /// <inheritdoc />
+    public IEnumerator<T> GetEnumerator()
+    {
+        for (var index = 0; index < _items.Length; index++)
+        {
+            yield return _items[index];
+        }
+    }
+
+    IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
+}

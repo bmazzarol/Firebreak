@@ -1,0 +1,164 @@
+using System;
+using System.Collections.Immutable;
+using Microsoft.CodeAnalysis;
+
+namespace Firebreak;
+
+/// <summary>
+/// The value of a single stage in an incremental source generator pipeline:
+/// either a success (<see cref="Ok{T}"/>) or a located failure
+/// (<see cref="Err{T}"/>).
+/// </summary>
+/// <remarks>
+/// A Roslyn source generator that throws is reported as <c>AD0001</c> and its
+/// whole output is dropped for that compilation pass. <see cref="Result{T}"/>
+/// keeps failure as data so it can travel through the pipeline, be cached by
+/// the incremental driver, and be reported as a located diagnostic against the
+/// code that actually caused it.
+/// </remarks>
+/// <typeparam name="T">The value produced by the stage.</typeparam>
+public abstract record Result<T>
+{
+    /// <summary>
+    /// A successful result carrying <paramref name="value" />.
+    /// </summary>
+    /// <param name="value">The value produced by the stage.</param>
+    /// <returns>An <see cref="Ok{T}" /> result.</returns>
+    public static Result<T> Ok(T value) => new Ok<T>(value);
+
+    /// <summary>
+    /// A failed result carrying a single located error.
+    /// </summary>
+    /// <param name="error">The failure to report.</param>
+    /// <returns>An <see cref="Err{T}" /> result.</returns>
+    public static Result<T> Err(GenerationError error) =>
+        new Err<T>(EquatableArray<GenerationError>.Create(error));
+
+    /// <summary>
+    /// A failed result carrying several located errors.
+    /// </summary>
+    /// <param name="errors">The failures to report.</param>
+    /// <returns>An <see cref="Err{T}" /> result.</returns>
+    public static Result<T> Err(EquatableArray<GenerationError> errors) => new Err<T>(errors);
+
+    /// <summary>
+    /// Any value is an <see cref="Ok{T}" />.
+    /// </summary>
+    /// <param name="value">The value to wrap.</param>
+    public static implicit operator Result<T>(T value) => new Ok<T>(value);
+
+    /// <summary>
+    /// A single <see cref="GenerationError" /> is an <see cref="Err{T}" />.
+    /// </summary>
+    /// <param name="error">The failure to wrap.</param>
+    public static implicit operator Result<T>(GenerationError error) =>
+        new Err<T>(EquatableArray<GenerationError>.Create(error));
+
+    /// <summary>
+    /// A collection of <see cref="GenerationError" /> is an
+    /// <see cref="Err{T}" />.
+    /// </summary>
+    /// <param name="errors">The failures to wrap.</param>
+    public static implicit operator Result<T>(EquatableArray<GenerationError> errors) =>
+        new Err<T>(errors);
+
+    /// <summary>
+    /// True when the stage produced a value.
+    /// </summary>
+    public abstract bool IsOk { get; }
+
+    /// <summary>
+    /// True when the stage failed and carries diagnostics.
+    /// </summary>
+    public bool IsErr => !IsOk;
+
+    /// <summary>
+    /// Applies <paramref name="selector" /> to the value when the stage
+    /// succeeded. The selector is never invoked for a failure, and an
+    /// exception thrown by the selector is captured as a located error rather
+    /// than escaping into the compiler.
+    /// </summary>
+    /// <param name="selector">The transformation to apply.</param>
+    /// <param name="descriptor">
+    /// The descriptor used when the selector throws. Defaults to
+    /// <see cref="FirebreakDescriptors.InternalError" />.
+    /// </param>
+    /// <typeparam name="U">The value produced by the transformation.</typeparam>
+    /// <returns>The transformed result, or the original failure.</returns>
+    public abstract Result<U> Map<U>(Func<T, U> selector, DiagnosticDescriptor? descriptor = null);
+
+    /// <summary>
+    /// Applies a stage that itself returns a <see cref="Result{T}" />,
+    /// flattening the two layers into one.
+    /// </summary>
+    /// <param name="selector">The next stage in the pipeline.</param>
+    /// <typeparam name="U">The value produced by the next stage.</typeparam>
+    /// <returns>
+    /// The failure from either stage, or the value from the second stage.
+    /// </returns>
+    public abstract Result<U> FlatMap<U>(Func<T, Result<U>> selector);
+
+    /// <summary>
+    /// Folds the result into a single value, using the value when the stage
+    /// succeeded and the located failures when it did not.
+    /// </summary>
+    /// <param name="onOk">Applied to the successful value.</param>
+    /// <param name="onErr">Applied to the located failures.</param>
+    /// <typeparam name="TResult">The type of the fold.</typeparam>
+    /// <returns>The result of the matching branch.</returns>
+    public abstract TResult Match<TResult>(
+        Func<T, TResult> onOk,
+        Func<EquatableArray<GenerationError>, TResult> onErr
+    );
+
+    /// <summary>
+    /// The located diagnostics carried by this result. Empty for a success.
+    /// </summary>
+    /// <returns>An immutable array of diagnostics, materialised lazily.</returns>
+    public abstract ImmutableArray<Diagnostic> ToDiagnostics();
+
+    /// <summary>
+    /// The number of located failures. Zero for a success.
+    /// </summary>
+    public abstract int ErrorCount { get; }
+
+    /// <summary>
+    /// The success value.
+    /// </summary>
+    /// <exception cref="LocatedFailureException">
+    /// Thrown when the result is a failure, carrying the located error.
+    /// </exception>
+    /// <remarks>
+    /// Only use this where a failure should be surfaced loudly - tests and
+    /// trusted boundaries. Inside a generator prefer
+    /// <see cref="Match{TResult}" /> or
+    /// <c>SourceProductionContext.AddSourceOrReport</c> so the failure becomes a
+    /// diagnostic instead of an <c>AD0001</c>.
+    /// </remarks>
+    public abstract T Unwrap();
+
+    /// <summary>
+    /// The success value, or <paramref name="fallback" /> when the stage failed.
+    /// </summary>
+    /// <param name="fallback">The value to use for a failure.</param>
+    public abstract T UnwrapOr(T fallback);
+
+    /// <summary>
+    /// The success value, or a value computed from the located failures.
+    /// </summary>
+    /// <param name="fallback">Applied to the located failures.</param>
+    public abstract T UnwrapOrElse(Func<EquatableArray<GenerationError>, T> fallback);
+
+    /// <summary>
+    /// Attempts to read the success value without throwing.
+    /// </summary>
+    /// <param name="value">The value when the stage succeeded.</param>
+    /// <returns>True when the stage succeeded.</returns>
+    public abstract bool Try(out T value);
+
+    /// <summary>
+    /// Turns a failure into a success, leaving a success untouched.
+    /// </summary>
+    /// <param name="fallback">The value to use for a failure.</param>
+    public abstract Result<T> OrElse(T fallback);
+}

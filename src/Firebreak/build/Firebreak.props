@@ -1,16 +1,28 @@
 <Project>
-  <!--
-    Source-only delivery hook.
+    <!--
+    Firebreak is delivered as source. Roslyn runs source generators inside the
+    compiler process, and a generator cannot depend on a library that the
+    consuming compilation does not itself reference, so the helper layer is
+    injected into the generator project as source files rather than as a
+    compiled dependency.
 
-    Consumers that use Firebreak as a copied source layer can include this file
-    from a package's build/ directory. For the monorepo integration, this is the
-    starting point for wiring Firebreak.cs into Roslyn generator projects.
+    Set FirebreakSourceOnly to false when the consuming project already has the
+    types from elsewhere.
   -->
-  <PropertyGroup>
-    <FirebreakSourceOnly>true</FirebreakSourceOnly>
-  </PropertyGroup>
+    <PropertyGroup>
+        <FirebreakSourceOnly Condition="'$(FirebreakSourceOnly)' == ''">true</FirebreakSourceOnly>
+    </PropertyGroup>
 
-  <ItemGroup>
-    <Compile Include="$(MSBuildThisFileDirectory)../src/Firebreak/Firebreak.cs" />
-  </ItemGroup>
+    <PropertyGroup>
+        <FirebreakSourceDirectory Condition="'$(FirebreakSourceDirectory)' == ''"
+            >$([MSBuild]::NormalizePath('$(MSBuildThisFileDirectory)', 'Firebreak'))</FirebreakSourceDirectory
+        >
+        <FirebreakSourceDirectory Condition="!Exists('$(FirebreakSourceDirectory)')"
+            >$([MSBuild]::NormalizePath('$(MSBuildThisFileDirectory)', '..'))</FirebreakSourceDirectory
+        >
+    </PropertyGroup>
+
+    <ItemGroup Condition="'$(FirebreakSourceOnly)' == 'true'">
+        <Compile Include="$(FirebreakSourceDirectory)/*.cs" />
+    </ItemGroup>
 </Project>
