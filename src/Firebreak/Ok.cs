@@ -93,6 +93,33 @@ public sealed record Ok<T>(T Value) : Result<T>
     }
 
     /// <inheritdoc />
+    public override Result<T> Guard(Func<T, GenerationError?> guard)
+    {
+        if (guard is null)
+        {
+            throw new ArgumentNullException(nameof(guard));
+        }
+
+        try
+        {
+            var error = guard(Value);
+            return error is null ? this : new Err<T>(EquatableArray<GenerationError>.Create(error));
+        }
+        catch (LocatedFailureException located)
+        {
+            return new Err<T>(EquatableArray<GenerationError>.Create(located.Error));
+        }
+        catch (Exception ex)
+        {
+            return new Err<T>(
+                EquatableArray<GenerationError>.Create(
+                    GenerationError.FromException(FirebreakDescriptors.InternalError, ex, null)
+                )
+            );
+        }
+    }
+
+    /// <inheritdoc />
     public override TResult Match<TResult>(
         Func<T, TResult> onOk,
         Func<EquatableArray<GenerationError>, TResult> onErr

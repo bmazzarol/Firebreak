@@ -66,6 +66,13 @@ public sealed record Err<T>(EquatableArray<GenerationError> Errors) : Result<T>
     }
 
     /// <inheritdoc />
+    /// <remarks>
+    /// A guard cannot run against a value that was never produced, so an
+    /// existing failure passes through with its diagnostics intact.
+    /// </remarks>
+    public override Result<T> Guard(Func<T, GenerationError?> guard) => this;
+
+    /// <inheritdoc />
     public override TResult Match<TResult>(
         Func<T, TResult> onOk,
         Func<EquatableArray<GenerationError>, TResult> onErr

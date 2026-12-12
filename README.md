@@ -70,12 +70,13 @@ keeps its own located payload.
 
 | Type | What it gives you |
 | --- | --- |
-| `Result<T>` | `Ok<T>` or `Err<T>`, with `Map`, `FlatMap`, `Match`, `ToDiagnostics` |
+| `Result<T>` | `Ok<T>` or `Err<T>`, with `Map`, `FlatMap`, `Guard`, `Match`, `ToDiagnostics` |
 | `GenerationError` | descriptor, message, syntax tree and span, materialised with `ToDiagnostic()` |
 | `EquatableArray<T>` | an `ImmutableArray<T>` that compares by value |
 | `PartitionedResult<T>` | the values that succeeded and the failures that did not |
 | `LocatedFailureException` | an exception that already carries its located error |
 | `FirebreakPipeline` | `Capture`, `Partition`, `Combine`, `CombineMany`, `Zip` |
+| `FirebreakDescriptorExtensions` | `descriptor.Fail(message, node)` for a located failure |
 | `FirebreakSemanticHelpers` | null-safe `GetDeclaredSymbol`, `GetTypeInfo`, `GetConstantValue` |
 | `FirebreakAttributeHelpers` | attribute and argument access that fails with a location |
 | `FirebreakSourceOutputExtensions` | `AddSourceOrReport`, `ReportDiagnostics` |

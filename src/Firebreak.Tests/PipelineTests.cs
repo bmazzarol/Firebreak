@@ -192,4 +192,62 @@ public class PipelineTests
             )
             .Act(diagnostic => diagnostic.GetMessage())
             .Assert(message => message == "Pipeline failure: missing template");
+
+    [Fact(DisplayName = "a guard that is happy leaves the value alone")]
+    public Task GuardPassesTheValueThrough() =>
+        Arrange(() => FirebreakPipeline.Ok("template"))
+            .Act(result => result.Guard(value => value.Length > 0, TestDescriptor, "empty"))
+            .Assert(result => result.IsOk && result.Unwrap() == "template");
+
+    [Fact(DisplayName = "a guard that rejects turns the value into a located failure")]
+    public Task GuardRejectsWithLocation() =>
+        Arrange(() =>
+                CSharpSyntaxTree.ParseText(
+                    "class Empty {}",
+                    cancellationToken: TestContext.Current.CancellationToken
+                )
+            )
+            .Act(tree =>
+                FirebreakPipeline
+                    .Ok(string.Empty)
+                    .Guard(value => value.Length > 0, TestDescriptor, "the template is empty")
+            )
+            .Assert(result =>
+            {
+                Assert.True(result.IsErr);
+                var diagnostic = result.ToDiagnostics()[0];
+                Assert.Equal("TEST002", diagnostic.Id);
+                Assert.Equal("Pipeline failure: the template is empty", diagnostic.GetMessage());
+            });
+
+    [Fact(DisplayName = "a guard never runs against a value that was never produced")]
+    public Task GuardIsSkippedForAFailure() =>
+        Arrange(() =>
+                (
+                    FirebreakPipeline.Fail<string>(TestDescriptor, "already failed"),
+                    new GuardRunCounter()
+                )
+            )
+            .Act(pair =>
+                (
+                    pair.Item1.Guard(
+                        value =>
+                        {
+                            pair.Item2.Count++;
+                            return value.Length > 0;
+                        },
+                        TestDescriptor,
+                        "unused"
+                    ),
+                    pair.Item2.Count
+                )
+            )
+            .Assert(outcome =>
+                outcome.Item1.IsErr && outcome.Item1.ErrorCount == 1 && outcome.Item2 == 0
+            );
+
+    private sealed class GuardRunCounter
+    {
+        public int Count { get; set; }
+    }
 }

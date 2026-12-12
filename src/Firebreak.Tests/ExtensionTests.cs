@@ -247,4 +247,19 @@ public class ExtensionTests
                     );
                 }
             );
+
+    [Fact(DisplayName = "a descriptor fails a stage without naming the value type")]
+    public Task DescriptorFailConvertsToAResult() =>
+        Arrange(() => Compile("class Template {}"))
+            .Act(compilation => FailTemplate(compilation.SyntaxTrees.First().GetRoot()))
+            .Assert(result =>
+            {
+                Assert.True(result.IsErr);
+                var diagnostic = result.ToDiagnostics()[0];
+                Assert.Equal("TEST007", diagnostic.Id);
+                Assert.NotEqual(Location.None, diagnostic.Location);
+            });
+
+    private static Result<string> FailTemplate(SyntaxNode node) =>
+        TestDescriptor.Fail("the template argument is missing", node);
 }

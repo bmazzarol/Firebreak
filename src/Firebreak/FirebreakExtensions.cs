@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Text;
 using Microsoft.CodeAnalysis;
@@ -81,6 +82,23 @@ public static class FirebreakSourceOutputExtensions
         foreach (var diagnostic in result.ToDiagnostics())
         {
             context.ReportDiagnostic(diagnostic);
+        }
+    }
+
+    /// <summary>
+    /// Reports a collection of located failures, which is what a guard or a
+    /// partition hands over when there is no value to unwrap.
+    /// </summary>
+    /// <param name="context">The source production context.</param>
+    /// <param name="errors">The failures to report.</param>
+    public static void ReportDiagnostics(
+        this SourceProductionContext context,
+        IEnumerable<GenerationError> errors
+    )
+    {
+        foreach (var error in errors)
+        {
+            context.ReportDiagnostic(error.ToDiagnostic());
         }
     }
 

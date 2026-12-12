@@ -31,6 +31,7 @@ result.Match(
 | `CombineMany(xs)` | `IEnumerable<Result<T>>` | the first `Ok` | merged errors from every `Err` |
 | `Zip(a, b)` | `Result<A>`, `Result<B>` | `(a, b)` | merged errors from both lanes |
 | `Partition(xs)` | `IEnumerable<Result<T>>` | all values | values **and** errors together |
+| `Guard(g)` | `Result<T>`, `g` returns an error or `null` | the same value | the guard's error |
 
 `Partition` is the important one. It is the only operation that refuses to throw
 away work: the declarations that succeeded still produce source, the ones that
@@ -48,6 +49,45 @@ if (!partition.HasErrors)
 else
 {
     context.ReportDiagnostics(partition);
+}
+```
+
+## Guards
+
+`FlatMap` replaces the value with whatever the next stage produces. A guard keeps
+it and only decides whether the value is usable, which is the shape most
+"is this symbol worth generating" checks actually have:
+
+```csharp
+var model = resolved
+    .Guard(symbol => symbol.IsLocal ? null : LocalSymbol.Fail("cannot generate a local", symbol))
+    .Map(symbol => BuildModel(symbol));
+```
+
+A predicate overload exists when the check is a simple boolean and the message
+is enough on its own:
+
+```csharp
+resolved.Guard(symbol => symbol.Name.Length > 0, EmptyName, "the symbol has no name", node)
+```
+
+A guard never runs on an `Err`: there is no value to validate, so the existing
+errors pass through untouched.
+
+## Failing a stage
+
+`GenerationError` converts to `Result<T>` implicitly, so a stage can fail without
+naming the type it would have produced:
+
+```csharp
+private static Result<TemplateParts> ReadParts(AttributeSyntax attribute)
+{
+    if (attribute.Arguments.Count == 0)
+    {
+        return TemplateFailure.Fail("the template argument is missing", attribute);
+    }
+
+    return FirebreakPipeline.Ok(Parse(attribute));
 }
 ```
 
