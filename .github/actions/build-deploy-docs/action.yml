@@ -1,0 +1,36 @@
+name: Build and Deploy Docs
+description: Builds and deploys the Docfx site
+
+inputs:
+  docsProjectPath:
+    required: true
+    description:
+      Path to the docs project in the repository, eg. src/Docs/MyProject
+  csProjFileName:
+    required: true
+    description:
+      Name of the csproj file including extension, eg. MyProject.csproj
+  dotnetVersion:
+    required: false
+    default: '11.0.x'
+    description:
+      .NET SDK channel to install, eg. 11.0.x
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/checkout@v4
+    - name: Setup .NET
+      uses: actions/setup-dotnet@v4
+      with:
+        dotnet-version: ${{ inputs.dotnetVersion || '11.0.x' }}
+    - name: Build
+      shell: bash
+      run: |
+        dotnet build --configuration Release ${{ inputs.docsProjectPath }}/${{inputs.csProjFileName }}
+    - name: Upload Site
+      uses: actions/upload-pages-artifact@v3
+      with:
+        path: ${{ inputs.docsProjectPath }}/_site
+    - name: Deploy to GitHub Pages
+      uses: actions/deploy-pages@v4

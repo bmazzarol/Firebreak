@@ -1,0 +1,208 @@
+using System;
+using System.Collections.Immutable;
+using System.Text;
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.Diagnostics;
+using Microsoft.CodeAnalysis.Text;
+
+namespace Firebreak;
+
+/// <summary>
+/// Source output helpers for <see cref="SourceProductionContext" />.
+/// </summary>
+public static class FirebreakSourceOutputExtensions
+{
+    /// <summary>
+    /// Adds the generated source when the stage succeeded, otherwise reports
+    /// the located diagnostics.
+    /// </summary>
+    /// <param name="context">The source production context.</param>
+    /// <param name="hintName">The file name to emit.</param>
+    /// <param name="result">The result of the render stage.</param>
+    /// <remarks>
+    /// This is the boundary where a failure stops being a value and becomes a
+    /// compile error at the offending code, which is what keeps a generator
+    /// from being reported as <c>AD0001</c>.
+    /// </remarks>
+    public static void AddSourceOrReport(
+        this SourceProductionContext context,
+        string hintName,
+        Result<string> result
+    )
+    {
+        if (result.IsOk)
+        {
+            context.AddSource(
+                hintName,
+                SourceText.From(result.Unwrap() ?? string.Empty, Encoding.UTF8)
+            );
+            return;
+        }
+
+        context.ReportDiagnostics(result);
+    }
+
+    /// <summary>
+    /// Adds the generated source when the stage succeeded, otherwise reports
+    /// the located diagnostics.
+    /// </summary>
+    /// <param name="context">The source production context.</param>
+    /// <param name="hintName">The file name to emit.</param>
+    /// <param name="result">The result of the render stage.</param>
+    public static void AddSourceOrReport(
+        this SourceProductionContext context,
+        string hintName,
+        Result<SourceText> result
+    )
+    {
+        if (result.IsOk && result.Unwrap() != null)
+        {
+            context.AddSource(hintName, result.Unwrap());
+            return;
+        }
+
+        context.ReportDiagnostics(result);
+    }
+
+    /// <summary>
+    /// Reports every located diagnostic the result carries. Does nothing for a
+    /// success.
+    /// </summary>
+    /// <param name="context">The source production context.</param>
+    /// <param name="result">The result to report.</param>
+    /// <typeparam name="T">The value type of the result.</typeparam>
+    public static void ReportDiagnostics<T>(this SourceProductionContext context, Result<T> result)
+    {
+        if (result.IsOk)
+        {
+            return;
+        }
+
+        foreach (var diagnostic in result.ToDiagnostics())
+        {
+            context.ReportDiagnostic(diagnostic);
+        }
+    }
+
+    /// <summary>
+    /// Reports the failures of a partition, leaving the successful values
+    /// untouched.
+    /// </summary>
+    /// <param name="context">The source production context.</param>
+    /// <param name="partition">The partition to report.</param>
+    /// <typeparam name="T">The value type of the partition.</typeparam>
+    public static void ReportDiagnostics<T>(
+        this SourceProductionContext context,
+        PartitionedResult<T> partition
+    )
+    {
+        foreach (var diagnostic in partition.ToDiagnostics())
+        {
+            context.ReportDiagnostic(diagnostic);
+        }
+    }
+}
+
+/// <summary>
+/// Helpers for the provider half of an incremental generator.
+/// </summary>
+public static class IncrementalValuesProviderExtensions
+{
+    /// <summary>
+    /// Runs <paramref name="selector" /> over the value of each result, keeping
+    /// the failures as they are.
+    /// </summary>
+    /// <param name="source">The upstream provider of results.</param>
+    /// <param name="selector">The transformation to apply to each value.</param>
+    /// <param name="descriptor">
+    /// The descriptor used when the selector throws.
+    /// </param>
+    /// <typeparam name="TIn">The value type of the upstream results.</typeparam>
+    /// <typeparam name="TOut">The value type of the mapped results.</typeparam>
+    /// <returns>A provider of mapped results.</returns>
+    public static IncrementalValuesProvider<Result<TOut>> MapResult<TIn, TOut>(
+        this IncrementalValuesProvider<Result<TIn>> source,
+        Func<TIn, TOut> selector,
+        DiagnosticDescriptor? descriptor = null
+    )
+    {
+        return source.Select((result, _) => result.Map(selector, descriptor));
+    }
+
+    /// <summary>
+    /// Runs a stage that itself returns a <see cref="Result{T}" /> over the
+    /// value of each result.
+    /// </summary>
+    /// <param name="source">The upstream provider of results.</param>
+    /// <param name="selector">The next stage in the pipeline.</param>
+    /// <typeparam name="TIn">The value type of the upstream results.</typeparam>
+    /// <typeparam name="TOut">The value type of the mapped results.</typeparam>
+    /// <returns>A provider of mapped results.</returns>
+    public static IncrementalValuesProvider<Result<TOut>> FlatMapResult<TIn, TOut>(
+        this IncrementalValuesProvider<Result<TIn>> source,
+        Func<TIn, Result<TOut>> selector
+    )
+    {
+        return source.Select((result, _) => result.FlatMap(selector));
+    }
+
+    /// <summary>
+    /// Collects the provider's results into the values that succeeded and the
+    /// failures that did not.
+    /// </summary>
+    /// <param name="source">The provider of results.</param>
+    /// <typeparam name="T">The value type.</typeparam>
+    /// <returns>A provider of the partitioned outcome.</returns>
+    public static IncrementalValueProvider<PartitionedResult<T>> PartitionResults<T>(
+        this IncrementalValuesProvider<Result<T>> source
+    )
+    {
+        return source.Collect().Select((results, _) => FirebreakPipeline.Partition(results));
+    }
+}
+
+/// <summary>
+/// Reporting helpers for diagnostic analyzers.
+/// </summary>
+public static class FirebreakAnalysisContextExtensions
+{
+    /// <summary>
+    /// Reports every located diagnostic the result carries.
+    /// </summary>
+    /// <param name="context">The syntax node analysis context.</param>
+    /// <param name="result">The result to report.</param>
+    /// <typeparam name="T">The value type of the result.</typeparam>
+    public static void Report<T>(this SyntaxNodeAnalysisContext context, Result<T> result) =>
+        ReportDiagnostics(result, context.ReportDiagnostic);
+
+    /// <summary>
+    /// Reports every located diagnostic the result carries.
+    /// </summary>
+    /// <param name="context">The operation analysis context.</param>
+    /// <param name="result">The result to report.</param>
+    /// <typeparam name="T">The value type of the result.</typeparam>
+    public static void Report<T>(this OperationAnalysisContext context, Result<T> result) =>
+        ReportDiagnostics(result, context.ReportDiagnostic);
+
+    /// <summary>
+    /// Reports every located diagnostic the result carries.
+    /// </summary>
+    /// <param name="context">The compilation analysis context.</param>
+    /// <param name="result">The result to report.</param>
+    /// <typeparam name="T">The value type of the result.</typeparam>
+    public static void Report<T>(this CompilationAnalysisContext context, Result<T> result) =>
+        ReportDiagnostics(result, context.ReportDiagnostic);
+
+    private static void ReportDiagnostics<T>(Result<T> result, Action<Diagnostic> report)
+    {
+        if (result.IsOk)
+        {
+            return;
+        }
+
+        foreach (var diagnostic in result.ToDiagnostics())
+        {
+            report(diagnostic);
+        }
+    }
+}

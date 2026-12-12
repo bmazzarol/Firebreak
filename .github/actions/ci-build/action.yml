@@ -1,0 +1,127 @@
+﻿name: CI Build
+description: Builds, tests and analyses the code
+
+inputs:
+  githubToken:
+    description: Github token
+    required: true
+  sonarToken:
+    description: Sonar token
+    required: true
+  sonarProjectKey:
+    description: Project Key in sonar
+    required: true
+  dotnetVersion:
+    description: .NET SDK channel to install, eg. 11.0.x
+    required: false
+    default: '11.0.x'
+
+runs:
+  using: composite
+  steps:
+    - name: Setup .NET
+      uses: actions/setup-dotnet@v4
+      with:
+        dotnet-version: ${{ inputs.dotnetVersion || '11.0.x' }}
+    - name: Set up JDK 17
+      uses: actions/setup-java@v4
+      with:
+        java-version: 17
+        distribution: 'zulu'
+    - uses: actions/checkout@v4
+      with:
+        fetch-depth: 0
+    - name: Cache SonarCloud packages
+      uses: actions/cache@v4
+      with:
+        path: ~\sonar\cache
+        key: ${{ runner.os }}-sonar
+        restore-keys: ${{ runner.os }}-sonar
+    - name: Cache SonarCloud scanner
+      id: cache-sonar-scanner
+      uses: actions/cache@v4
+      with:
+        path: .\.sonar\scanner
+        key: ${{ runner.os }}-sonar-scanner
+        restore-keys: ${{ runner.os }}-sonar-scanner
+    - name: Install SonarCloud scanner
+      if: steps.cache-sonar-scanner.outputs.cache-hit != 'true'
+      shell: pwsh
+      run: |
+        New-Item -Path ./.sonar/scanner -ItemType Directory
+        dotnet tool update dotnet-sonarscanner --tool-path ./.sonar/scanner
+    - name: Sonar token check
+      if: ${{ inputs.sonarToken == '' || inputs.sonarProjectKey == '' }}
+      shell: bash
+      run: |
+        echo "::warning::SONAR_TOKEN or SONAR_PROJECT_KEY is missing (fork pull requests cannot read repository secrets/variables) - skipping Sonar analysis."
+        echo "Rotate the token with: ./scripts/ci-sync.sh rotate SONAR_TOKEN"
+    - name: Build and analyze
+      if: ${{ inputs.sonarToken != '' && inputs.sonarProjectKey != '' }}
+      env:
+        GITHUB_TOKEN: ${{ inputs.githubToken }}
+        SONAR_TOKEN: ${{ inputs.sonarToken }}
+      shell: pwsh
+      run: |
+        ./.sonar/scanner/dotnet-sonarscanner begin `
+          /k:"${{ inputs.sonarProjectKey }}" `
+          /o:"bmazzarol" `
+          /d:sonar.token="${{ inputs.sonarToken }}" `
+          /d:sonar.host.url="https://sonarcloud.io" `
+          /d:sonar.cs.vscoveragexml.reportsPaths=**/coverage.xml `
+          /d:sonar.cs.vstest.reportsPaths=**/test-results.trx `
+          /d:sonar.scanner.scanAll=false
+        
+        dotnet test -- `
+          -ignore-exit-code 8 `
+          --coverage `
+          --coverage-output-format xml `
+          --coverage-output coverage.xml `
+          --report-xunit-trx `
+          --report-xunit-trx-filename test-results.trx `
+          --report-xunit `
+          --report-xunit-filename report.xml
+        
+        ./.sonar/scanner/dotnet-sonarscanner end `
+          /d:sonar.token="${{ inputs.sonarToken }}"
+    - name: Build and test (no Sonar)
+      if: ${{ inputs.sonarToken == '' || inputs.sonarProjectKey == '' }}
+      shell: pwsh
+      run: |
+        dotnet test -- `
+          -ignore-exit-code 8 `
+          --coverage `
+          --coverage-output-format xml `
+          --coverage-output coverage.xml `
+          --report-xunit-trx `
+          --report-xunit-trx-filename test-results.trx `
+          --report-xunit `
+          --report-xunit-filename report.xml
+    - name: Collect test reports
+      id: reports
+      shell: bash
+      run: |
+        reports="$(find . -name 'test-results.trx' -o -name 'report.xml' -o -name 'coverage.xml' | head -20)"
+        if [ -z "$reports" ]; then
+          echo "::warning::No test reports were produced - skipping the artifact upload."
+          echo "has_reports=false" >> "$GITHUB_OUTPUT"
+        else
+          printf '%s\n' "$reports"
+          echo "has_reports=true" >> "$GITHUB_OUTPUT"
+        fi
+    - name: Upload Test Results
+      uses: actions/upload-artifact@v4
+      if: ${{ always() && steps.reports.outputs.has_reports == 'true' }}
+      with:
+        name: test-results
+        path: |
+          **/test-results.trx
+          **/report.xml
+          **/coverage.xml
+          **/*.log
+    - name: Publish Test Results
+      uses: EnricoMi/publish-unit-test-result-action@v2
+      if: ${{ always() && github.event_name == 'pull_request' }}
+      with:
+        files: |
+          **/test-results.trx

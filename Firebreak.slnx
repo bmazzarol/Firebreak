@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="src/Firebreak.Docs/Firebreak.Docs.csproj" />
+  <Project Path="src/Firebreak.Benchmarks/Firebreak.Benchmarks.csproj" />
+  <Project Path="src/Firebreak.Tests/Firebreak.Tests.csproj" />
+  <Project Path="src/Firebreak/Firebreak.csproj" />
+</Solution>

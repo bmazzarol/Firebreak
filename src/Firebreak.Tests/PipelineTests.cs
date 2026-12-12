@@ -1,0 +1,195 @@
+using System.Collections.Immutable;
+using System.Globalization;
+using Firebreak;
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
+#region Example
+
+using static BunsenBurner.ArrangeActAssert;
+
+#endregion
+
+namespace Firebreak.Tests;
+
+public class PipelineTests
+{
+    private static readonly DiagnosticDescriptor TestDescriptor = new DiagnosticDescriptor(
+        "TEST002",
+        "Pipeline error",
+        "Pipeline failure: {0}",
+        "Tests",
+        DiagnosticSeverity.Error,
+        isEnabledByDefault: true
+    );
+
+    private static readonly DiagnosticDescriptor ContextDescriptor = new DiagnosticDescriptor(
+        "TEST004",
+        "Pipeline error",
+        "{0}.{1} failed: {2}",
+        "Tests",
+        DiagnosticSeverity.Error,
+        isEnabledByDefault: true
+    );
+
+    [Fact(DisplayName = "Capture returns the value of a stage that succeeds")]
+    public Task CaptureReturnsValue() =>
+        Arrange(() => FirebreakPipeline.Capture(() => "generated", null, TestDescriptor))
+            .Act(result => result.Unwrap())
+            .Assert(value => value == "generated");
+
+    [Fact(DisplayName = "Capture turns an escaping exception into a located failure")]
+    public Task CaptureLocatesException() =>
+        Arrange(() =>
+                CSharpSyntaxTree.ParseText(
+                    "class Bad {}",
+                    cancellationToken: TestContext.Current.CancellationToken
+                )
+            )
+            .Act(tree =>
+                FirebreakPipeline.Capture<int>(
+                    () => throw new InvalidOperationException("bad declaration"),
+                    tree.GetRoot(),
+                    TestDescriptor
+                )
+            )
+            .Assert(result =>
+            {
+                var diagnostic = result.ToDiagnostics()[0];
+                Assert.Equal("TEST002", diagnostic.Id);
+                Assert.NotEqual(Location.None, diagnostic.Location);
+            });
+
+    [Fact(DisplayName = "Capture keeps the payload of a LocatedFailureException")]
+    public Task CaptureKeepsLocatedPayload() =>
+        Arrange(() =>
+                CSharpSyntaxTree.ParseText(
+                    "class Bad {}",
+                    cancellationToken: TestContext.Current.CancellationToken
+                )
+            )
+            .Act(tree =>
+                FirebreakPipeline.Capture<int>(
+                    () =>
+                        throw new LocatedFailureException(
+                            GenerationError.At(TestDescriptor, "explicit failure", tree.GetRoot())
+                        ),
+                    tree.GetRoot(),
+                    TestDescriptor
+                )
+            )
+            .Assert(result => result.ToDiagnostics()[0].Id == "TEST002");
+
+    [Fact(DisplayName = "a failure with no args uses its own message for a formatted descriptor")]
+    public Task MessageIsTheFallbackArgument() =>
+        Arrange(() =>
+                GenerationError.Unlocated(TestDescriptor, "no template argument").ToDiagnostic()
+            )
+            .Act(diagnostic => diagnostic.GetMessage(CultureInfo.InvariantCulture))
+            .Assert(message => message == "Pipeline failure: no template argument");
+
+    [Fact(DisplayName = "a capture fallback names the declaration the stage was working on")]
+    public Task CaptureFallbackCarriesMessageArgs() =>
+        Arrange(() =>
+                CSharpSyntaxTree.ParseText(
+                    "class Widget { void Render() {} }",
+                    cancellationToken: TestContext.Current.CancellationToken
+                )
+            )
+            .Act(tree =>
+                FirebreakPipeline.Capture<int>(
+                    () => throw new InvalidOperationException("stage exploded"),
+                    tree.GetRoot(),
+                    ContextDescriptor,
+                    ImmutableArray.Create("Widget", "Render")
+                )
+            )
+            .Assert(result =>
+            {
+                var diagnostic = result.ToDiagnostics()[0];
+                Assert.Equal("Widget.Render failed: stage exploded", diagnostic.GetMessage());
+                Assert.NotEqual(Location.None, diagnostic.Location);
+            });
+
+    [Fact(DisplayName = "Partition keeps the good declarations and reports the bad ones")]
+    public Task PartitionKeepsGoodWork() =>
+        Arrange(() =>
+                new Result<string>[]
+                {
+                    FirebreakPipeline.Ok("first"),
+                    FirebreakPipeline.Fail<string>(TestDescriptor, "second is bad"),
+                    FirebreakPipeline.Ok("third"),
+                }
+            )
+            .Act(results => FirebreakPipeline.Partition(results))
+            .Assert(
+                (_, partition) =>
+                {
+                    Assert.Equal(2, partition.Values.Length);
+                    Assert.Equal(1, partition.Errors.Count);
+                    Assert.True(partition.HasErrors);
+                }
+            );
+
+    [Fact(DisplayName = "CombineMany merges every failure it can find")]
+    public Task CombineManyMergesFailures() =>
+        Arrange(() =>
+                new Result<string>[]
+                {
+                    FirebreakPipeline.Fail<string>(TestDescriptor, "one"),
+                    FirebreakPipeline.Ok("two"),
+                    FirebreakPipeline.Fail<string>(TestDescriptor, "three"),
+                }
+            )
+            .Act(results => FirebreakPipeline.CombineMany(results))
+            .Assert(result => result.ErrorCount == 2);
+
+    [Fact(DisplayName = "Zip pairs two successful lanes")]
+    public Task ZipPairsLanes() =>
+        Arrange(() => (FirebreakPipeline.Ok(1), FirebreakPipeline.Ok("two")))
+            .Act(pair => FirebreakPipeline.Zip(pair.Item1, pair.Item2))
+            .Assert(zipped =>
+                zipped.IsOk && zipped.Unwrap().Item1 == 1 && zipped.Unwrap().Item2 == "two"
+            );
+
+    [Fact(DisplayName = "Zip collapses a failing lane into diagnostics")]
+    public Task ZipFailsWhenEitherLaneFails() =>
+        Arrange(() =>
+                (
+                    FirebreakPipeline.Ok(1),
+                    FirebreakPipeline.Fail<string>(TestDescriptor, "two is bad")
+                )
+            )
+            .Act(pair => FirebreakPipeline.Zip(pair.Item1, pair.Item2))
+            .Assert(zipped => zipped.IsErr && zipped.ErrorCount == 1);
+
+    [Fact(DisplayName = "Combine keeps the left value when both succeed")]
+    public Task CombinePrefersLeft() =>
+        Arrange(() => (FirebreakPipeline.Ok("left"), FirebreakPipeline.Ok("right")))
+            .Act(pair => FirebreakPipeline.Combine(pair.Item1, pair.Item2))
+            .Assert(combined => combined.IsOk && combined.Unwrap() == "left");
+
+    [Fact(DisplayName = "Generation errors are value equal across passes")]
+    public Task GenerationErrorsCompareByValue() =>
+        Arrange(() =>
+                (
+                    GenerationError.Unlocated(TestDescriptor, "same message"),
+                    GenerationError.Unlocated(TestDescriptor, "same message")
+                )
+            )
+            .Act(pair => pair.Item1.Equals(pair.Item2))
+            .Assert(equal => equal);
+
+    [Fact(DisplayName = "a failure with message args renders the formatted message")]
+    public Task MessageArgsAreRendered() =>
+        Arrange(() =>
+                GenerationError
+                    .Unlocated(
+                        TestDescriptor,
+                        string.Empty,
+                        ImmutableArray.Create("missing template")
+                    )
+                    .ToDiagnostic()
+            )
+            .Act(diagnostic => diagnostic.GetMessage())
+            .Assert(message => message == "Pipeline failure: missing template");
+}

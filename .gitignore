@@ -1,4 +1,13 @@
+.idea/
 bin/
 obj/
-*.user
-.vs/
+/packages/
+.packages/
+/projects/dotnet/node_modules/
+*.DotSettings.user
+
+# docfx generated output for the profile site
+_site/
+docs/api/
+docs/_site/preview.png
+__pycache__/

@@ -1,0 +1,11 @@
+items:
+  - name: About
+    href: index.md
+  - name: Getting Started
+    href: articles/getting-started.md
+  - name: Pipeline Pattern
+    href: articles/pipeline-pattern.md
+  - name: Incremental Generators
+    href: articles/incremental-generators.md
+  - name: Diagnostic Analyzers
+    href: articles/diagnostic-analyzers.md
