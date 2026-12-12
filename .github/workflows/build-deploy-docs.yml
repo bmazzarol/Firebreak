@@ -14,6 +14,6 @@ jobs:
     steps:
       - uses: bmazzarol/bmazzarol/.github/actions/build-deploy-docs@main
         with:
-          docsProjectPath: ${{ vars.DOCS_PROJECT_PATH || 'src/Firebreak.Docs' }}
-          csProjFileName: ${{ vars.CS_PROJ_FILE_NAME || 'Firebreak.Docs.csproj' }}
-          dotnetVersion: ${{ vars.DOTNET_VERSION || '11.0.x' }}
+          docsProjectPath: ${{ vars.DOCS_PROJECT_PATH }}
+          csProjFileName: ${{ vars.CS_PROJ_FILE_NAME }}
+          dotnetVersion: ${{ vars.DOTNET_VERSION }}

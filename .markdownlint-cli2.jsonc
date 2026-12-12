@@ -12,7 +12,6 @@
   },
   "globs": [
     "**/*.md",
-    "!projects/**",
     "!**/node_modules/**",
     "!LICENSE.md",
     "!**/__examples__/**",
