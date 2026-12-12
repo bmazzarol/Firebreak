@@ -11,20 +11,20 @@
     </PropertyGroup>
     <!-- Project packages -->
     <ItemGroup>
-        <PackageVersion Include="Microsoft.SourceLink.GitHub" Version="10.0.403" />
-        <PackageVersion Include="Microsoft.Build.Tasks.Git" Version="10.0.403" />
-        <PackageVersion Include="Microsoft.CodeAnalysis.Analyzers" Version="3.11" />
-        <PackageVersion Include="Microsoft.CodeAnalysis.CSharp" Version="4.11.0" />
+        <PackageVersion Include="Microsoft.SourceLink.GitHub" Version="11.0.101" />
+        <PackageVersion Include="Microsoft.Build.Tasks.Git" Version="11.0.101" />
+        <PackageVersion Include="Microsoft.CodeAnalysis.Analyzers" Version="5.12.0" />
+        <PackageVersion Include="Microsoft.CodeAnalysis.CSharp" Version="5.12.0" />
     </ItemGroup>
     <!-- Test packages -->
     <ItemGroup>
-        <PackageVersion Include="BunsenBurner" Version="7.0.1" />
-        <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="18.0.1" />
-        <PackageVersion Include="Microsoft.Testing.Extensions.CodeCoverage" Version="18.4.1" />
+        <PackageVersion Include="BunsenBurner" Version="7.0.2" />
+        <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="18.13.0" />
+        <PackageVersion Include="Microsoft.Testing.Extensions.CodeCoverage" Version="18.12.0" />
         <PackageVersion Include="Verify.SourceGenerators" Version="2.5.0" />
         <PackageVersion Include="Verify.XunitV3" Version="31.13.2" />
-        <PackageVersion Include="xunit.v3.mtp-v2" Version="3.2.2" />
-        <PackageVersion Include="xunit.runner.visualstudio" Version="3.1.3" />
+        <PackageVersion Include="xunit.v3.mtp-v2" Version="4.0.4" />
+        <PackageVersion Include="xunit.runner.visualstudio" Version="4.0.2" />
     </ItemGroup>
     <!-- Benchmark packages -->
     <ItemGroup>
@@ -33,20 +33,20 @@
     </ItemGroup>
     <!-- Pinned transitive packages -->
     <ItemGroup>
-        <PackageVersion Include="System.Collections.Immutable" Version="8.0.0" />
+        <PackageVersion Include="System.Collections.Immutable" Version="10.0.10" />
         <PackageVersion Include="System.Text.RegularExpressions" Version="4.3.1" />
     </ItemGroup>
     <!-- Shared analysers -->
     <ItemGroup>
-        <GlobalPackageReference Include="Roslynator.Analyzers" Version="4.14.0">
+        <GlobalPackageReference Include="Roslynator.Analyzers" Version="5.0.1">
             <PrivateAssets>all</PrivateAssets>
             <IncludeAssets>runtime; build; native; contentfiles; analyzers</IncludeAssets>
         </GlobalPackageReference>
-        <GlobalPackageReference Include="Meziantou.Analyzer" Version="2.0.210">
+        <GlobalPackageReference Include="Meziantou.Analyzer" Version="3.0.354">
             <PrivateAssets>all</PrivateAssets>
             <IncludeAssets>runtime; build; native; contentfiles; analyzers</IncludeAssets>
         </GlobalPackageReference>
-        <GlobalPackageReference Include="SonarAnalyzer.CSharp" Version="10.15.0.120848">
+        <GlobalPackageReference Include="SonarAnalyzer.CSharp" Version="10.38.0.16364">
             <PrivateAssets>all</PrivateAssets>
             <IncludeAssets>runtime; build; native; contentfiles; analyzers</IncludeAssets>
         </GlobalPackageReference>
