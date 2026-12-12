@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Immutable;
+using System.Globalization;
 using System.Text;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
@@ -137,11 +138,29 @@ public sealed record GenerationError(
     /// Materialises the failure as a Roslyn diagnostic.
     /// </summary>
     /// <returns>A diagnostic located at the failing node, or <c>Location.None</c>.</returns>
+    /// <remarks>
+    /// A descriptor whose message format has placeholders is only useful when
+    /// the failure carries arguments for them. When it does not, the failure's
+    /// own message is passed as the argument, so the diagnostic never renders a
+    /// literal <c>{0}</c>.
+    /// </remarks>
     public Diagnostic ToDiagnostic()
     {
         var location = Tree is null ? Location.None : Tree.GetLocation(Span);
-        return MessageArgs.IsEmpty
-            ? Diagnostic.Create(Descriptor, location)
-            : Diagnostic.Create(Descriptor, location, MessageArgs.ToArray());
+
+        if (!MessageArgs.IsEmpty)
+        {
+            return Diagnostic.Create(Descriptor, location, MessageArgs.ToArray());
+        }
+
+        if (
+            !string.IsNullOrEmpty(Message)
+            && Descriptor.MessageFormat.ToString(CultureInfo.InvariantCulture).IndexOf('{') >= 0
+        )
+        {
+            return Diagnostic.Create(Descriptor, location, Message);
+        }
+
+        return Diagnostic.Create(Descriptor, location);
     }
 }

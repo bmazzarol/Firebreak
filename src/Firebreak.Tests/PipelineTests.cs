@@ -1,4 +1,5 @@
 using System.Collections.Immutable;
+using System.Globalization;
 using Firebreak;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
@@ -77,6 +78,14 @@ public class PipelineTests
                 )
             )
             .Assert(result => result.ToDiagnostics()[0].Id == "TEST002");
+
+    [Fact(DisplayName = "a failure with no args uses its own message for a formatted descriptor")]
+    public Task MessageIsTheFallbackArgument() =>
+        Arrange(() =>
+                GenerationError.Unlocated(TestDescriptor, "no template argument").ToDiagnostic()
+            )
+            .Act(diagnostic => diagnostic.GetMessage(CultureInfo.InvariantCulture))
+            .Assert(message => message == "Pipeline failure: no template argument");
 
     [Fact(DisplayName = "a capture fallback names the declaration the stage was working on")]
     public Task CaptureFallbackCarriesMessageArgs() =>
