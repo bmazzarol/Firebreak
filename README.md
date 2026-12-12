@@ -1,11 +1,14 @@
+![Firebreak](firebreak-icon.png)
+
 # Firebreak
 
-![Firebreak](src/Firebreak.Docs/images/firebreak-icon.png)
+**Generator failures that point at the code that caused them.**
 
-**Source generators that report failures against the offending code instead of crashing the compiler.**
+Located failures and Result pipelines for Roslyn source generators, so one bad declaration reports a diagnostic instead of crashing the compiler, and the good declarations still generate.
 
-[![.NET](https://img.shields.io/badge/.NET%20Standard-2.0-blue)](https://bmazzarol.github.io/Firebreak/)
-[![NuGet](https://img.shields.io/badge/NuGet-Firebreak-green)](https://www.nuget.org/packages/Firebreak)
+[![Nuget](https://img.shields.io/nuget/v/Firebreak)](https://www.nuget.org/packages/Firebreak/) [![Coverage](https://sonarcloud.io/api/project_badges/measure?project=bmazzarol_Firebreak&metric=coverage)](https://sonarcloud.io/summary/new_code?id=bmazzarol_Firebreak) [![Quality Gate Status](https://sonarcloud.io/api/project_badges/measure?project=bmazzarol_Firebreak&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=bmazzarol_Firebreak) [![CD Build](https://github.com/bmazzarol/Firebreak/actions/workflows/cd-build.yml/badge.svg)](https://github.com/bmazzarol/Firebreak/actions/workflows/cd-build.yml) [![Check Markdown](https://github.com/bmazzarol/Firebreak/actions/workflows/check-markdown.yml/badge.svg)](https://github.com/bmazzarol/Firebreak/actions/workflows/check-markdown.yml)
+
+[:running: **_Getting Started_**](https://bmazzarol.github.io/Firebreak/articles/getting-started.html) | [:books: **_Documentation_**](https://bmazzarol.github.io/Firebreak/)
 
 ## Why?
 

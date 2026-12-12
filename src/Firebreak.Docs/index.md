@@ -2,7 +2,9 @@
 
 ![Firebreak](images/firebreak-icon.png)
 
-**Source generators that report failures against the offending code instead of crashing the compiler.**
+**Generator failures that point at the code that caused them.**
+
+Located failures and Result pipelines for Roslyn source generators, so one bad declaration reports a diagnostic instead of crashing the compiler, and the good declarations still generate.
 
 ```shell
 dotnet add package Firebreak

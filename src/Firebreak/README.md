@@ -1,10 +1,15 @@
+![Firebreak](https://raw.githubusercontent.com/bmazzarol/Firebreak/main/firebreak-icon.png)
+
 # Firebreak
 
-Firebreak is a helper layer for incremental Roslyn source generators. It turns
-generator pipeline failures into located diagnostics instead of `AD0001`
-crashes.
+**Generator failures that point at the code that caused them.**
 
-Use `Result<T>` monadically inside generator stages, then emit or report at the
-boundary with `AddSourceOrReport`.
+Located failures and Result pipelines for Roslyn source generators, so one bad declaration reports a diagnostic instead of crashing the compiler, and the good declarations still generate.
 
-For the full introduction, see the repository README and the docfx docs.
+[![Nuget](https://img.shields.io/nuget/v/Firebreak)](https://www.nuget.org/packages/Firebreak/)
+
+```shell
+dotnet add package Firebreak
+```
+
+[Getting started](https://bmazzarol.github.io/Firebreak/articles/getting-started.html) - [Full documentation](https://bmazzarol.github.io/Firebreak/)
