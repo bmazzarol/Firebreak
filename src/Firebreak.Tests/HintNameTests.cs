@@ -87,6 +87,22 @@ public class HintNameTests
                 && outcome.count == 2
             );
 
+    [Fact(DisplayName = "hint names that differ only in case are the same name")]
+    public Task HintNamesThatDifferOnlyInCaseCollide() =>
+        Arrange(() => new HintNameRegistry())
+            .Act(registry =>
+                (
+                    first: registry.TryClaim("Report.g.cs"),
+                    second: registry.TryClaim("report.g.cs"),
+                    unique: registry.Unique("Report.g.cs")
+                )
+            )
+            .Assert(outcome =>
+                outcome.first
+                && !outcome.second
+                && string.Equals(outcome.unique, "Report-2.g.cs", StringComparison.Ordinal)
+            );
+
     [Fact(DisplayName = "a taken hint name is made unique instead of colliding")]
     public Task TakenHintNamesAreMadeUnique() =>
         Arrange(() => new HintNameRegistry())

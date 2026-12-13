@@ -16,7 +16,9 @@ namespace Firebreak;
 /// </remarks>
 public sealed class HintNameRegistry
 {
-    private readonly HashSet<string> _claimed = new HashSet<string>(StringComparer.Ordinal);
+    // Roslyn compares hint names without regard to case, so the registry has to
+    // as well. "Report.g.cs" and "report.g.cs" are the same file to the driver
+    private readonly HashSet<string> _claimed = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
     /// <summary>
     /// Claims <paramref name="hintName" /> for this generation pass.
