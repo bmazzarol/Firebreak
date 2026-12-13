@@ -24,6 +24,11 @@ public static class FirebreakSourceOutputExtensions
     /// This is the boundary where a failure stops being a value and becomes a
     /// compile error at the offending code, which is what keeps a generator
     /// from being reported as <c>AD0001</c>.
+    /// <para>
+    /// A successful stage that produced no source emits nothing. An empty
+    /// generated file is not a useful artifact, and the incremental driver does
+    /// not need one.
+    /// </para>
     /// </remarks>
     public static void AddSourceOrReport(
         this SourceProductionContext context,
@@ -31,16 +36,24 @@ public static class FirebreakSourceOutputExtensions
         Result<string> result
     )
     {
-        if (result.IsOk)
+        if (result is null)
         {
-            context.AddSource(
-                hintName,
-                SourceText.From(result.Unwrap() ?? string.Empty, Encoding.UTF8)
-            );
+            throw new ArgumentNullException(nameof(result));
+        }
+
+        if (!result.IsOk)
+        {
+            context.ReportDiagnostics(result);
             return;
         }
 
-        context.ReportDiagnostics(result);
+        var source = result.Unwrap();
+        if (string.IsNullOrEmpty(source))
+        {
+            return;
+        }
+
+        context.AddSource(hintName, SourceText.From(source, Encoding.UTF8));
     }
 
     /// <summary>
@@ -56,13 +69,83 @@ public static class FirebreakSourceOutputExtensions
         Result<SourceText> result
     )
     {
-        if (result.IsOk && result.Unwrap() != null)
+        if (result is null)
         {
-            context.AddSource(hintName, result.Unwrap());
+            throw new ArgumentNullException(nameof(result));
+        }
+
+        var text = result.IsOk ? result.Unwrap() : null;
+        if (text is not null && text.Length > 0)
+        {
+            context.AddSource(hintName, text);
             return;
         }
 
         context.ReportDiagnostics(result);
+    }
+
+    /// <summary>
+    /// Adds the generated source when the stage succeeded, reporting a
+    /// diagnostic instead of crashing when the hint name has already been used.
+    /// </summary>
+    /// <param name="context">The source production context.</param>
+    /// <param name="hintNames">The names claimed by this generation pass.</param>
+    /// <param name="hintName">The file name to emit.</param>
+    /// <param name="result">The result of the render stage.</param>
+    /// <param name="origin">The code the second file would have come from, so the
+    /// diagnostic can point at it.</param>
+    /// <remarks>
+    /// Roslyn throws on a duplicate hint name, which the compiler reports as
+    /// <c>AD0001</c>. Claiming the name first turns that crash into a
+    /// <see cref="FirebreakDescriptors.DuplicateHintName" /> diagnostic.
+    /// <para>
+    /// The registry is scoped to a single source output pass, so create it where
+    /// the pass is collected rather than in the generator's constructor. A
+    /// registry that outlives the pass would claim the same name in every
+    /// incremental run and report a duplicate that never happened.
+    /// </para>
+    /// </remarks>
+    public static void AddSourceOrReport(
+        this SourceProductionContext context,
+        HintNameRegistry hintNames,
+        string hintName,
+        Result<string> result,
+        SyntaxNode? origin = null
+    )
+    {
+        if (hintNames is null)
+        {
+            throw new ArgumentNullException(nameof(hintNames));
+        }
+
+        if (result is null)
+        {
+            throw new ArgumentNullException(nameof(result));
+        }
+
+        if (result.IsErr)
+        {
+            context.ReportDiagnostics(result);
+            return;
+        }
+
+        var source = result.Unwrap();
+        if (string.IsNullOrEmpty(source))
+        {
+            return;
+        }
+
+        if (!hintNames.TryClaim(hintName))
+        {
+            context.ReportDiagnostic(
+                GenerationError
+                    .AtFormat(FirebreakDescriptors.DuplicateHintName, origin, hintName)
+                    .ToDiagnostic()
+            );
+            return;
+        }
+
+        context.AddSource(hintName, SourceText.From(source, Encoding.UTF8));
     }
 
     /// <summary>

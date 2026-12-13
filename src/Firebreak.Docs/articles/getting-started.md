@@ -108,8 +108,14 @@ private static readonly DiagnosticDescriptor MissingTemplate = new DiagnosticDes
     "https://example.com/rules/missing-template"
 );
 
-return FirebreakPipeline.Fail<Model>(MissingTemplate, model.Name, node);
+return MissingTemplate.Fail($"the method '{model.Name}' has no template string", node);
 ```
+
+A `GenerationError` converts to `Result<T>` for any `T`, so the failure does not
+have to name the type it would have produced. `FirebreakPipeline.Fail<T>` is the
+same thing written out, and it is still the right tool where the compiler cannot
+infer the type, for example a ternary that mixes an `Ok` with an `Err`, or a
+collection literal of results.
 
 `FirebreakDescriptors.InternalError` (`FB0001`) is the fallback used when no
 descriptor is supplied.

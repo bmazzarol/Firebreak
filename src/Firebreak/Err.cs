@@ -12,7 +12,13 @@ namespace Firebreak;
 /// The payload is value-equatable so the incremental driver can compare two
 /// identical failures across compilation passes without re-reporting them.
 /// </remarks>
-/// <param name="Errors">The located failures, never empty.</param>
+/// <remarks>
+/// The payload is value-equatable so the incremental driver can compare two
+/// identical failures across compilation passes without re-reporting them.
+/// A failure that carries no located error is still reported: a stage that
+/// failed silently is worse than a stage that says it failed.
+/// </remarks>
+/// <param name="Errors">The located failures.</param>
 /// <typeparam name="T">The value type the stage would have produced.</typeparam>
 public sealed record Err<T>(EquatableArray<GenerationError> Errors) : Result<T>
 {
@@ -87,16 +93,25 @@ public sealed record Err<T>(EquatableArray<GenerationError> Errors) : Result<T>
     }
 
     /// <inheritdoc />
+    /// <remarks>
+    /// An Err is never silent. A stage that failed without producing a located
+    /// error reports the internal error so the compiler still says something.
+    /// </remarks>
     public override ImmutableArray<Diagnostic> ToDiagnostics()
     {
-        var diagnostics = new Diagnostic[Errors.Count];
-        var index = 0;
-        foreach (var error in Errors)
+        if (Errors.IsEmpty)
         {
-            diagnostics[index++] = error.ToDiagnostic();
+            return ImmutableArray.Create(
+                GenerationError
+                    .Unlocated(
+                        FirebreakDescriptors.InternalError,
+                        "The stage failed without a located error."
+                    )
+                    .ToDiagnostic()
+            );
         }
 
-        return diagnostics.ToImmutableArray();
+        return FirebreakDiagnostics.Distinct(Errors);
     }
 
     /// <summary>

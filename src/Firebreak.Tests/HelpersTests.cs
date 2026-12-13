@@ -123,15 +123,41 @@ public class HelpersTests
         Arrange(() => Compile("class Test { [System.Marker(\"value\")] void Foo() {} }"))
             .Act(compilation =>
                 FirebreakAttributeHelpers.TryGetAttribute(
-                    compilation.SyntaxTrees[0].GetRoot(),
+                    compilation
+                        .SyntaxTrees[0]
+                        .GetRoot()
+                        .DescendantNodes()
+                        .OfType<MethodDeclarationSyntax>()
+                        .First(),
                     "Marker",
                     TestDescriptor
                 )
             )
-            .Assert(extensions =>
+            .Assert(attribute =>
             {
-                Assert.True(extensions.IsOk);
-                Assert.Equal("System.Marker", extensions.Unwrap().Name.ToString());
+                Assert.True(attribute.IsOk);
+                Assert.Equal("System.Marker", attribute.Unwrap().Name.ToString());
+            });
+
+    [Fact(DisplayName = "an attribute in the body is not the declaration's own attribute")]
+    public Task NestedAttributesAreNotBlamedOnTheDeclaration() =>
+        Arrange(() => Compile("class Test { void Foo() { [Marker] var x = 1; } }"))
+            .Act(compilation =>
+                FirebreakAttributeHelpers.TryGetAttribute(
+                    compilation
+                        .SyntaxTrees[0]
+                        .GetRoot()
+                        .DescendantNodes()
+                        .OfType<MethodDeclarationSyntax>()
+                        .First(),
+                    "Marker",
+                    TestDescriptor
+                )
+            )
+            .Assert(result =>
+            {
+                Assert.True(result.IsErr);
+                Assert.Equal(1, result.ErrorCount);
             });
 
     [Fact(DisplayName = "a missing attribute is a located failure, not a null reference")]
@@ -249,4 +275,44 @@ public class HelpersTests
                     result.Match(_ => string.Empty, errors => errors[0].Message)
                 );
             });
+
+    [Fact(DisplayName = "an alias qualified attribute is still the attribute being looked for")]
+    public Task AliasQualifiedAttributesAreFound() =>
+        Arrange(() => Compile("class Test { [global::Marker(\"value\")] void Foo() {} }"))
+            .Act(compilation =>
+                FirebreakAttributeHelpers.TryGetAttribute(
+                    compilation
+                        .SyntaxTrees[0]
+                        .GetRoot()
+                        .DescendantNodes()
+                        .OfType<MethodDeclarationSyntax>()
+                        .Single(),
+                    "Marker",
+                    TestDescriptor
+                )
+            )
+            .Assert(result =>
+            {
+                Assert.True(result.IsOk);
+                Assert.Equal(
+                    "global::Marker",
+                    result.Match(attribute => attribute.Name.ToString(), _ => string.Empty)
+                );
+            });
+
+    [Fact(DisplayName = "a qualified attribute name is matched on its right most part")]
+    public Task QualifiedAttributeNamesMatchOnTheRightMostName() =>
+        Arrange(() => Compile("class Test { [System.Marker] void Foo() {} }"))
+            .Act(compilation =>
+            {
+                var attribute = compilation
+                    .SyntaxTrees[0]
+                    .GetRoot()
+                    .DescendantNodes()
+                    .OfType<AttributeSyntax>()
+                    .Single();
+
+                return (attribute.IsNamed("Marker"), attribute.IsNamed("Other"));
+            })
+            .Assert(names => names.Item1 && !names.Item2);
 }
