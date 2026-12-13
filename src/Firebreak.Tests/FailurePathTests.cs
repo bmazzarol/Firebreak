@@ -30,6 +30,15 @@ public class FailurePathTests
         true
     );
 
+    private static readonly DiagnosticDescriptor StaticDescriptor = new DiagnosticDescriptor(
+        "TEST020",
+        "Failure Path Static Test",
+        "nothing in this file is wrong",
+        "Firebreak",
+        DiagnosticSeverity.Error,
+        true
+    );
+
     private static SyntaxNode Root(string source) =>
         CSharpSyntaxTree
             .ParseText(source, cancellationToken: TestContext.Current.CancellationToken)
@@ -281,6 +290,22 @@ public class FailurePathTests
         Arrange(() => FormatDescriptor.FailFormat("render", "42"))
             .Act(error => error.ToDiagnostic().GetMessage())
             .Assert(message => Assert.Equal("the render stage failed on 42", message));
+
+    [Fact(DisplayName = "a format failure with no arguments keeps the descriptor text")]
+    public Task AFormatFailureWithNoArgumentsKeepsTheDescriptorText() =>
+        Arrange(() => GenerationError.AtFormat(StaticDescriptor, Root("class Target {}")))
+            .Act(error => (error.Message, error.ToDiagnostic().GetMessage()))
+            .Assert(outcome =>
+            {
+                Assert.Equal("nothing in this file is wrong", outcome.Item1);
+                Assert.Equal("nothing in this file is wrong", outcome.Item2);
+            });
+
+    [Fact(DisplayName = "a format failure with no arguments keeps the format unfilled")]
+    public Task AFormatFailureWithNoArgumentsKeepsTheFormatUnfilled() =>
+        Arrange(() => GenerationError.AtFormat(FormatDescriptor, Root("class Target {}")))
+            .Act(error => error.Message)
+            .Assert(message => Assert.Equal("the {0} stage failed on {1}", message));
 
     [Fact(DisplayName = "an additional file failure carries its path and span")]
     public Task AdditionalFileFailureCarriesPathAndSpan() =>

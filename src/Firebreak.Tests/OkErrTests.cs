@@ -421,8 +421,8 @@ public class OkErrTests
                 && outcome.withMessage.Message == "the message the author wrote"
             );
 
-    [Fact(DisplayName = "a failure with no message renders an empty message")]
-    public Task FailuresWithoutAMessageRenderAnEmptyMessage() =>
+    [Fact(DisplayName = "a failure with no message falls back to the descriptor format")]
+    public Task FailuresWithoutAMessageFallBackToTheDescriptorFormat() =>
         Arrange(() => CSharpSyntaxTree.ParseText("class Bad {}").GetRoot())
             .Act(root =>
                 (
@@ -444,7 +444,7 @@ public class OkErrTests
             .Assert(outcome =>
                 outcome.withMessage.Message == "written by hand"
                 && outcome.withDefaultArgs.Message == "written by hand"
-                && outcome.withoutMessage.Message == string.Empty
+                && outcome.withoutMessage.Message == "Stage failure: {0}"
             );
 
     [Fact(DisplayName = "partitions of different lengths are not equal")]

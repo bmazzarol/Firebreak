@@ -22,8 +22,9 @@ namespace Firebreak;
 /// The message is rendered once, when the failure is created. A descriptor
 /// whose message format has placeholders is filled with
 /// <paramref name="MessageArgs" />; a descriptor with no placeholders uses the
-/// message the caller supplied. There is never a second, unused message string
-/// hiding behind the arguments.
+/// message the caller supplied. A caller that supplies neither gets the
+/// descriptor's own text, so a failure is never reported with an empty message.
+/// There is never a second, unused message string hiding behind the arguments.
 /// </para>
 /// </remarks>
 /// <param name="Descriptor">The diagnostic descriptor to report the failure with.</param>
@@ -380,7 +381,23 @@ public sealed record GenerationError(
 
         if (args.IsEmpty)
         {
-            return message ?? string.Empty;
+            if (!string.IsNullOrEmpty(message))
+            {
+                return message;
+            }
+
+            // the caller asked for the format but had nothing to put in it, so
+            // the descriptor's own text is the message the author should see
+            var descriptorFormat = descriptor.MessageFormat.ToString(CultureInfo.InvariantCulture);
+
+            try
+            {
+                return string.Format(CultureInfo.InvariantCulture, descriptorFormat);
+            }
+            catch (FormatException)
+            {
+                return descriptorFormat;
+            }
         }
 
         var format = descriptor.MessageFormat.ToString(CultureInfo.InvariantCulture);

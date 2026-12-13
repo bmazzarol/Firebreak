@@ -215,9 +215,12 @@ compilation stopped.
 
 ## A failure is reported once
 
-`ToDiagnostics` deduplicates by descriptor id, message and location. Two stages
-that fail in the identical way produce one diagnostic, not two, which is what
-keeps an incremental pass from repeating the same error on every file.
+`ToDiagnostics` deduplicates by descriptor id, the message the author reads and
+where the failure sits - the tree or the file, and the span. Two stages that fail
+in the identical way produce one diagnostic, not two, which is what keeps an
+incremental pass from repeating the same error on every file. Two different files
+that fail at the same offset are two failures, and so are two failures whose
+messages differ only in their arguments.
 
 An `Err` with no payload still reports something. A stage that failed silently is
 indistinguishable from a stage that never ran, so the empty case is reported as
