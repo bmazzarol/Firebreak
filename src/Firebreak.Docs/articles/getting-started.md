@@ -71,6 +71,28 @@ The emitted diagnostic is located at the syntax node captured by
 `GenerationError.At`, so the squiggle appears on the declaration that caused the
 problem.
 
+## Failures without a syntax tree
+
+Not every input is syntax. A generator may read an additional file, a template
+from disk, or configuration that has no node to point at. `AtLocation` takes a
+tree and a location, and `AtFile` takes a path and the text behind it:
+
+```csharp
+return FirebreakPipeline.FailFile(
+    descriptor,
+    ex.Message,
+    file.Path,
+    file.Content,
+    new TextSpan(20, 12),
+    messageArgs
+);
+```
+
+`AtFile` works the line and character out of the span, clamps a span that runs off
+the end of the file, and returns a plain `Tree` and `Location`. Nothing in the
+payload is a syntax node, so the driver can still compare it by value and the
+diagnostic is squiggled in the file that failed instead of the compilation.
+
 ## Descriptors
 
 A generator should define its own descriptors for the failures it expects:
