@@ -246,6 +246,25 @@ public class OkErrTests
                     )
             );
 
+    [Fact(DisplayName = "the same failure reported twice is only reported once")]
+    public Task DuplicateFailuresAreReportedOnce() =>
+        Arrange(() =>
+                CSharpSyntaxTree.ParseText(
+                    "class Bad {}",
+                    cancellationToken: TestContext.Current.CancellationToken
+                )
+            )
+            .Act(tree =>
+            {
+                var error = GenerationError.At(TestDescriptor, "cannot be generated", tree.GetRoot());
+                return new Err<int>(EquatableArray<GenerationError>.Create(error, error, error));
+            })
+            .Assert(result =>
+            {
+                Assert.Equal(3, result.ErrorCount);
+                Assert.Single(result.ToDiagnostics());
+            });
+
     [Fact(DisplayName = "a generation error can be copied with a new message")]
     public Task GenerationErrorsAreCopied() =>
         Arrange(() =>

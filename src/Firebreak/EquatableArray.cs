@@ -34,6 +34,15 @@ public sealed class EquatableArray<T> : IEnumerable<T>, IEquatable<EquatableArra
     public static EquatableArray<T> Empty => new EquatableArray<T>(ImmutableArray<T>.Empty);
 
     /// <summary>
+    /// A plain <see cref="ImmutableArray{T}" /> is an
+    /// <see cref="EquatableArray{T}" />, so a caller can hand over the array it
+    /// already has.
+    /// </summary>
+    /// <param name="items">The items to wrap.</param>
+    public static implicit operator EquatableArray<T>(ImmutableArray<T> items) =>
+        new EquatableArray<T>(items);
+
+    /// <summary>
     /// Creates an equatable array from the supplied items.
     /// </summary>
     /// <param name="items">The items to wrap.</param>
