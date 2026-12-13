@@ -94,14 +94,48 @@ public sealed record GenerationError(
         TextSpan span
     )
     {
+        return AtFile(
+            descriptor,
+            message,
+            path,
+            text,
+            span,
+            ImmutableArray<string>.Empty
+        );
+    }
+
+    /// <summary>
+    /// A failure located in a file that has no syntax tree, with arguments for
+    /// the descriptor's message format.
+    /// </summary>
+    /// <param name="descriptor">The descriptor to report the failure with.</param>
+    /// <param name="message">The human readable failure message.</param>
+    /// <param name="path">The path of the file to blame.</param>
+    /// <param name="text">The text of that file, used to work out the line and
+    /// character of the span.</param>
+    /// <param name="span">The span inside that file to squiggle.</param>
+    /// <param name="messageArgs">Arguments for the descriptor's message format.</param>
+    /// <returns>A located <see cref="GenerationError" />.</returns>
+    public static GenerationError AtFile(
+        DiagnosticDescriptor descriptor,
+        string message,
+        string path,
+        SourceText text,
+        TextSpan span,
+        ImmutableArray<string> messageArgs
+    )
+    {
+        var start = Math.Min(span.Start, text.Length);
+        var end = Math.Min(span.End, text.Length);
+
         return new GenerationError(
             descriptor,
             message,
             null,
-            span,
-            ImmutableArray<string>.Empty,
+            new TextSpan(start, Math.Max(end - start, 0)),
+            messageArgs.IsDefault ? ImmutableArray<string>.Empty : messageArgs,
             path,
-            new LinePositionSpan(Position(text, span.Start), Position(text, span.End))
+            new LinePositionSpan(Position(text, start), Position(text, end))
         );
     }
 

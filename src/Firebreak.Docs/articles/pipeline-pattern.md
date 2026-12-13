@@ -119,6 +119,19 @@ return GenerationError.AtFile(
 );
 ```
 
+The descriptor extension version reads the same way, and takes message arguments
+when the descriptor's format needs them:
+
+```csharp
+return TemplateConfigFailure.FailFile(
+    "the file names a method that does not exist",
+    file.Path,
+    text,
+    new TextSpan(optionStart, optionEnd),
+    ImmutableArray.Create(methodName)
+);
+```
+
 ## Throwing is still allowed
 
 Stage functions may throw. Two things happen then:

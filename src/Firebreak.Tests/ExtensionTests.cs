@@ -262,4 +262,40 @@ public class ExtensionTests
 
     private static Result<string> FailTemplate(SyntaxNode node) =>
         TestDescriptor.Fail("the template argument is missing", node);
+
+    [Fact(DisplayName = "a descriptor can fail a stage at a span in an additional file")]
+    public Task DescriptorFailIsLocatedInAnAdditionalFile() =>
+        Arrange(() => SourceText.From("template_method = Templates.NotThere\n"))
+            .Act(text => FailFile(text))
+            .Assert(result =>
+            {
+                Assert.True(result.IsErr);
+                var lineSpan = result.ToDiagnostics()[0].Location.GetLineSpan();
+                Assert.Equal("Templates/Greet.txt", lineSpan.Path);
+                Assert.Equal(0, lineSpan.StartLinePosition.Line);
+                Assert.Equal(16, lineSpan.StartLinePosition.Character);
+            });
+
+    [Fact(DisplayName = "an additional file failure can carry message arguments")]
+    public Task AdditionalFileFailuresCarryMessageArguments() =>
+        Arrange(() => SourceText.From("Hello {% if name %}\n"))
+            .Act(text => FailFileWithArguments(text))
+            .Assert(result =>
+            {
+                var diagnostic = result.ToDiagnostics()[0];
+                Assert.Equal("Extension failure: Templates.Greet", diagnostic.GetMessage());
+                Assert.Equal("Templates/Greet.txt", diagnostic.Location.GetLineSpan().Path);
+            });
+
+    private static Result<string> FailFile(SourceText text) =>
+        TestDescriptor.FailFile("the method does not exist", "Templates/Greet.txt", text, new TextSpan(16, 19));
+
+    private static Result<string> FailFileWithArguments(SourceText text) =>
+        TestDescriptor.FailFile(
+            "missing end block",
+            "Templates/Greet.txt",
+            text,
+            new TextSpan(6, 13),
+            ImmutableArray.Create("Templates.Greet", "is missing an end block")
+        );
 }
