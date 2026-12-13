@@ -287,6 +287,117 @@ public class ExtensionTests
                 Assert.Equal("Templates/Greet.txt", diagnostic.Location.GetLineSpan().Path);
             });
 
+    [Fact(DisplayName = "the same failure from two stages is reported once")]
+    public Task IdenticalFailuresAreReportedOnce() =>
+        Arrange(() => Compile("[Marker] class Test {}"))
+            .Act(compilation =>
+            {
+                var node = compilation
+                    .SyntaxTrees[0]
+                    .GetRoot()
+                    .DescendantNodes()
+                    .OfType<ClassDeclarationSyntax>()
+                    .Single();
+
+                var first = GenerationError.At(
+                    TestDescriptor,
+                    "Test.Test.g.cs",
+                    node,
+                    ImmutableArray.Create("Test.Test.g.cs")
+                );
+
+                var second = GenerationError.At(
+                    TestDescriptor,
+                    "Test.Test.g.cs",
+                    node,
+                    ImmutableArray.Create("Test.Test.g.cs")
+                );
+
+                return new Err<string>(EquatableArray<GenerationError>.Create(first, second));
+            })
+            .Assert(result => Assert.Single(result.ToDiagnostics()));
+
+    [Fact(DisplayName = "failures that only differ in their arguments are both reported")]
+    public Task FailuresWithDifferentArgumentsAreNotCollapsed() =>
+        Arrange(() => Compile("[Marker] class Test {}"))
+            .Act(compilation =>
+            {
+                var node = compilation
+                    .SyntaxTrees[0]
+                    .GetRoot()
+                    .DescendantNodes()
+                    .OfType<ClassDeclarationSyntax>()
+                    .Single();
+
+                var first = GenerationError.At(
+                    TestDescriptor,
+                    "ignored",
+                    node,
+                    ImmutableArray.Create("Test.A")
+                );
+
+                var second = GenerationError.At(
+                    TestDescriptor,
+                    "ignored",
+                    node,
+                    ImmutableArray.Create("Test.B")
+                );
+
+                return new Err<string>(EquatableArray<GenerationError>.Create(first, second));
+            })
+            .Assert(result => Assert.Equal(2, result.ToDiagnostics().Length));
+
+    [Fact(DisplayName = "the same failure in two files is reported in both files")]
+    public Task TheSameFailureInTwoTreesIsReportedTwice() =>
+        Arrange(() =>
+            (
+                CSharpSyntaxTree.ParseText(
+                    "[Marker] class A {}",
+                    cancellationToken: TestContext.Current.CancellationToken
+                ),
+                CSharpSyntaxTree.ParseText(
+                    "[Marker] class B {}",
+                    cancellationToken: TestContext.Current.CancellationToken
+                )
+            ))
+            .Act(trees =>
+            {
+                var first = trees
+                    .Item1
+                    .GetRoot()
+                    .DescendantNodes()
+                    .OfType<ClassDeclarationSyntax>()
+                    .Single();
+
+                var second = trees
+                    .Item2
+                    .GetRoot()
+                    .DescendantNodes()
+                    .OfType<ClassDeclarationSyntax>()
+                    .Single();
+
+                // the same descriptor, the same message and the same span, but in
+                // two different files, so the author has two things to fix
+                var firstFailure = GenerationError.At(
+                    TestDescriptor,
+                    "ignored",
+                    first,
+                    ImmutableArray.Create("Test.Test.g.cs")
+                );
+
+                var secondFailure = GenerationError.At(
+                    TestDescriptor,
+                    "ignored",
+                    second,
+                    ImmutableArray.Create("Test.Test.g.cs")
+                );
+
+                return new Err<string>(
+                    EquatableArray<GenerationError>.Create(firstFailure, secondFailure)
+                );
+            })
+            .Assert(result => Assert.Equal(2, result.ToDiagnostics().Length));
+
     private static Result<string> FailFile(SourceText text) =>
         TestDescriptor.FailFile(
             "the method does not exist",

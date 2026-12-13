@@ -322,6 +322,33 @@ public class PipelineTests
                 Assert.Equal(3, result.ToDiagnostics().Length);
             });
 
+    [Fact(DisplayName = "a stage that throws with no fallback arguments is still captured")]
+    public Task StageThrowingWithNoFallbackArgumentsIsCaptured() =>
+        Arrange(
+            () => CSharpSyntaxTree.ParseText(
+                    "class Test {}",
+                    cancellationToken: TestContext.Current.CancellationToken
+                )
+                .GetRoot()
+        )
+            .Act(node =>
+                FirebreakPipeline.Capture<int>(
+                    () => throw new InvalidOperationException("the template is unbalanced"),
+                    node,
+                    TestDescriptor,
+                    default
+                )
+            )
+            .Assert(result =>
+            {
+                Assert.True(result.IsErr);
+                Assert.Contains(
+                    "the template is unbalanced",
+                    result.Match(_ => string.Empty, errors => errors[0].Message),
+                    StringComparison.Ordinal
+                );
+            });
+
     private sealed class GuardRunCounter
     {
         public int Count { get; set; }

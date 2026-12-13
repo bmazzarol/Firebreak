@@ -183,9 +183,16 @@ public static class FirebreakAttributeHelpers
             return false;
         }
 
+        // [Marker], [System.Marker] and [global::Marker] all name the same
+        // attribute, so the right most name is the one that counts
         if (attribute.Name is SimpleNameSyntax simple)
         {
             return string.Equals(simple.Identifier.Text, name, StringComparison.Ordinal);
+        }
+
+        if (attribute.Name is AliasQualifiedNameSyntax alias)
+        {
+            return string.Equals(alias.Name.Identifier.Text, name, StringComparison.Ordinal);
         }
 
         return attribute.Name is QualifiedNameSyntax qualified
