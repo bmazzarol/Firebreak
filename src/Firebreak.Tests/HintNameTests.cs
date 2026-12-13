@@ -100,6 +100,24 @@ public class HintNameTests
                 && outcome.count == 3
             );
 
+    [Fact(DisplayName = "a unique name counts before the extension, not inside it")]
+    public Task UniqueNamesKeepTheExtensionIntact() =>
+        Arrange(() => new HintNameRegistry())
+            .Act(registry =>
+                (
+                    dotted: registry.Unique("Test.Test.g.cs"),
+                    dottedAgain: registry.Unique("Test.Test.g.cs"),
+                    plain: registry.Unique("Generated"),
+                    plainAgain: registry.Unique("Generated")
+                )
+            )
+            .Assert(outcome =>
+                outcome.dotted == "Test.Test.g.cs"
+                && outcome.dottedAgain == "Test.Test-2.g.cs"
+                && outcome.plain == "Generated"
+                && outcome.plainAgain == "Generated-2"
+            );
+
     [Fact(DisplayName = "an option that is set is a value, not a guess")]
     public Task OptionsThatExistAreValues() =>
         Arrange(() => new FixedOptions(AllowEmpty))

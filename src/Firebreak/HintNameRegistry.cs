@@ -52,14 +52,23 @@ public sealed class HintNameRegistry
             return hintName;
         }
 
-        var dot = hintName.IndexOf('.');
-        var stem = dot > 0 ? hintName.Substring(0, dot) : hintName;
-        var extension = dot > 0 ? hintName.Substring(dot) : string.Empty;
+        // "Test.Test.g.cs" becomes "Test.Test-2.g.cs", not "Test.g-2.cs". The
+        // counter goes in front of the extension, so the name still reads as the
+        // declaration it came from.
+        var lastDot = hintName.LastIndexOf('.');
+        var insertAt = lastDot > 0 ? hintName.LastIndexOf('.', lastDot - 1) : hintName.Length;
+        if (insertAt < 0)
+        {
+            insertAt = 0;
+        }
+
+        var stem = hintName.Substring(0, insertAt);
+        var rest = hintName.Substring(insertAt);
 
         var index = 2;
         while (true)
         {
-            var candidate = stem + "-" + index + extension;
+            var candidate = stem + "-" + index + rest;
             if (TryClaim(candidate))
             {
                 return candidate;
