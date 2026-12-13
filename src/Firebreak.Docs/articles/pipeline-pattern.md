@@ -198,6 +198,17 @@ FirebreakPipeline.Capture<Model, InvalidOperationException>(
 );
 ```
 
+When every exception from the stage is expected, leave the type argument out. The
+handler still comes second, so the two forms read the same way:
+
+```csharp
+FirebreakPipeline.Capture(
+    () => Resolve(model),
+    exception => ResolveFailure.AtFormat(node, model.Name, exception.Message),
+    node
+);
+```
+
 `OperationCanceledException` is never turned into a diagnostic. A cancelled
 compilation is not a generator bug, and reporting it as one hides the reason the
 compilation stopped.

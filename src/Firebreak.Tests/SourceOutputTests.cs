@@ -52,7 +52,6 @@ public class SourceOutputTests
                         action();
                         return true;
                     },
-                    null,
                     exception =>
                         GenerationError.AtFormat(
                             OutputDescriptor,
@@ -63,7 +62,8 @@ public class SourceOutputTests
                                         ? argumentException.ParamName
                                         : exception.GetType().Name
                                 )
-                        )
+                        ),
+                    null
                 )
                 .Match<GenerationError>(
                     _ => GenerationError.Unlocated(OutputDescriptor, "the guard did not fire"),

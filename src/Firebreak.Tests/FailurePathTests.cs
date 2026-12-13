@@ -116,8 +116,8 @@ public class FailurePathTests
                     {
                         throw new InvalidOperationException("the stage declined");
                     },
-                    Root("class Target {}"),
-                    ex => PlainDescriptor.Fail($"handled: {ex.Message}")
+                    ex => PlainDescriptor.Fail($"handled: {ex.Message}"),
+                    Root("class Target {}")
                 )
             )
             .Act(result => (result.IsErr, FirstMessage(result)))
@@ -126,6 +126,57 @@ public class FailurePathTests
                 Assert.True(outcome.Item1);
                 Assert.Equal("handled: the stage declined", outcome.Item2);
             });
+
+    [Fact(DisplayName = "a capture with no descriptor falls back to the internal error")]
+    public Task CaptureWithNoDescriptorUsesTheInternalError() =>
+        Arrange(() =>
+                FirebreakPipeline.Capture<int>(
+                    () =>
+                    {
+                        throw new InvalidOperationException("the stage declined");
+                    },
+                    Root("class Target {}"),
+                    null
+                )
+            )
+            .Act(result => (result.IsErr, result.ToDiagnostics().First().Id))
+            .Assert(outcome =>
+            {
+                Assert.True(outcome.Item1);
+                Assert.Equal("FB0001", outcome.Item2);
+            });
+
+    [Fact(DisplayName = "a handler that throws is reported instead of crashing the driver")]
+    public Task AHandlerThatThrowsIsReported() =>
+        Arrange(() =>
+                FirebreakPipeline.Capture<int>(
+                    () =>
+                    {
+                        throw new InvalidOperationException("the stage declined");
+                    },
+                    _ =>
+                    {
+                        throw new InvalidOperationException(
+                            "the handler could not build the failure"
+                        );
+                    },
+                    Root("class Target {}"),
+                    PlainDescriptor
+                )
+            )
+            .Act(result => (result.IsErr, FirstMessage(result)))
+            .Assert(outcome =>
+            {
+                Assert.True(outcome.Item1);
+                Assert.Equal("the handler could not build the failure", outcome.Item2);
+            });
+
+    [Fact(DisplayName = "a null handler is refused before the stage runs")]
+    public Task ANullHandlerIsRefused() =>
+        Arrange(() => Root("class Target {}"))
+            .Act(node => FirebreakPipeline.Capture<int>(() => 1, null!, node, null))
+            .Throw<ArgumentNullException>()
+            .Assert(exception => Assert.Equal("onFailure", exception.ParamName));
 
     [Fact(DisplayName = "a capture fallback can carry message arguments")]
     public Task CaptureFallbackCarriesMessageArguments() =>
@@ -208,6 +259,21 @@ public class FailurePathTests
         Arrange(() => Root("class Target {}"))
             .Act(node => FirebreakPipeline.Validate(node, null!))
             .Throw<ArgumentNullException>()
+            .Assert(exception => Assert.NotNull(exception));
+
+    [Fact(DisplayName = "a guard that is cancelled rethrows instead of reporting")]
+    public Task AGuardThatIsCancelledRethrows() =>
+        Arrange(() => Root("class Target {}"))
+            .Act(node =>
+                FirebreakPipeline.Validate(
+                    node,
+                    _ =>
+                    {
+                        throw new OperationCanceledException();
+                    }
+                )
+            )
+            .Throw<OperationCanceledException>()
             .Assert(exception => Assert.NotNull(exception));
 
     [Fact(DisplayName = "a format only failure fills the descriptor format")]
@@ -296,6 +362,50 @@ public class FailurePathTests
             {
                 Assert.Equal("generated.g.cs", outcome.Item1);
                 Assert.Equal("the line is wrong", outcome.Item2);
+            });
+
+    [Fact(DisplayName = "a line in a file with carriage returns is found")]
+    public Task ALineInAFileWithCarriageReturnsIsFound() =>
+        Arrange(() =>
+                GenerationError.AtLine(
+                    PlainDescriptor,
+                    "the second line is wrong",
+                    "generated.g.cs",
+                    SourceText.From("class A {}\r\nclass B {}"),
+                    1
+                )
+            )
+            .Act(error => (error.Span.Start, error.Span.End, error.Positions))
+            .Assert(outcome =>
+            {
+                Assert.Equal(12, outcome.Item1);
+                Assert.Equal(22, outcome.Item2);
+                Assert.NotNull(outcome.Item3);
+                Assert.Equal(1, outcome.Item3.Value.Start.Line);
+                Assert.Equal(0, outcome.Item3.Value.Start.Character);
+                Assert.Equal(1, outcome.Item3.Value.End.Line);
+                Assert.Equal(10, outcome.Item3.Value.End.Character);
+            });
+
+    [Fact(DisplayName = "a span across a carriage return is located on both lines")]
+    public Task ASpanAcrossACarriageReturnIsLocatedOnBothLines() =>
+        Arrange(() =>
+                GenerationError.AtFile(
+                    PlainDescriptor,
+                    "the line is wrong",
+                    "generated.g.cs",
+                    SourceText.From("class A {}\r\nclass B {}"),
+                    new TextSpan(6, 10)
+                )
+            )
+            .Act(error => error.Positions)
+            .Assert(positions =>
+            {
+                Assert.NotNull(positions);
+                Assert.Equal(0, positions.Value.Start.Line);
+                Assert.Equal(6, positions.Value.Start.Character);
+                Assert.Equal(1, positions.Value.End.Line);
+                Assert.Equal(4, positions.Value.End.Character);
             });
 
     [Fact(DisplayName = "a failure from an exception is located at the origin")]

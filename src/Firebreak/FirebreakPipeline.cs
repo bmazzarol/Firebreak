@@ -137,7 +137,6 @@ public static class FirebreakPipeline
 
         return Capture(
             action,
-            origin,
             ex =>
                 GenerationError
                     .FromException(
@@ -145,7 +144,8 @@ public static class FirebreakPipeline
                         ex,
                         origin
                     )
-                    .WithMessageArgs(messageArgs.Add(ex.Message).ToArray())
+                    .WithMessageArgs(messageArgs.Add(ex.Message).ToArray()),
+            origin
         );
     }
 
@@ -160,16 +160,47 @@ public static class FirebreakPipeline
     /// <see cref="Capture{T}(Func{T}, SyntaxNode, DiagnosticDescriptor, ImmutableArray{string})" />.
     /// </remarks>
     /// <param name="action">The stage to run.</param>
-    /// <param name="origin">The node the stage was working on, if known.</param>
     /// <param name="onFailure">Builds the located failure from the exception.</param>
+    /// <param name="origin">The node the stage was working on, if known.</param>
+    /// <param name="fallbackDescriptor">
+    /// The descriptor used for an unexpected exception inside
+    /// <paramref name="onFailure" /> itself.
+    /// </param>
     /// <typeparam name="T">The value the stage produces.</typeparam>
+    /// <remarks>
+    /// The handler comes second, in the same position as the typed capture that
+    /// takes a handler. A handler and a descriptor in the same slot would make a
+    /// call like <c>Capture(stage, node, null)</c> ambiguous, and a null handler
+    /// is a mistake worth catching at the call rather than at the exception.
+    /// </remarks>
     public static Result<T> Capture<T>(
         Func<T> action,
-        SyntaxNode? origin,
-        Func<Exception, GenerationError> onFailure
+        Func<Exception, GenerationError> onFailure,
+        SyntaxNode? origin = null,
+        DiagnosticDescriptor? fallbackDescriptor = null
     )
     {
-        return CaptureStage(action, onFailure);
+        if (onFailure is null)
+        {
+            throw new ArgumentNullException(nameof(onFailure));
+        }
+
+        return CaptureStage(
+            action,
+            ex =>
+            {
+                try
+                {
+                    return onFailure(ex) ?? InternalFailure(ex, origin, fallbackDescriptor);
+                }
+                catch (Exception handler)
+                {
+                    // the handler blew up while building the diagnostic; the
+                    // stage still has to report something
+                    return InternalFailure(handler, origin, fallbackDescriptor);
+                }
+            }
+        );
     }
 
     /// <summary>
@@ -250,6 +281,17 @@ public static class FirebreakPipeline
     private static Result<T> FailWith<T>(GenerationError error) =>
         new Err<T>(EquatableArray<GenerationError>.Create(error));
 
+    private static GenerationError InternalFailure(
+        Exception exception,
+        SyntaxNode? origin,
+        DiagnosticDescriptor? descriptor
+    ) =>
+        GenerationError.FromException(
+            descriptor ?? FirebreakDescriptors.InternalError,
+            exception,
+            origin
+        );
+
     /// <summary>
     /// Runs every guard against the value and collects every failure they
     /// report.
@@ -291,6 +333,12 @@ public static class FirebreakPipeline
             catch (LocatedFailureException located)
             {
                 failures.Add(located.Error);
+            }
+            catch (OperationCanceledException)
+            {
+                // a cancelled compilation is not a guard failure; reporting it as
+                // one makes it look like the value was bad
+                throw;
             }
             catch (Exception ex)
             {

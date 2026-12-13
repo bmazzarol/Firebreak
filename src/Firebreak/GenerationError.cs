@@ -408,25 +408,29 @@ public sealed record GenerationError(
     // Additional files never become syntax trees, so the line and character have
     // to be worked out from the text when the failure is created. Counting here
     // keeps the payload a plain value, which is what the incremental driver needs
-    // to compare two failures.
+    // to compare two failures. Roslyn's own line collection is used so a lone \r
+    // is counted as a line break exactly the way the compiler counts it.
     private static LinePosition Position(SourceText text, int offset)
     {
-        var line = 0;
-        var column = 0;
+        var lines = text.Lines;
 
-        for (var i = 0; i < offset && i < text.Length; i++)
+        if (text.Length == 0 || lines.Count == 0)
         {
-            if (text[i] == '\n')
-            {
-                line++;
-                column = 0;
-            }
-            else
-            {
-                column++;
-            }
+            return new LinePosition(0, 0);
         }
 
-        return new LinePosition(line, column);
+        var position = Math.Min(Math.Max(offset, 0), text.Length);
+        var index = 0;
+
+        while (index < lines.Count - 1 && lines[index + 1].Start <= position)
+        {
+            index++;
+        }
+
+        var line = lines[index];
+        var length = Math.Max(line.End - line.Start, 0);
+        var column = Math.Min(Math.Max(position - line.Start, 0), length);
+
+        return new LinePosition(index, column);
     }
 }
