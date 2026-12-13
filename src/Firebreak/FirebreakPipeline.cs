@@ -266,6 +266,11 @@ public static class FirebreakPipeline
     /// <returns>Ok when every guard passed, Err with every failure collected.</returns>
     public static Result<T> Validate<T>(T value, params Func<T, GenerationError?>[] guards)
     {
+        if (guards is null)
+        {
+            throw new ArgumentNullException(nameof(guards));
+        }
+
         var failures = new List<GenerationError>();
 
         foreach (var guard in guards)

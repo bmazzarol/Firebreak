@@ -74,9 +74,10 @@ public static class FirebreakSourceOutputExtensions
             throw new ArgumentNullException(nameof(result));
         }
 
-        if (result.IsOk && result.Unwrap() != null)
+        var text = result.IsOk ? result.Unwrap() : null;
+        if (text is not null && text.Length > 0)
         {
-            context.AddSource(hintName, result.Unwrap());
+            context.AddSource(hintName, text);
             return;
         }
 
