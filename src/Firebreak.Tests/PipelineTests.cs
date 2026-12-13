@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Immutable;
 using System.Globalization;
 using Firebreak;
@@ -17,6 +18,15 @@ public class PipelineTests
         "TEST002",
         "Pipeline error",
         "Pipeline failure: {0}",
+        "Tests",
+        DiagnosticSeverity.Error,
+        isEnabledByDefault: true
+    );
+
+    private static readonly DiagnosticDescriptor TypedDescriptor = new DiagnosticDescriptor(
+        "TEST013",
+        "Typed capture error",
+        "Typed capture failure: {0}",
         "Tests",
         DiagnosticSeverity.Error,
         isEnabledByDefault: true
@@ -349,6 +359,96 @@ public class PipelineTests
                     StringComparison.Ordinal
                 );
             });
+
+    [Fact(DisplayName = "a typed capture handles the exception it was told about")]
+    public Task TypedCaptureHandlesTheExpectedException() =>
+        Arrange(() => Root("class Bad {}"))
+            .Act(node =>
+                (
+                    FirebreakPipeline.Capture<int, FormatException>(
+                        () => throw new FormatException("the template was malformed"),
+                        exception =>
+                            GenerationError.AtFormat(
+                                TypedDescriptor,
+                                node,
+                                "handled " + exception.Message
+                            ),
+                        node
+                    ),
+                    FirebreakPipeline.Capture<int, FormatException>(
+                        () =>
+                            throw new LocatedFailureException(
+                                GenerationError.AtFormat(TypedDescriptor, node, "already located")
+                            ),
+                        exception => GenerationError.AtFormat(TypedDescriptor, node, "handled"),
+                        node
+                    )
+                )
+            )
+            .Assert(results =>
+            {
+                Assert.Equal(
+                    "Typed capture failure: handled the template was malformed",
+                    results.Item1.ToDiagnostics()[0].GetMessage()
+                );
+                Assert.Equal(
+                    "Typed capture failure: already located",
+                    results.Item2.ToDiagnostics()[0].GetMessage()
+                );
+            });
+
+    [Fact(DisplayName = "a typed capture reports anything else with the fallback descriptor")]
+    public Task TypedCaptureReportsUnexpectedExceptions() =>
+        Arrange(() => Root("class Bad {}"))
+            .Act(node =>
+                FirebreakPipeline.Capture<int, LocatedFailureException>(
+                    () => throw new InvalidOperationException("unexpected failure"),
+                    exception => GenerationError.AtFormat(TypedDescriptor, node, "handled"),
+                    node,
+                    TestDescriptor
+                )
+            )
+            .Assert(result =>
+            {
+                Assert.Equal("TEST002", result.ToDiagnostics()[0].Id);
+                Assert.Contains(
+                    "unexpected failure",
+                    result.ToDiagnostics()[0].GetMessage(),
+                    StringComparison.Ordinal
+                );
+            });
+
+    [Fact(DisplayName = "a typed capture leaves a cancellation alone")]
+    public Task TypedCaptureRethrowsCancellation() =>
+        Arrange(() => Root("class Bad {}"))
+            .Act(node =>
+                Catch(() =>
+                    FirebreakPipeline.Capture<int, LocatedFailureException>(
+                        () => throw new OperationCanceledException("cancelled"),
+                        exception => GenerationError.AtFormat(TypedDescriptor, node, "handled"),
+                        node
+                    )
+                )
+            )
+            .Assert(exceptionName => exceptionName == "OperationCanceledException");
+
+    private static string Catch(Action action)
+    {
+        try
+        {
+            action();
+            return "no exception";
+        }
+        catch (Exception exception)
+        {
+            return exception.GetType().Name;
+        }
+    }
+
+    private static SyntaxNode Root(string source) =>
+        CSharpSyntaxTree
+            .ParseText(source, cancellationToken: TestContext.Current.CancellationToken)
+            .GetRoot();
 
     private sealed class GuardRunCounter
     {
