@@ -238,7 +238,14 @@ public sealed record GenerationError(
         var index = text.ToString().IndexOf(value, StringComparison.Ordinal);
         return index < 0
             ? AtFile(descriptor, message, path, text, new TextSpan(0, text.Length), messageArgs)
-            : AtFile(descriptor, message, path, text, new TextSpan(index, value.Length), messageArgs);
+            : AtFile(
+                descriptor,
+                message,
+                path,
+                text,
+                new TextSpan(index, value.Length),
+                messageArgs
+            );
     }
 
     /// <summary>
@@ -265,8 +272,8 @@ public sealed record GenerationError(
     /// <param name="descriptor">The descriptor to report the failure with.</param>
     /// <param name="message">The human readable failure message.</param>
     /// <returns>An unlocated <see cref="GenerationError" />.</returns>
-    public static GenerationError Unlocated(DiagnosticDescriptor descriptor, string message)
-        => Unlocated(descriptor, message, ImmutableArray<string>.Empty);
+    public static GenerationError Unlocated(DiagnosticDescriptor descriptor, string message) =>
+        Unlocated(descriptor, message, ImmutableArray<string>.Empty);
 
     /// <summary>
     /// A failure with no syntax node to point at, with message arguments.

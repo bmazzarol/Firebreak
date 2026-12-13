@@ -255,11 +255,7 @@ public class PipelineTests
 
                 try
                 {
-                    FirebreakPipeline.Capture<int>(
-                        () => throw exception,
-                        null,
-                        TestDescriptor
-                    );
+                    FirebreakPipeline.Capture<int>(() => throw exception, null, TestDescriptor);
                 }
                 catch (OperationCanceledException)
                 {
@@ -308,8 +304,7 @@ public class PipelineTests
             .Act(value =>
                 FirebreakPipeline.Validate(
                     value,
-                    text =>
-                        text.Length < 4 ? TestDescriptor.Fail("the name is too short") : null,
+                    text => text.Length < 4 ? TestDescriptor.Fail("the name is too short") : null,
                     text =>
                         text.Contains("class", StringComparison.Ordinal)
                             ? null

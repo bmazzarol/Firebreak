@@ -288,7 +288,12 @@ public class ExtensionTests
             });
 
     private static Result<string> FailFile(SourceText text) =>
-        TestDescriptor.FailFile("the method does not exist", "Templates/Greet.txt", text, new TextSpan(16, 19));
+        TestDescriptor.FailFile(
+            "the method does not exist",
+            "Templates/Greet.txt",
+            text,
+            new TextSpan(16, 19)
+        );
 
     private static Result<string> FailFileWithArguments(SourceText text) =>
         TestDescriptor.FailFile(

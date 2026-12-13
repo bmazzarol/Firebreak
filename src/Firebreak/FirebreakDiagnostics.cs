@@ -23,7 +23,8 @@ internal static class FirebreakDiagnostics
         foreach (var error in errors)
         {
             var diagnostic = error.ToDiagnostic();
-            var key = error.Descriptor.Id + "|" + error.Message + "|" + error.Path + "|" + error.Span;
+            var key =
+                error.Descriptor.Id + "|" + error.Message + "|" + error.Path + "|" + error.Span;
 
             if (seen.Add(key))
             {

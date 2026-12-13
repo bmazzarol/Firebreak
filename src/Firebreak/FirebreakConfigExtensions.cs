@@ -101,8 +101,7 @@ public static class FirebreakConfigExtensions
             throw new ArgumentNullException(nameof(options));
         }
 
-        return options.TryGetValue(key, out var value)
-            && bool.TryParse(value, out var parsed)
+        return options.TryGetValue(key, out var value) && bool.TryParse(value, out var parsed)
             ? parsed
             : fallback;
     }

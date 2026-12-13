@@ -284,11 +284,7 @@ public static class FirebreakPipeline
             catch (Exception ex)
             {
                 failures.Add(
-                    GenerationError.FromException(
-                        FirebreakDescriptors.InternalError,
-                        ex,
-                        null
-                    )
+                    GenerationError.FromException(FirebreakDescriptors.InternalError, ex, null)
                 );
             }
         }

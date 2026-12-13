@@ -115,7 +115,8 @@ public class GeneratorTests
         {
             var declarations = context.SyntaxProvider.CreateSyntaxProvider(
                 (node, _) => node is ClassDeclarationSyntax,
-                (semanticContext, _) => ((ClassDeclarationSyntax)semanticContext.Node).Identifier.Text
+                (semanticContext, _) =>
+                    ((ClassDeclarationSyntax)semanticContext.Node).Identifier.Text
             );
 
             context.RegisterSourceOutput(
@@ -193,20 +194,23 @@ public class GeneratorTests
                     out var diagnostics
                 );
 
-                return (
-                    diagnostics,
-                    trees: outputCompilation.SyntaxTrees.Count()
-                );
+                return (diagnostics, trees: outputCompilation.SyntaxTrees.Count());
             })
-            .Assert((_, outcome) =>
-            {
-                Assert.All(outcome.diagnostics, diagnostic => Assert.NotEqual("AD0001", diagnostic.Id));
-                Assert.Contains(
-                    outcome.diagnostics,
-                    diagnostic => string.Equals(diagnostic.Id, "FB0002", StringComparison.Ordinal)
-                );
-                Assert.Equal(2, outcome.trees);
-            });
+            .Assert(
+                (_, outcome) =>
+                {
+                    Assert.All(
+                        outcome.diagnostics,
+                        diagnostic => Assert.NotEqual("AD0001", diagnostic.Id)
+                    );
+                    Assert.Contains(
+                        outcome.diagnostics,
+                        diagnostic =>
+                            string.Equals(diagnostic.Id, "FB0002", StringComparison.Ordinal)
+                    );
+                    Assert.Equal(2, outcome.trees);
+                }
+            );
 
     [Fact(DisplayName = "a successful stage with nothing to say emits no file")]
     public Task EmptySourceIsNotEmitted() =>
@@ -222,9 +226,11 @@ public class GeneratorTests
 
                 return (diagnostics, trees: outputCompilation.SyntaxTrees.Count());
             })
-            .Assert((_, outcome) =>
-            {
-                Assert.Empty(outcome.diagnostics);
-                Assert.Equal(1, outcome.trees);
-            });
+            .Assert(
+                (_, outcome) =>
+                {
+                    Assert.Empty(outcome.diagnostics);
+                    Assert.Equal(1, outcome.trees);
+                }
+            );
 }
