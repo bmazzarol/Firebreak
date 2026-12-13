@@ -121,10 +121,16 @@ public static class FirebreakSemanticHelpers
 public static class FirebreakAttributeHelpers
 {
     /// <summary>
-    /// The attribute named <paramref name="attributeName" /> on
+    /// The attribute named <paramref name="attributeName" /> attached directly to
     /// <paramref name="node" />, qualified or otherwise.
     /// </summary>
-    /// <param name="node">The node to search.</param>
+    /// <remarks>
+    /// Only the declaration's own attribute lists are searched. Walking the whole
+    /// subtree finds attributes attached to something nested inside the
+    /// declaration - a local, an argument, an expression - and blames the wrong
+    /// code for them.
+    /// </remarks>
+    /// <param name="node">The declaration to search.</param>
     /// <param name="attributeName">The attribute name, without namespace.</param>
     /// <param name="descriptor">
     /// The descriptor to report with. Defaults to
@@ -136,16 +142,10 @@ public static class FirebreakAttributeHelpers
         DiagnosticDescriptor? descriptor = null
     )
     {
-        foreach (var attribute in node.DescendantNodes().OfType<AttributeSyntax>())
+        var attribute = AttributesOf(node).FirstOrDefault(a => a.IsNamed(attributeName));
+        if (attribute != null)
         {
-            var name = attribute.Name.ToString();
-            if (
-                string.Equals(name, attributeName, StringComparison.Ordinal)
-                || name.EndsWith("." + attributeName, StringComparison.Ordinal)
-            )
-            {
-                return new Ok<AttributeSyntax>(attribute);
-            }
+            return new Ok<AttributeSyntax>(attribute);
         }
 
         return new Err<AttributeSyntax>(
@@ -157,6 +157,39 @@ public static class FirebreakAttributeHelpers
                 )
             )
         );
+    }
+
+    /// <summary>
+    /// The attributes attached directly to <paramref name="node" />, in source
+    /// order.
+    /// </summary>
+    /// <param name="node">The declaration to read.</param>
+    /// <returns>The attribute syntax on that declaration.</returns>
+    public static IEnumerable<AttributeSyntax> AttributesOf(SyntaxNode node) =>
+        node.ChildNodes().OfType<AttributeListSyntax>().SelectMany(list => list.Attributes);
+
+    /// <summary>
+    /// Whether the attribute is named <paramref name="name" />, written plain or
+    /// qualified.
+    /// </summary>
+    /// <param name="attribute">The attribute to test.</param>
+    /// <param name="name">The attribute name, without the <c>Attribute</c>
+    /// suffix.</param>
+    /// <returns>True when the names match.</returns>
+    public static bool IsNamed(this AttributeSyntax attribute, string name)
+    {
+        if (attribute is null || name is null)
+        {
+            return false;
+        }
+
+        if (attribute.Name is SimpleNameSyntax simple)
+        {
+            return string.Equals(simple.Identifier.Text, name, StringComparison.Ordinal);
+        }
+
+        return attribute.Name is QualifiedNameSyntax qualified
+            && string.Equals(qualified.Right.Identifier.Text, name, StringComparison.Ordinal);
     }
 
     /// <summary>

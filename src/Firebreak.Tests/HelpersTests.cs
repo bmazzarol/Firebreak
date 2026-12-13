@@ -123,15 +123,41 @@ public class HelpersTests
         Arrange(() => Compile("class Test { [System.Marker(\"value\")] void Foo() {} }"))
             .Act(compilation =>
                 FirebreakAttributeHelpers.TryGetAttribute(
-                    compilation.SyntaxTrees[0].GetRoot(),
+                    compilation
+                        .SyntaxTrees[0]
+                        .GetRoot()
+                        .DescendantNodes()
+                        .OfType<MethodDeclarationSyntax>()
+                        .First(),
                     "Marker",
                     TestDescriptor
                 )
             )
-            .Assert(extensions =>
+            .Assert(attribute =>
             {
-                Assert.True(extensions.IsOk);
-                Assert.Equal("System.Marker", extensions.Unwrap().Name.ToString());
+                Assert.True(attribute.IsOk);
+                Assert.Equal("System.Marker", attribute.Unwrap().Name.ToString());
+            });
+
+    [Fact(DisplayName = "an attribute in the body is not the declaration's own attribute")]
+    public Task NestedAttributesAreNotBlamedOnTheDeclaration() =>
+        Arrange(() => Compile("class Test { void Foo() { [Marker] var x = 1; } }"))
+            .Act(compilation =>
+                FirebreakAttributeHelpers.TryGetAttribute(
+                    compilation
+                        .SyntaxTrees[0]
+                        .GetRoot()
+                        .DescendantNodes()
+                        .OfType<MethodDeclarationSyntax>()
+                        .First(),
+                    "Marker",
+                    TestDescriptor
+                )
+            )
+            .Assert(result =>
+            {
+                Assert.True(result.IsErr);
+                Assert.Equal(1, result.ErrorCount);
             });
 
     [Fact(DisplayName = "a missing attribute is a located failure, not a null reference")]

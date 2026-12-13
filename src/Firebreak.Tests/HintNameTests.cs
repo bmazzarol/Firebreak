@@ -1,0 +1,140 @@
+using System;
+using System.Collections.Generic;
+using Firebreak;
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.Diagnostics;
+#region Example
+
+using static BunsenBurner.ArrangeActAssert;
+
+#endregion
+
+namespace Firebreak.Tests;
+
+public class HintNameTests
+{
+    private static readonly DiagnosticDescriptor TestDescriptor = new DiagnosticDescriptor(
+        "TEST009",
+        "Configuration error",
+        "Configuration failure: {0}",
+        "Tests",
+        DiagnosticSeverity.Error,
+        isEnabledByDefault: true
+    );
+
+    private static readonly Dictionary<string, string> AllowEmpty =
+        new Dictionary<string, string>(StringComparer.Ordinal)
+        {
+            { "firebreak_allow_empty", "true" },
+        };
+
+    private static readonly Dictionary<string, string> InvalidAllowEmpty =
+        new Dictionary<string, string>(StringComparer.Ordinal)
+        {
+            { "firebreak_allow_empty", "yes" },
+        };
+
+    private static readonly Dictionary<string, string> NotABoolean =
+        new Dictionary<string, string>(StringComparer.Ordinal)
+        {
+            { "firebreak_allow_empty", "not a boolean" },
+        };
+
+    private static readonly Dictionary<string, string> Nothing =
+        new Dictionary<string, string>(StringComparer.Ordinal);
+
+    private sealed class FixedOptions : AnalyzerConfigOptions
+    {
+        private readonly Dictionary<string, string> _values;
+
+        public FixedOptions(Dictionary<string, string> values) => _values = values;
+
+        public override bool TryGetValue(string key, out string value)
+        {
+            if (_values.TryGetValue(key, out var found))
+            {
+                value = found;
+                return true;
+            }
+
+            value = string.Empty;
+            return false;
+        }
+    }
+
+    [Fact(DisplayName = "a hint name can only be claimed once")]
+    public Task HintNamesAreClaimedOnce() =>
+        Arrange(() => new HintNameRegistry())
+            .Act(registry =>
+                (
+                    first: registry.TryClaim("generated.g.cs"),
+                    second: registry.TryClaim("generated.g.cs"),
+                    other: registry.TryClaim("other.g.cs"),
+                    empty: registry.TryClaim(string.Empty),
+                    count: registry.Count
+                )
+            )
+            .Assert(outcome =>
+                outcome.first
+                && !outcome.second
+                && outcome.other
+                && !outcome.empty
+                && outcome.count == 2
+            );
+
+    [Fact(DisplayName = "a taken hint name is made unique instead of colliding")]
+    public Task TakenHintNamesAreMadeUnique() =>
+        Arrange(() => new HintNameRegistry())
+            .Act(registry =>
+                (
+                    first: registry.Unique("template.g.cs"),
+                    second: registry.Unique("template.g.cs"),
+                    third: registry.Unique("template.g.cs"),
+                    count: registry.Count
+                )
+            )
+            .Assert(outcome =>
+                outcome.first == "template.g.cs"
+                && outcome.second == "template-2.g.cs"
+                && outcome.third == "template-3.g.cs"
+                && outcome.count == 3
+            );
+
+    [Fact(DisplayName = "an option that is set is a value, not a guess")]
+    public Task OptionsThatExistAreValues() =>
+        Arrange(() => new FixedOptions(AllowEmpty))
+            .Act(options => options.TryGetBool("firebreak_allow_empty", TestDescriptor))
+            .Assert(result => result.IsOk && result.Unwrap());
+
+    [Fact(DisplayName = "an option that is not a boolean is reported, not defaulted")]
+    public Task BadOptionsAreReported() =>
+        Arrange(() => new FixedOptions(InvalidAllowEmpty))
+            .Act(
+                options =>
+                    options.TryGetBool("firebreak_allow_empty", TestDescriptor)
+                        .ToDiagnostics()[0]
+                        .GetMessage()
+            )
+            .Assert(message =>
+                message == "Configuration failure: The firebreak_allow_empty option is set to 'yes'."
+            );
+
+    [Fact(DisplayName = "a missing option is reported with the key that is missing")]
+    public Task MissingOptionsAreReported() =>
+        Arrange(() => new FixedOptions(Nothing))
+            .Act(
+                options =>
+                    options.TryGetString("firebreak_namespace", TestDescriptor)
+                        .ToDiagnostics()[0]
+                        .GetMessage()
+            )
+            .Assert(message =>
+                message == "Configuration failure: The firebreak_namespace option is not set."
+            );
+
+    [Fact(DisplayName = "a quiet option check falls back instead of reporting")]
+    public Task QuietOptionChecksFallBack() =>
+        Arrange(() => new FixedOptions(NotABoolean))
+            .Act(options => options.IsEnabled("firebreak_allow_empty", fallback: true))
+            .Assert(enabled => enabled);
+}

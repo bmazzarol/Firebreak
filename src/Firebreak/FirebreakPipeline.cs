@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
 using Microsoft.CodeAnalysis;
@@ -128,31 +129,173 @@ public static class FirebreakPipeline
         ImmutableArray<string> fallbackMessageArgs
     )
     {
+        return Capture(
+            action,
+            origin,
+            ex =>
+                GenerationError
+                    .FromException(
+                        fallbackDescriptor ?? FirebreakDescriptors.InternalError,
+                        ex,
+                        origin
+                    )
+                    .WithMessageArgs(fallbackMessageArgs.Add(ex.Message).ToArray())
+        );
+    }
+
+    /// <summary>
+    /// Runs <paramref name="action" /> and turns any exception it throws into a
+    /// failure decided by <paramref name="onFailure" />.
+    /// </summary>
+    /// <remarks>
+    /// This is the overload to reach for when the exception carries information
+    /// the descriptor needs - a token position, a file, a value - because it
+    /// avoids throwing a <see cref="LocatedFailureException" /> from inside a
+    /// <see cref="Capture{T}(Func{T}, SyntaxNode, DiagnosticDescriptor, ImmutableArray{string})" />.
+    /// </remarks>
+    /// <param name="action">The stage to run.</param>
+    /// <param name="origin">The node the stage was working on, if known.</param>
+    /// <param name="onFailure">Builds the located failure from the exception.</param>
+    /// <typeparam name="T">The value the stage produces.</typeparam>
+    public static Result<T> Capture<T>(
+        Func<T> action,
+        SyntaxNode? origin,
+        Func<Exception, GenerationError> onFailure
+    )
+    {
+        return CaptureStage(action, onFailure);
+    }
+
+    /// <summary>
+    /// Runs <paramref name="action" />, handling <paramref name="onFailure" />
+    /// for <typeparamref name="TException" /> and falling back to
+    /// <paramref name="fallbackDescriptor" /> for anything else.
+    /// </summary>
+    /// <param name="action">The stage to run.</param>
+    /// <param name="onFailure">Builds the located failure from the expected exception.</param>
+    /// <param name="origin">The node the stage was working on, if known.</param>
+    /// <param name="fallbackDescriptor">
+    /// The descriptor used for exceptions that are not
+    /// <typeparamref name="TException" />.
+    /// </param>
+    /// <typeparam name="T">The value the stage produces.</typeparam>
+    /// <typeparam name="TException">The exception the stage expects to handle.</typeparam>
+    public static Result<T> Capture<T, TException>(
+        Func<T> action,
+        Func<TException, GenerationError> onFailure,
+        SyntaxNode? origin = null,
+        DiagnosticDescriptor? fallbackDescriptor = null
+    )
+        where TException : Exception
+    {
         try
         {
             return new Ok<T>(action());
         }
         catch (LocatedFailureException located)
         {
-            return new Err<T>(EquatableArray<GenerationError>.Create(located.Error));
+            return FailWith<T>(located.Error);
+        }
+        catch (OperationCanceledException)
+        {
+            throw;
+        }
+        catch (TException ex)
+        {
+            return FailWith<T>(onFailure(ex));
         }
         catch (Exception ex)
         {
-            var args = fallbackMessageArgs.IsDefault
-                ? ImmutableArray<string>.Empty
-                : fallbackMessageArgs;
-            return new Err<T>(
-                EquatableArray<GenerationError>.Create(
-                    GenerationError
-                        .FromException(
-                            fallbackDescriptor ?? FirebreakDescriptors.InternalError,
-                            ex,
-                            origin
-                        )
-                        .WithMessageArgs(args.Add(ex.Message).ToArray())
+            return FailWith<T>(
+                GenerationError.FromException(
+                    fallbackDescriptor ?? FirebreakDescriptors.InternalError,
+                    ex,
+                    origin
                 )
             );
         }
+    }
+
+    private static Result<T> CaptureStage<T>(
+        Func<T> action,
+        Func<Exception, GenerationError> onFailure
+    )
+    {
+        try
+        {
+            return new Ok<T>(action());
+        }
+        catch (LocatedFailureException located)
+        {
+            return FailWith<T>(located.Error);
+        }
+        catch (OperationCanceledException)
+        {
+            // a cancelled compilation is not a generator failure, and turning it
+            // into one hides the reason the compilation stopped
+            throw;
+        }
+        catch (Exception ex)
+        {
+            return FailWith<T>(onFailure(ex));
+        }
+    }
+
+    private static Result<T> FailWith<T>(GenerationError error) =>
+        new Err<T>(EquatableArray<GenerationError>.Create(error));
+
+    /// <summary>
+    /// Runs every guard against the value and collects every failure they
+    /// report.
+    /// </summary>
+    /// <remarks>
+    /// A guard asks one question, so it stops at the first problem. Validation is
+    /// usually several independent questions, and reporting only the first one
+    /// hides the rest of the work the author has to do.
+    /// </remarks>
+    /// <param name="value">The value to validate.</param>
+    /// <param name="guards">The questions to ask. Each returns a failure, or
+    /// null when the value is fine.</param>
+    /// <typeparam name="T">The value type.</typeparam>
+    /// <returns>Ok when every guard passed, Err with every failure collected.</returns>
+    public static Result<T> Validate<T>(T value, params Func<T, GenerationError?>[] guards)
+    {
+        var failures = new List<GenerationError>();
+
+        foreach (var guard in guards)
+        {
+            if (guard is null)
+            {
+                throw new ArgumentNullException(nameof(guards));
+            }
+
+            try
+            {
+                var error = guard(value);
+                if (error is not null)
+                {
+                    failures.Add(error);
+                }
+            }
+            catch (LocatedFailureException located)
+            {
+                failures.Add(located.Error);
+            }
+            catch (Exception ex)
+            {
+                failures.Add(
+                    GenerationError.FromException(
+                        FirebreakDescriptors.InternalError,
+                        ex,
+                        null
+                    )
+                );
+            }
+        }
+
+        return failures.Count == 0
+            ? new Ok<T>(value)
+            : new Err<T>(EquatableArray<GenerationError>.Create(failures));
     }
 
     /// <summary>

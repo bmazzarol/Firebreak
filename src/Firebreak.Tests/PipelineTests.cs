@@ -246,6 +246,87 @@ public class PipelineTests
                 outcome.Item1.IsErr && outcome.Item1.ErrorCount == 1 && outcome.Item2 == 0
             );
 
+    [Fact(DisplayName = "a cancelled stage is rethrown, not reported as a generator bug")]
+    public Task CancellationIsNotSwallowed() =>
+        Arrange(() => new OperationCanceledException("compilation stopped"))
+            .Act(exception =>
+            {
+                var rethrown = false;
+
+                try
+                {
+                    FirebreakPipeline.Capture<int>(
+                        () => throw exception,
+                        null,
+                        TestDescriptor
+                    );
+                }
+                catch (OperationCanceledException)
+                {
+                    rethrown = true;
+                }
+
+                return rethrown;
+            })
+            .Assert(rethrown => rethrown);
+
+    [Fact(DisplayName = "a stage can name the code it was working on when it fails")]
+    public Task CaptureCanRenderItsOwnFailure() =>
+        Arrange(() =>
+                CSharpSyntaxTree.ParseText(
+                    "class Widget { void Render() {} }",
+                    cancellationToken: TestContext.Current.CancellationToken
+                )
+            )
+            .Act(tree =>
+                FirebreakPipeline.Capture<int, InvalidOperationException>(
+                    () => throw new InvalidOperationException("no template named Greet"),
+                    exception =>
+                        GenerationError.AtFormat(
+                            ContextDescriptor,
+                            tree.GetRoot(),
+                            "Widget",
+                            "Render",
+                            exception.Message
+                        ),
+                    tree.GetRoot()
+                )
+            )
+            .Assert(result =>
+            {
+                var diagnostic = result.ToDiagnostics()[0];
+                Assert.Equal("TEST004", diagnostic.Id);
+                Assert.Equal(
+                    "Widget.Render failed: no template named Greet",
+                    diagnostic.GetMessage()
+                );
+            });
+
+    [Fact(DisplayName = "validation reports every guard that fails, not just the first")]
+    public Task ValidationCollectsEveryGuardFailure() =>
+        Arrange(() => "xyz")
+            .Act(value =>
+                FirebreakPipeline.Validate(
+                    value,
+                    text =>
+                        text.Length < 4 ? TestDescriptor.Fail("the name is too short") : null,
+                    text =>
+                        text.Contains("class", StringComparison.Ordinal)
+                            ? null
+                            : TestDescriptor.Fail("the name is not a class name"),
+                    text =>
+                        text.EndsWith(';')
+                            ? null
+                            : TestDescriptor.Fail("the name is missing a semicolon")
+                )
+            )
+            .Assert(result =>
+            {
+                Assert.True(result.IsErr);
+                Assert.Equal(3, result.ErrorCount);
+                Assert.Equal(3, result.ToDiagnostics().Length);
+            });
+
     private sealed class GuardRunCounter
     {
         public int Count { get; set; }
