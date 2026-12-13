@@ -324,13 +324,14 @@ public class PipelineTests
 
     [Fact(DisplayName = "a stage that throws with no fallback arguments is still captured")]
     public Task StageThrowingWithNoFallbackArgumentsIsCaptured() =>
-        Arrange(
-            () => CSharpSyntaxTree.ParseText(
-                    "class Test {}",
-                    cancellationToken: TestContext.Current.CancellationToken
-                )
-                .GetRoot()
-        )
+        Arrange(() =>
+                CSharpSyntaxTree
+                    .ParseText(
+                        "class Test {}",
+                        cancellationToken: TestContext.Current.CancellationToken
+                    )
+                    .GetRoot()
+            )
             .Act(node =>
                 FirebreakPipeline.Capture<int>(
                     () => throw new InvalidOperationException("the template is unbalanced"),

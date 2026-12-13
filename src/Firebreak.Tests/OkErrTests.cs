@@ -335,11 +335,10 @@ public class OkErrTests
                 )
             )
             .Act(error => error.ToDiagnostic().Location.GetLineSpan())
-            .Assert(
-                span =>
-                    span.StartLinePosition.Line == 1
-                    && span.StartLinePosition.Character == 0
-                    && span.EndLinePosition.Character == 11
+            .Assert(span =>
+                span.StartLinePosition.Line == 1
+                && span.StartLinePosition.Character == 0
+                && span.EndLinePosition.Character == 11
             );
 
     [Fact(DisplayName = "a line past the end of a file is clamped to the last line")]
@@ -368,10 +367,9 @@ public class OkErrTests
                 )
             )
             .Act(error => error.ToDiagnostic().Location.GetLineSpan())
-            .Assert(
-                span =>
-                    span.StartLinePosition.Line == 0
-                    && span.EndLinePosition.Character - span.StartLinePosition.Character == 4
+            .Assert(span =>
+                span.StartLinePosition.Line == 0
+                && span.EndLinePosition.Character - span.StartLinePosition.Character == 4
             );
 
     [Fact(DisplayName = "a value that is not in the file blames the whole file")]
@@ -426,8 +424,7 @@ public class OkErrTests
     [Fact(DisplayName = "a failure with no message renders an empty message")]
     public Task FailuresWithoutAMessageRenderAnEmptyMessage() =>
         Arrange(() => CSharpSyntaxTree.ParseText("class Bad {}").GetRoot())
-        .Act(
-            root =>
+            .Act(root =>
                 (
                     withMessage: GenerationError.At(
                         TestDescriptor,
@@ -443,12 +440,12 @@ public class OkErrTests
                     ),
                     withoutMessage: GenerationError.At(TestDescriptor, null!, root)
                 )
-        )
-        .Assert(outcome =>
-            outcome.withMessage.Message == "written by hand"
-            && outcome.withDefaultArgs.Message == "written by hand"
-            && outcome.withoutMessage.Message == string.Empty
-        );
+            )
+            .Assert(outcome =>
+                outcome.withMessage.Message == "written by hand"
+                && outcome.withDefaultArgs.Message == "written by hand"
+                && outcome.withoutMessage.Message == string.Empty
+            );
 
     [Fact(DisplayName = "partitions of different lengths are not equal")]
     public Task PartitionsOfDifferentLengthAreNotEqual() =>

@@ -275,12 +275,16 @@ public class HelpersTests
                     result.Match(_ => string.Empty, errors => errors[0].Message)
                 );
             });
+
     [Fact(DisplayName = "an alias qualified attribute is still the attribute being looked for")]
     public Task AliasQualifiedAttributesAreFound() =>
         Arrange(() => Compile("class Test { [global::Marker(\"value\")] void Foo() {} }"))
             .Act(compilation =>
                 FirebreakAttributeHelpers.TryGetAttribute(
-                    compilation.SyntaxTrees[0].GetRoot().DescendantNodes()
+                    compilation
+                        .SyntaxTrees[0]
+                        .GetRoot()
+                        .DescendantNodes()
                         .OfType<MethodDeclarationSyntax>()
                         .Single(),
                     "Marker",
@@ -311,5 +315,4 @@ public class HelpersTests
                 return (attribute.IsNamed("Marker"), attribute.IsNamed("Other"));
             })
             .Assert(names => names.Item1 && !names.Item2);
-
 }

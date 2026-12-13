@@ -350,28 +350,27 @@ public class ExtensionTests
     [Fact(DisplayName = "the same failure in two files is reported in both files")]
     public Task TheSameFailureInTwoTreesIsReportedTwice() =>
         Arrange(() =>
-            (
-                CSharpSyntaxTree.ParseText(
-                    "[Marker] class A {}",
-                    cancellationToken: TestContext.Current.CancellationToken
-                ),
-                CSharpSyntaxTree.ParseText(
-                    "[Marker] class B {}",
-                    cancellationToken: TestContext.Current.CancellationToken
+                (
+                    CSharpSyntaxTree.ParseText(
+                        "[Marker] class A {}",
+                        cancellationToken: TestContext.Current.CancellationToken
+                    ),
+                    CSharpSyntaxTree.ParseText(
+                        "[Marker] class B {}",
+                        cancellationToken: TestContext.Current.CancellationToken
+                    )
                 )
-            ))
+            )
             .Act(trees =>
             {
                 var first = trees
-                    .Item1
-                    .GetRoot()
+                    .Item1.GetRoot()
                     .DescendantNodes()
                     .OfType<ClassDeclarationSyntax>()
                     .Single();
 
                 var second = trees
-                    .Item2
-                    .GetRoot()
+                    .Item2.GetRoot()
                     .DescendantNodes()
                     .OfType<ClassDeclarationSyntax>()
                     .Single();

@@ -19,7 +19,14 @@ internal static class FirebreakDiagnostics
 {
     internal static ImmutableArray<Diagnostic> Distinct(IEnumerable<GenerationError> errors)
     {
-        var seen = new HashSet<(string Id, string Message, SyntaxTree? Tree, string? Path, TextSpan Span)>();
+        var seen =
+            new HashSet<(
+                string Id,
+                string Message,
+                SyntaxTree? Tree,
+                string? Path,
+                TextSpan Span
+            )>();
         var diagnostics = new List<Diagnostic>();
 
         foreach (var error in errors)

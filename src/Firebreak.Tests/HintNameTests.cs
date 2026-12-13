@@ -146,12 +146,12 @@ public class HintNameTests
     [Fact(DisplayName = "uniqueness skips a name another file already took")]
     public Task UniqueSkipsNamesThatAreAlreadyTaken() =>
         Arrange(() =>
-        {
-            var registry = new HintNameRegistry();
-            registry.TryClaim("template.g.cs");
-            registry.TryClaim("template-2.g.cs");
-            return registry;
-        })
+            {
+                var registry = new HintNameRegistry();
+                registry.TryClaim("template.g.cs");
+                registry.TryClaim("template-2.g.cs");
+                return registry;
+            })
             .Act(registry => registry.Unique("template.g.cs"))
             .Assert(name => name == "template-3.g.cs");
 
@@ -171,18 +171,17 @@ public class HintNameTests
     public Task UniqueRefusesAnEmptyName() =>
         Arrange(() => new HintNameRegistry())
             .Act(registry =>
+            {
+                try
                 {
-                    try
-                    {
-                        registry.Unique(string.Empty);
-                        return "no exception";
-                    }
-                    catch (ArgumentException exception)
-                    {
-                        return exception.ParamName;
-                    }
+                    registry.Unique(string.Empty);
+                    return "no exception";
                 }
-            )
+                catch (ArgumentException exception)
+                {
+                    return exception.ParamName;
+                }
+            })
             .Assert(parameter => parameter == "hintName");
 
     [Fact(DisplayName = "an option that is set is a value, not a guess")]

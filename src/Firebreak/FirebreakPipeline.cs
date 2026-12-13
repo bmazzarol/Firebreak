@@ -131,8 +131,9 @@ public static class FirebreakPipeline
     {
         // a caller that passes no arguments gets an empty array rather than the
         // default ImmutableArray, whose backing array is null and blows up on Add
-        var messageArgs =
-            fallbackMessageArgs.IsDefault ? ImmutableArray<string>.Empty : fallbackMessageArgs;
+        var messageArgs = fallbackMessageArgs.IsDefault
+            ? ImmutableArray<string>.Empty
+            : fallbackMessageArgs;
 
         return Capture(
             action,
