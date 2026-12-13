@@ -24,4 +24,20 @@ public static class FirebreakDescriptors
         DiagnosticSeverity.Error,
         isEnabledByDefault: true
     );
+
+    /// <summary>
+    /// Reported when a generator tries to emit two files under the same hint
+    /// name. Roslyn throws on a duplicate hint name, which the compiler reports
+    /// as <c>AD0001</c>; the generator is asked to claim names through a
+    /// <see cref="HintNameRegistry" /> so the collision becomes a diagnostic
+    /// instead of a crash.
+    /// </summary>
+    public static readonly DiagnosticDescriptor DuplicateHintName = new DiagnosticDescriptor(
+        "FB0002",
+        "Duplicate generated file name",
+        "{0} would be generated more than once, so the second one was skipped",
+        "Firebreak",
+        DiagnosticSeverity.Error,
+        isEnabledByDefault: true
+    );
 }
