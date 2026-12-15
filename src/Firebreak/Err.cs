@@ -10,13 +10,9 @@ namespace Firebreak;
 /// </summary>
 /// <remarks>
 /// The payload is value-equatable so the incremental driver can compare two
-/// identical failures across compilation passes without re-reporting them.
-/// </remarks>
-/// <remarks>
-/// The payload is value-equatable so the incremental driver can compare two
-/// identical failures across compilation passes without re-reporting them.
-/// A failure that carries no located error is still reported: a stage that
-/// failed silently is worse than a stage that says it failed.
+/// identical failures across compilation passes without re-reporting them. A
+/// failure that carries no located error is still reported: a stage that failed
+/// silently is worse than a stage that says it failed.
 /// </remarks>
 /// <param name="Errors">The located failures.</param>
 /// <typeparam name="T">The value type the stage would have produced.</typeparam>
@@ -60,6 +56,10 @@ public sealed record Err<T>(EquatableArray<GenerationError> Errors) : Result<T>
     public override Result<T> OrElse(T fallback) => new Ok<T>(fallback);
 
     /// <inheritdoc />
+    /// <remarks>
+    /// There is no value to transform, so the selector is never called and the
+    /// located failures travel to the next stage untouched.
+    /// </remarks>
     public override Result<U> Map<U>(Func<T, U> selector, DiagnosticDescriptor? descriptor = null)
     {
         return new Err<U>(Errors);
