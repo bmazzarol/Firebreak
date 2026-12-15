@@ -209,6 +209,11 @@ FirebreakPipeline.Capture(
 );
 ```
 
+The handler is allowed to be wrong. If it throws, or returns nothing, `Capture`
+still reports something: the handler's own exception, or the stage exception, told
+with the fallback descriptor and located at the node. A generator that cannot
+describe a failure should not add a second failure on top of it.
+
 `OperationCanceledException` is never turned into a diagnostic. A cancelled
 compilation is not a generator bug, and reporting it as one hides the reason the
 compilation stopped.
