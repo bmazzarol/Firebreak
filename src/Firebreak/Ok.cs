@@ -52,6 +52,12 @@ public sealed record Ok<T>(T Value) : Result<T>
         {
             return new Err<U>(EquatableArray<GenerationError>.Create(located.Error));
         }
+        catch (OperationCanceledException)
+        {
+            // the compilation stopped, the value is not bad, and reporting a
+            // cancelled stage as a generator failure hides the reason it stopped
+            throw;
+        }
         catch (Exception ex)
         {
             return new Err<U>(
@@ -82,6 +88,10 @@ public sealed record Ok<T>(T Value) : Result<T>
         {
             return new Err<U>(EquatableArray<GenerationError>.Create(located.Error));
         }
+        catch (OperationCanceledException)
+        {
+            throw;
+        }
         catch (Exception ex)
         {
             return new Err<U>(
@@ -108,6 +118,10 @@ public sealed record Ok<T>(T Value) : Result<T>
         catch (LocatedFailureException located)
         {
             return new Err<T>(EquatableArray<GenerationError>.Create(located.Error));
+        }
+        catch (OperationCanceledException)
+        {
+            throw;
         }
         catch (Exception ex)
         {
