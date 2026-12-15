@@ -25,9 +25,9 @@ public sealed class LocatedFailureException : Exception
     /// </summary>
     /// <param name="error">The located failure.</param>
     public LocatedFailureException(GenerationError error)
-        : base(error is null ? "Generator failure." : error.Message)
+        : base((error ?? throw new ArgumentNullException(nameof(error))).Message)
     {
-        Error = error ?? throw new ArgumentNullException(nameof(error));
+        Error = error;
     }
 
     /// <summary>
@@ -37,9 +37,9 @@ public sealed class LocatedFailureException : Exception
     /// <param name="error">The located failure.</param>
     /// <param name="cause">The exception that triggered the failure.</param>
     public LocatedFailureException(GenerationError error, Exception cause)
-        : base(error is null ? "Generator failure." : error.Message, cause)
+        : base((error ?? throw new ArgumentNullException(nameof(error))).Message, cause)
     {
-        Error = error ?? throw new ArgumentNullException(nameof(error));
+        Error = error;
     }
 
     /// <summary>

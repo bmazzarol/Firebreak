@@ -187,6 +187,29 @@ public class FailurePathTests
             .Throw<ArgumentNullException>()
             .Assert(exception => Assert.Equal("onFailure", exception.ParamName));
 
+    [Fact(DisplayName = "a typed capture reports a handler that throws")]
+    public Task ATypedCaptureReportsAHandlerThatThrows() =>
+        Arrange(() =>
+                FirebreakPipeline.Capture<int, InvalidOperationException>(
+                    () =>
+                    {
+                        throw new InvalidOperationException("the stage declined");
+                    },
+                    _ =>
+                    {
+                        throw new NotSupportedException("the handler cannot describe this");
+                    },
+                    Root("class Target {}"),
+                    PlainDescriptor
+                )
+            )
+            .Act(result => (result.IsErr, FirstMessage(result)))
+            .Assert(outcome =>
+            {
+                Assert.True(outcome.Item1);
+                Assert.Equal("the handler cannot describe this", outcome.Item2);
+            });
+
     [Fact(DisplayName = "a capture fallback can carry message arguments")]
     public Task CaptureFallbackCarriesMessageArguments() =>
         Arrange(() =>

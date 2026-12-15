@@ -59,6 +59,30 @@ public class OkErrTests
             })
             .Assert(parameter => parameter == "selector");
 
+    [Fact(DisplayName = "a stage cancelled by the driver is not reported as a failure")]
+    public Task ACancelledStageIsNotAFailure() =>
+        Arrange(() => FirebreakPipeline.Ok(1))
+            .Act(result =>
+                result.Map<int>(_ =>
+                {
+                    throw new OperationCanceledException("the compilation stopped");
+                })
+            )
+            .Throw<OperationCanceledException>()
+            .Assert(exception => Assert.Equal("the compilation stopped", exception.Message));
+
+    [Fact(DisplayName = "a guard cancelled by the driver is not reported as a failure")]
+    public Task ACancelledGuardIsNotAFailure() =>
+        Arrange(() => FirebreakPipeline.Ok(1))
+            .Act(result =>
+                result.Guard(_ =>
+                {
+                    throw new OperationCanceledException("the compilation stopped");
+                })
+            )
+            .Throw<OperationCanceledException>()
+            .Assert(exception => Assert.Equal("the compilation stopped", exception.Message));
+
     [Fact(DisplayName = "Map keeps the payload of a located failure it catches")]
     public Task MapKeepsLocatedPayload() =>
         Arrange(() =>

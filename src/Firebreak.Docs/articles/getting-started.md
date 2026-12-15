@@ -11,40 +11,43 @@ instead of an `AD0001` at the compilation.
 dotnet add package Firebreak
 ```
 
-Firebreak is delivered as source. Roslyn compiles generators inside the compiler
-process, and a generator cannot reference a library that the consuming
-compilation does not also reference, so the helper layer is injected into the
-generator project as source files.
+Roslyn compiles generators inside the compiler process, so a generator's
+dependencies are resolved by that process rather than by the compilation being
+built. Firebreak ships its dll in `analyzers/dotnet/cs`, the folder NuGet hands
+to the compiler, so generator code can use the types from a plain package
+reference.
 
 ```xml
 <ItemGroup>
-  <!-- the package carries build/Firebreak/*.cs and build/Firebreak.props -->
   <PackageReference Include="Firebreak" PrivateAssets="all" />
 </ItemGroup>
 ```
 
-If you vendor the sources instead, include them directly:
-
-```xml
-<ItemGroup>
-  <Compile Include="Firebreak/*.cs" />
-</ItemGroup>
-```
+`PrivateAssets="all"` keeps the reference private to the generator project. The
+generated code never mentions Firebreak, so the consuming compilation does not
+need it.
 
 ## The first pipeline
 
-Every stage returns a `Result<T>`, so nothing throws on the way to the output.
+Every stage returns a `Result<T>`, so a failure travels to the output as a value
+instead of taking the generator down with it.
 
 ```csharp
+using System.Linq;
 using Firebreak;
+using Microsoft.CodeAnalysis;
 
 [Generator]
 public class HelloGenerator : ISourceGenerator
 {
-    public void Execute(Compilation compilation, SourceProductionContext context)
+    public void Initialize(GeneratorInitializationContext context) { }
+
+    public void Execute(GeneratorExecutionContext context)
     {
+        var root = context.Compilation.SyntaxTrees.First().Root;
+
         var rendered = FirebreakPipeline
-            .Capture(() => FindTarget(compilation.Root), compilation.Root)
+            .Capture(() => FindTarget(root), root)
             .Map(target => BuildModel(target))
             .Map(model => Render(model));
 
@@ -56,7 +59,8 @@ public class HelloGenerator : ISourceGenerator
 `Capture` returns `Ok<T>` when the stage succeeds. If the stage throws, the
 exception is converted into `Err<T>` located at the node that was being
 processed. If the stage throws a `LocatedFailureException`, its own payload is
-used unchanged.
+used unchanged, and a failure handler that itself throws is reported rather than
+left to crash the driver.
 
 ## Reporting
 
@@ -73,25 +77,28 @@ problem.
 
 ## Failures without a syntax tree
 
-Not every input is syntax. A generator may read an additional file, a template
-from disk, or configuration that has no node to point at. `AtLocation` takes a
-tree and a location, and `AtFile` takes a path and the text behind it:
+Not every input is syntax. A generator may read an additional file, or
+configuration that has no node to point at. `AtFile` takes a path, the text of
+that file and the span to squiggle:
 
 ```csharp
-return FirebreakPipeline.FailFile(
-    descriptor,
+var text = file.GetText();
+
+return descriptor.FailFile(
     ex.Message,
     file.Path,
-    file.Content,
-    new TextSpan(20, 12),
-    messageArgs
+    text,
+    new TextSpan(20, 12)
 );
 ```
 
-`AtFile` works the line and character out of the span, clamps a span that runs off
-the end of the file, and returns a plain `Tree` and `Location`. Nothing in the
-payload is a syntax node, so the driver can still compare it by value and the
-diagnostic is squiggled in the file that failed instead of the compilation.
+The line and character are worked out from the span, a span that runs off the end
+of the file is clamped, and nothing in the payload is a syntax node, so the driver
+can still compare the failure by value. The diagnostic is squiggled in the file
+that failed instead of the compilation.
+
+When the failure is "this file is malformed", `FailLine` points at a whole line
+and `FailValue` at the first occurrence of a string.
 
 ## Descriptors
 

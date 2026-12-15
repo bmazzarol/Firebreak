@@ -36,6 +36,7 @@ public class SourceOutputTests
         "a partition failed",
         "guard: result",
         "guard: hintNames",
+        "text-and-source.g.cs",
     };
 
     // Every shape the source output helpers offer, exercised in one pass, so a
@@ -146,6 +147,30 @@ public class SourceOutputTests
                         origin
                     );
 
+                    // the registry shape renders SourceText too
+                    sourceContext.AddSourceOrReport(
+                        registry,
+                        "text-and-source.g.cs",
+                        FirebreakPipeline.Ok(
+                            SourceText.From("class TextAndSource {}", Encoding.UTF8)
+                        ),
+                        origin
+                    );
+                    sourceContext.AddSourceOrReport(
+                        registry,
+                        "text-and-source.g.cs",
+                        FirebreakPipeline.Ok(
+                            SourceText.From("class TextAndSourceAgain {}", Encoding.UTF8)
+                        ),
+                        values[1]
+                    );
+                    sourceContext.AddSourceOrReport(
+                        registry,
+                        "empty-source.g.cs",
+                        FirebreakPipeline.Ok(SourceText.From(string.Empty, Encoding.UTF8)),
+                        origin
+                    );
+
                     // failures handed over as a collection, and as a partition
                     sourceContext.ReportDiagnostics(
                         new[]
@@ -253,7 +278,7 @@ public class SourceOutputTests
                 }
 
                 // only the stages that had something to emit produced a file
-                Assert.Equal(3, outcome.Item2.Count);
+                Assert.Equal(4, outcome.Item2.Count);
             });
 
     [Fact(DisplayName = "a duplicate hint name is blamed on the declaration it came from")]
@@ -270,10 +295,14 @@ public class SourceOutputTests
             )
             .Assert(duplicates =>
             {
-                Assert.Single(duplicates);
-                Assert.Equal(
+                Assert.Equal(2, duplicates.Count);
+                Assert.Contains(
                     "unique.g.cs would be generated more than once, so the second one was skipped",
-                    duplicates[0].GetMessage()
+                    duplicates.Select(diagnostic => diagnostic.GetMessage()).ToList()
+                );
+                Assert.Contains(
+                    "text-and-source.g.cs would be generated more than once, so the second one was skipped",
+                    duplicates.Select(diagnostic => diagnostic.GetMessage()).ToList()
                 );
                 Assert.NotEqual(Location.None, duplicates[0].Location);
                 Assert.Equal(1, duplicates[0].Location.GetLineSpan().StartLinePosition.Line);

@@ -101,3 +101,7 @@ var hintName = hintNames.Unique("Test.Test.g.cs"); // Test.Test-2.g.cs the secon
 A generated file that is empty is not emitted. A stage that produced nothing has
 nothing to write, and an empty file in the output compilation is noise the driver
 has to carry.
+
+The registry overload takes `Result<SourceText>` as well as `Result<string>`, so
+a render stage that builds its output as text can claim a hint name without
+converting to a string first.
