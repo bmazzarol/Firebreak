@@ -34,6 +34,7 @@ public class SourceOutputTests
         "the stage declined",
         "loose collection failure",
         "a partition failed",
+        "source text declined",
         "guard: result",
         "guard: hintNames",
         "text-and-source.g.cs",
@@ -170,6 +171,14 @@ public class SourceOutputTests
                         FirebreakPipeline.Ok(SourceText.From(string.Empty, Encoding.UTF8)),
                         origin
                     );
+                    sourceContext.AddSourceOrReport(
+                        registry,
+                        "declined-source.g.cs",
+                        FirebreakPipeline.Err<SourceText>(
+                            GenerationError.At(OutputDescriptor, "source text declined", origin)
+                        ),
+                        origin
+                    );
 
                     // failures handed over as a collection, and as a partition
                     sourceContext.ReportDiagnostics(
@@ -224,6 +233,24 @@ public class SourceOutputTests
                                     registry,
                                     "guard.g.cs",
                                     (Result<string>)null!,
+                                    origin
+                                )
+                            ),
+                            GuardFailure(() =>
+                                sourceContext.AddSourceOrReport(
+                                    null!,
+                                    "guard.g.cs",
+                                    FirebreakPipeline.Ok(
+                                        SourceText.From("class Guarded {}", Encoding.UTF8)
+                                    ),
+                                    origin
+                                )
+                            ),
+                            GuardFailure(() =>
+                                sourceContext.AddSourceOrReport(
+                                    registry,
+                                    "guard.g.cs",
+                                    (Result<SourceText>)null!,
                                     origin
                                 )
                             ),
