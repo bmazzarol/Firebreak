@@ -225,32 +225,33 @@ public static class FirebreakPipeline
     )
         where TException : Exception
     {
-        try
+        if (onFailure is null)
         {
-            return new Ok<T>(action());
+            throw new ArgumentNullException(nameof(onFailure));
         }
-        catch (LocatedFailureException located)
-        {
-            return FailWith<T>(located.Error);
-        }
-        catch (OperationCanceledException)
-        {
-            throw;
-        }
-        catch (TException ex)
-        {
-            return FailWith<T>(onFailure(ex));
-        }
-        catch (Exception ex)
-        {
-            return FailWith<T>(
-                GenerationError.FromException(
-                    fallbackDescriptor ?? FirebreakDescriptors.InternalError,
-                    ex,
-                    origin
-                )
-            );
-        }
+
+        return CaptureStage(
+            action,
+            ex =>
+            {
+                if (ex is not TException expected)
+                {
+                    return InternalFailure(ex, origin, fallbackDescriptor);
+                }
+
+                // an exception from the handler is still a stage failure.
+                // letting it escape would land the generator on AD0001 with
+                // no location the author can act on
+                try
+                {
+                    return onFailure(expected) ?? InternalFailure(ex, origin, fallbackDescriptor);
+                }
+                catch (Exception handler)
+                {
+                    return InternalFailure(handler, origin, fallbackDescriptor);
+                }
+            }
+        );
     }
 
     private static Result<T> CaptureStage<T>(
@@ -274,7 +275,16 @@ public static class FirebreakPipeline
         }
         catch (Exception ex)
         {
-            return FailWith<T>(onFailure(ex));
+            try
+            {
+                return FailWith<T>(onFailure(ex) ?? InternalFailure(ex, null, null));
+            }
+            catch (Exception handler)
+            {
+                // the handler blew up while building the diagnostic, so the
+                // stage reports the handler failure instead of crashing the driver
+                return FailWith<T>(InternalFailure(handler, null, null));
+            }
         }
     }
 
