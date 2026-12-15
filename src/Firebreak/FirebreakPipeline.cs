@@ -185,22 +185,7 @@ public static class FirebreakPipeline
             throw new ArgumentNullException(nameof(onFailure));
         }
 
-        return CaptureStage(
-            action,
-            ex =>
-            {
-                try
-                {
-                    return onFailure(ex) ?? InternalFailure(ex, origin, fallbackDescriptor);
-                }
-                catch (Exception handler)
-                {
-                    // the handler blew up while building the diagnostic; the
-                    // stage still has to report something
-                    return InternalFailure(handler, origin, fallbackDescriptor);
-                }
-            }
-        );
+        return CaptureStage(action, onFailure, origin, fallbackDescriptor);
     }
 
     /// <summary>
@@ -232,31 +217,20 @@ public static class FirebreakPipeline
 
         return CaptureStage(
             action,
-            ex =>
-            {
-                if (ex is not TException expected)
-                {
-                    return InternalFailure(ex, origin, fallbackDescriptor);
-                }
-
-                // an exception from the handler is still a stage failure.
-                // letting it escape would land the generator on AD0001 with
-                // no location the author can act on
-                try
-                {
-                    return onFailure(expected) ?? InternalFailure(ex, origin, fallbackDescriptor);
-                }
-                catch (Exception handler)
-                {
-                    return InternalFailure(handler, origin, fallbackDescriptor);
-                }
-            }
+            exception =>
+                exception is not TException expected
+                    ? InternalFailure(exception, origin, fallbackDescriptor)
+                    : onFailure(expected),
+            origin,
+            fallbackDescriptor
         );
     }
 
     private static Result<T> CaptureStage<T>(
         Func<T> action,
-        Func<Exception, GenerationError> onFailure
+        Func<Exception, GenerationError> onFailure,
+        SyntaxNode? origin,
+        DiagnosticDescriptor? fallbackDescriptor
     )
     {
         try
@@ -273,18 +247,29 @@ public static class FirebreakPipeline
             // into one hides the reason the compilation stopped
             throw;
         }
-        catch (Exception ex)
+        catch (Exception exception)
         {
-            try
-            {
-                return FailWith<T>(onFailure(ex) ?? InternalFailure(ex));
-            }
-            catch (Exception handler)
-            {
-                // the handler blew up while building the diagnostic, so the
-                // stage reports the handler failure instead of crashing the driver
-                return FailWith<T>(InternalFailure(handler));
-            }
+            return FailWith<T>(DecideFailure(onFailure, exception, origin, fallbackDescriptor));
+        }
+    }
+
+    // The handler is the part that can go wrong: it may throw, or return nothing,
+    // and either still has to become a diagnostic. Letting it escape lands the
+    // generator on AD0001 with no location the author can act on.
+    private static GenerationError DecideFailure(
+        Func<Exception, GenerationError> onFailure,
+        Exception exception,
+        SyntaxNode? origin,
+        DiagnosticDescriptor? fallbackDescriptor
+    )
+    {
+        try
+        {
+            return onFailure(exception) ?? InternalFailure(exception, origin, fallbackDescriptor);
+        }
+        catch (Exception handler)
+        {
+            return InternalFailure(handler, origin, fallbackDescriptor);
         }
     }
 
@@ -293,8 +278,8 @@ public static class FirebreakPipeline
 
     private static GenerationError InternalFailure(
         Exception exception,
-        SyntaxNode? origin = null,
-        DiagnosticDescriptor? descriptor = null
+        SyntaxNode? origin,
+        DiagnosticDescriptor? descriptor
     ) =>
         GenerationError.FromException(
             descriptor ?? FirebreakDescriptors.InternalError,
