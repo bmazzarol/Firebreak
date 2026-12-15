@@ -544,4 +544,139 @@ public class FailurePathTests
         Arrange(() => PlainDescriptor.FailOption("output", "off"))
             .Act(error => error.Message)
             .Assert(message => Assert.Equal("The output option is set to 'off'.", message));
+
+    [Fact(DisplayName = "a handler that returns nothing is reported as an internal failure")]
+    public Task AHandlerThatReturnsNothingIsReported() =>
+        Arrange(() =>
+                FirebreakPipeline.Capture<int>(
+                    () =>
+                    {
+                        throw new InvalidOperationException("the stage declined");
+                    },
+                    _ => null!,
+                    Root("class Target {}"),
+                    PlainDescriptor
+                )
+            )
+            .Act(result => (result.IsErr, FirstMessage(result), result.ToDiagnostics().First().Id))
+            .Assert(outcome =>
+            {
+                Assert.True(outcome.Item1);
+                Assert.Contains("the stage declined", outcome.Item2, StringComparison.Ordinal);
+                Assert.Equal("TEST016", outcome.Item3);
+            });
+
+    [Fact(DisplayName = "a typed handler that returns nothing falls back to the fallback")]
+    public Task ATypedHandlerThatReturnsNothingFallsBack() =>
+        Arrange(() =>
+                FirebreakPipeline.Capture<int, InvalidOperationException>(
+                    () =>
+                    {
+                        throw new InvalidOperationException("the stage declined");
+                    },
+                    _ => null!,
+                    Root("class Target {}"),
+                    PlainDescriptor
+                )
+            )
+            .Act(result => (result.IsErr, FirstMessage(result)))
+            .Assert(outcome =>
+            {
+                Assert.True(outcome.Item1);
+                Assert.Contains("the stage declined", outcome.Item2, StringComparison.Ordinal);
+            });
+
+    [Fact(DisplayName = "a typed capture refuses a missing handler")]
+    public Task ATypedCaptureRefusesAMissingHandler() =>
+        Arrange(() => Root("class Target {}"))
+            .Act(node =>
+                FirebreakPipeline.Capture<int, InvalidOperationException>(
+                    () => 1,
+                    null!,
+                    node,
+                    null
+                )
+            )
+            .Throw<ArgumentNullException>()
+            .Assert(exception => Assert.Equal("onFailure", exception.ParamName));
+
+    [Fact(DisplayName = "a cancelled capture is not turned into a failure")]
+    public Task ACancelledCaptureIsNotTurnedIntoAFailure() =>
+        Arrange(() => Root("class Target {}"))
+            .Act(node =>
+                FirebreakPipeline.Capture<int>(
+                    () =>
+                    {
+                        throw new OperationCanceledException();
+                    },
+                    _ => PlainDescriptor.Fail("should never be reached"),
+                    node,
+                    PlainDescriptor
+                )
+            )
+            .Throw<OperationCanceledException>()
+            .Assert(exception => Assert.NotNull(exception));
+
+    [Fact(DisplayName = "a cancelled flat map is not turned into a failure")]
+    public Task ACancelledFlatMapIsNotTurnedIntoAFailure() =>
+        Arrange(() => FirebreakPipeline.Ok(42))
+            .Act(result =>
+                result.FlatMap<int>(_ =>
+                {
+                    throw new OperationCanceledException();
+                })
+            )
+            .Throw<OperationCanceledException>()
+            .Assert(exception => Assert.NotNull(exception));
+
+    [Fact(DisplayName = "a located failure refuses a payload with nothing in it")]
+    public Task ALocatedFailureRefusesAnEmptyPayload() =>
+        Arrange(() => Array.Empty<GenerationError>())
+            .Act(errors => new LocatedFailureException(errors.FirstOrDefault()!))
+            .Throw<ArgumentNullException>()
+            .Assert(exception => Assert.Equal("error", exception.ParamName));
+
+    [Fact(DisplayName = "a located failure with a cause refuses an empty payload")]
+    public Task ALocatedFailureWithACauseRefusesAnEmptyPayload() =>
+        Arrange(() => Array.Empty<GenerationError>())
+            .Act(errors => new LocatedFailureException(
+                errors.FirstOrDefault()!,
+                new InvalidOperationException("the stage declined")
+            ))
+            .Throw<ArgumentNullException>()
+            .Assert(exception => Assert.Equal("error", exception.ParamName));
+
+    [Fact(DisplayName = "an error with no errors names the failure it cannot show")]
+    public Task AnErrorWithNoErrorsNamesTheFailureItCannotShow() =>
+        Arrange(() =>
+                new Err<string>(
+                    EquatableArray<GenerationError>.Create(Array.Empty<GenerationError>())
+                )
+            )
+            .Act(error => (error.First.Message, error.ToDiagnostics().First().Id))
+            .Assert(outcome =>
+            {
+                Assert.Equal("Unknown generator failure.", outcome.Item1);
+                Assert.Equal("FB0001", outcome.Item2);
+            });
+
+    [Fact(DisplayName = "a failure in a file with no text is located at the start")]
+    public Task AFailureInAFileWithNoTextIsLocatedAtTheStart() =>
+        Arrange(() =>
+                GenerationError.AtFile(
+                    PlainDescriptor,
+                    "there is nothing to blame",
+                    "generated.g.cs",
+                    SourceText.From(string.Empty),
+                    new TextSpan(0, 10)
+                )
+            )
+            .Act(error => (error.Span.Start, error.Positions))
+            .Assert(outcome =>
+            {
+                Assert.Equal(0, outcome.Item1);
+                Assert.NotNull(outcome.Item2);
+                Assert.Equal(0, outcome.Item2.Value.Start.Line);
+                Assert.Equal(0, outcome.Item2.Value.Start.Character);
+            });
 }
