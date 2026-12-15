@@ -63,6 +63,11 @@ public static class FirebreakSourceOutputExtensions
     /// <param name="context">The source production context.</param>
     /// <param name="hintName">The file name to emit.</param>
     /// <param name="result">The result of the render stage.</param>
+    /// <remarks>
+    /// A successful stage that produced no text emits nothing, exactly like the
+    /// <see cref="string" /> overload. Reporting a success would invent a
+    /// diagnostic the author never asked for.
+    /// </remarks>
     public static void AddSourceOrReport(
         this SourceProductionContext context,
         string hintName,
@@ -74,14 +79,19 @@ public static class FirebreakSourceOutputExtensions
             throw new ArgumentNullException(nameof(result));
         }
 
-        var text = result.IsOk ? result.Unwrap() : null;
-        if (text is not null && text.Length > 0)
+        if (result.IsErr)
         {
-            context.AddSource(hintName, text);
+            context.ReportDiagnostics(result);
             return;
         }
 
-        context.ReportDiagnostics(result);
+        var text = result.Unwrap();
+        if (text is null || text.Length == 0)
+        {
+            return;
+        }
+
+        context.AddSource(hintName, text);
     }
 
     /// <summary>
@@ -146,6 +156,63 @@ public static class FirebreakSourceOutputExtensions
         }
 
         context.AddSource(hintName, SourceText.From(source, Encoding.UTF8));
+    }
+
+    /// <summary>
+    /// Adds the generated source when the stage succeeded, reporting a
+    /// diagnostic instead of crashing when the hint name has already been used.
+    /// </summary>
+    /// <param name="context">The source production context.</param>
+    /// <param name="hintNames">The names claimed by this generation pass.</param>
+    /// <param name="hintName">The file name to emit.</param>
+    /// <param name="result">The result of the render stage.</param>
+    /// <param name="origin">The code the second file would have come from, so the
+    /// diagnostic can point at it.</param>
+    /// <remarks>
+    /// The <see cref="SourceText" /> twin of the text overload, for a generator
+    /// that renders into <see cref="SourceText" /> rather than a string.
+    /// </remarks>
+    public static void AddSourceOrReport(
+        this SourceProductionContext context,
+        HintNameRegistry hintNames,
+        string hintName,
+        Result<SourceText> result,
+        SyntaxNode? origin = null
+    )
+    {
+        if (hintNames is null)
+        {
+            throw new ArgumentNullException(nameof(hintNames));
+        }
+
+        if (result is null)
+        {
+            throw new ArgumentNullException(nameof(result));
+        }
+
+        if (result.IsErr)
+        {
+            context.ReportDiagnostics(result);
+            return;
+        }
+
+        var text = result.Unwrap();
+        if (text is null || text.Length == 0)
+        {
+            return;
+        }
+
+        if (!hintNames.TryClaim(hintName))
+        {
+            context.ReportDiagnostic(
+                GenerationError
+                    .AtFormat(FirebreakDescriptors.DuplicateHintName, origin, hintName)
+                    .ToDiagnostic()
+            );
+            return;
+        }
+
+        context.AddSource(hintName, text);
     }
 
     /// <summary>
