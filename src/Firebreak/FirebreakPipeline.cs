@@ -277,13 +277,13 @@ public static class FirebreakPipeline
         {
             try
             {
-                return FailWith<T>(onFailure(ex) ?? InternalFailure(ex, null, null));
+                return FailWith<T>(onFailure(ex) ?? InternalFailure(ex));
             }
             catch (Exception handler)
             {
                 // the handler blew up while building the diagnostic, so the
                 // stage reports the handler failure instead of crashing the driver
-                return FailWith<T>(InternalFailure(handler, null, null));
+                return FailWith<T>(InternalFailure(handler));
             }
         }
     }
@@ -293,8 +293,8 @@ public static class FirebreakPipeline
 
     private static GenerationError InternalFailure(
         Exception exception,
-        SyntaxNode? origin,
-        DiagnosticDescriptor? descriptor
+        SyntaxNode? origin = null,
+        DiagnosticDescriptor? descriptor = null
     ) =>
         GenerationError.FromException(
             descriptor ?? FirebreakDescriptors.InternalError,
