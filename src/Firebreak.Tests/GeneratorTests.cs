@@ -60,9 +60,8 @@ public class GeneratorTests
                 }
             );
 
-            context.RegisterSourceOutput(
-                classResults,
-                (sourceContext, result) => sourceContext.AddSourceOrReport("sample.g.cs", result)
+            context.RegisterSourceOutput(classResults, (sourceContext, result) =>
+                sourceContext.AddSourceOrReport("sample.g.cs", result)
             );
         }
     }
@@ -97,18 +96,11 @@ public class GeneratorTests
             .Assert(
                 (_, outcome) =>
                 {
-                    Assert.All(
-                        outcome.diagnostics,
-                        diagnostic => Assert.NotEqual("AD0001", diagnostic.Id)
+                    Assert.All(outcome.diagnostics, diagnostic =>
+                        Assert.NotEqual("AD0001", diagnostic.Id)
                     );
-                    Assert.Contains(
-                        outcome.diagnostics,
-                        diagnostic =>
-                            string.Equals(
-                                diagnostic.Id,
-                                "FIREBREAKSAMPLE001",
-                                StringComparison.Ordinal
-                            )
+                    Assert.Contains(outcome.diagnostics, diagnostic =>
+                        string.Equals(diagnostic.Id, "FIREBREAKSAMPLE001", StringComparison.Ordinal)
                     );
                     Assert.Equal(2, outcome.trees);
                 }
