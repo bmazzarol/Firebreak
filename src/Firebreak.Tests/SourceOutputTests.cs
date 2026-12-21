@@ -79,185 +79,168 @@ public class SourceOutputTests
                 (semanticContext, _) => (ClassDeclarationSyntax)semanticContext.Node
             );
 
-            context.RegisterSourceOutput(
-                declarations.Collect(),
-                (sourceContext, values) =>
-                {
-                    var origin = values[0];
-                    var registry = new HintNameRegistry();
+            context.RegisterSourceOutput(declarations.Collect(), (sourceContext, values) =>
+            {
+                var origin = values[0];
+                var registry = new HintNameRegistry();
 
-                    // the plain text shape
-                    sourceContext.AddSourceOrReport(
-                        "text.g.cs",
-                        FirebreakPipeline.Ok("class FromText {}")
-                    );
-                    sourceContext.AddSourceOrReport(
-                        "blank.g.cs",
-                        FirebreakPipeline.Ok(string.Empty)
-                    );
-                    sourceContext.AddSourceOrReport(
-                        "failed.g.cs",
-                        FirebreakPipeline.Err<string>(
-                            GenerationError.At(OutputDescriptor, "the render failed", origin)
-                        )
-                    );
+                // the plain text shape
+                sourceContext.AddSourceOrReport(
+                    "text.g.cs",
+                    FirebreakPipeline.Ok("class FromText {}")
+                );
+                sourceContext.AddSourceOrReport("blank.g.cs", FirebreakPipeline.Ok(string.Empty));
+                sourceContext.AddSourceOrReport(
+                    "failed.g.cs",
+                    FirebreakPipeline.Err<string>(
+                        GenerationError.At(OutputDescriptor, "the render failed", origin)
+                    )
+                );
 
-                    // the SourceText shape
-                    sourceContext.AddSourceOrReport(
-                        "sourcetext.g.cs",
-                        FirebreakPipeline.Ok(
-                            SourceText.From("class FromSourceText {}", Encoding.UTF8)
-                        )
-                    );
-                    sourceContext.AddSourceOrReport(
-                        "blank-sourcetext.g.cs",
-                        FirebreakPipeline.Ok(SourceText.From(string.Empty, Encoding.UTF8))
-                    );
-                    sourceContext.AddSourceOrReport(
-                        "failed-sourcetext.g.cs",
-                        FirebreakPipeline.Err<SourceText>(
-                            GenerationError.At(OutputDescriptor, "no text to emit", origin)
-                        )
-                    );
+                // the SourceText shape
+                sourceContext.AddSourceOrReport(
+                    "sourcetext.g.cs",
+                    FirebreakPipeline.Ok(SourceText.From("class FromSourceText {}", Encoding.UTF8))
+                );
+                sourceContext.AddSourceOrReport(
+                    "blank-sourcetext.g.cs",
+                    FirebreakPipeline.Ok(SourceText.From(string.Empty, Encoding.UTF8))
+                );
+                sourceContext.AddSourceOrReport(
+                    "failed-sourcetext.g.cs",
+                    FirebreakPipeline.Err<SourceText>(
+                        GenerationError.At(OutputDescriptor, "no text to emit", origin)
+                    )
+                );
 
-                    // the registry shape
-                    sourceContext.AddSourceOrReport(
-                        registry,
-                        "unique.g.cs",
-                        FirebreakPipeline.Ok("class Unique {}"),
-                        origin
-                    );
-                    sourceContext.AddSourceOrReport(
-                        registry,
-                        "unique.g.cs",
-                        FirebreakPipeline.Ok("class Duplicate {}"),
-                        values[1]
-                    );
-                    sourceContext.AddSourceOrReport(
-                        registry,
-                        "nothing.g.cs",
-                        FirebreakPipeline.Ok(string.Empty),
-                        origin
-                    );
-                    sourceContext.AddSourceOrReport(
-                        registry,
-                        "declined.g.cs",
-                        FirebreakPipeline.Err<string>(
-                            GenerationError.At(OutputDescriptor, "the stage declined", origin)
+                // the registry shape
+                sourceContext.AddSourceOrReport(
+                    registry,
+                    "unique.g.cs",
+                    FirebreakPipeline.Ok("class Unique {}"),
+                    origin
+                );
+                sourceContext.AddSourceOrReport(
+                    registry,
+                    "unique.g.cs",
+                    FirebreakPipeline.Ok("class Duplicate {}"),
+                    values[1]
+                );
+                sourceContext.AddSourceOrReport(
+                    registry,
+                    "nothing.g.cs",
+                    FirebreakPipeline.Ok(string.Empty),
+                    origin
+                );
+                sourceContext.AddSourceOrReport(
+                    registry,
+                    "declined.g.cs",
+                    FirebreakPipeline.Err<string>(
+                        GenerationError.At(OutputDescriptor, "the stage declined", origin)
+                    ),
+                    origin
+                );
+
+                // the registry shape renders SourceText too
+                sourceContext.AddSourceOrReport(
+                    registry,
+                    "text-and-source.g.cs",
+                    FirebreakPipeline.Ok(SourceText.From("class TextAndSource {}", Encoding.UTF8)),
+                    origin
+                );
+                sourceContext.AddSourceOrReport(
+                    registry,
+                    "text-and-source.g.cs",
+                    FirebreakPipeline.Ok(
+                        SourceText.From("class TextAndSourceAgain {}", Encoding.UTF8)
+                    ),
+                    values[1]
+                );
+                sourceContext.AddSourceOrReport(
+                    registry,
+                    "empty-source.g.cs",
+                    FirebreakPipeline.Ok(SourceText.From(string.Empty, Encoding.UTF8)),
+                    origin
+                );
+                sourceContext.AddSourceOrReport(
+                    registry,
+                    "declined-source.g.cs",
+                    FirebreakPipeline.Err<SourceText>(
+                        GenerationError.At(OutputDescriptor, "source text declined", origin)
+                    ),
+                    origin
+                );
+
+                // failures handed over as a collection, and as a partition
+                sourceContext.ReportDiagnostics(
+                    new[]
+                    {
+                        GenerationError.AtFormat(
+                            OutputDescriptor,
+                            origin,
+                            "loose collection failure"
                         ),
-                        origin
-                    );
-
-                    // the registry shape renders SourceText too
-                    sourceContext.AddSourceOrReport(
-                        registry,
-                        "text-and-source.g.cs",
-                        FirebreakPipeline.Ok(
-                            SourceText.From("class TextAndSource {}", Encoding.UTF8)
-                        ),
-                        origin
-                    );
-                    sourceContext.AddSourceOrReport(
-                        registry,
-                        "text-and-source.g.cs",
-                        FirebreakPipeline.Ok(
-                            SourceText.From("class TextAndSourceAgain {}", Encoding.UTF8)
-                        ),
-                        values[1]
-                    );
-                    sourceContext.AddSourceOrReport(
-                        registry,
-                        "empty-source.g.cs",
-                        FirebreakPipeline.Ok(SourceText.From(string.Empty, Encoding.UTF8)),
-                        origin
-                    );
-                    sourceContext.AddSourceOrReport(
-                        registry,
-                        "declined-source.g.cs",
-                        FirebreakPipeline.Err<SourceText>(
-                            GenerationError.At(OutputDescriptor, "source text declined", origin)
-                        ),
-                        origin
-                    );
-
-                    // failures handed over as a collection, and as a partition
-                    sourceContext.ReportDiagnostics(
-                        new[]
+                    }
+                );
+                sourceContext.ReportDiagnostics(
+                    FirebreakPipeline.Partition(
+                        new Result<string>[]
                         {
-                            GenerationError.AtFormat(
-                                OutputDescriptor,
-                                origin,
-                                "loose collection failure"
+                            FirebreakPipeline.Ok("class Fine {}"),
+                            FirebreakPipeline.Err<string>(
+                                GenerationError.At(OutputDescriptor, "a partition failed", origin)
                             ),
                         }
-                    );
-                    sourceContext.ReportDiagnostics(
-                        FirebreakPipeline.Partition(
-                            new Result<string>[]
-                            {
-                                FirebreakPipeline.Ok("class Fine {}"),
-                                FirebreakPipeline.Err<string>(
-                                    GenerationError.At(
-                                        OutputDescriptor,
-                                        "a partition failed",
-                                        origin
-                                    )
+                    )
+                );
+
+                // the guards on the helpers are real guards
+                sourceContext.ReportDiagnostics(
+                    new[]
+                    {
+                        GuardFailure(() =>
+                            sourceContext.AddSourceOrReport("guard.g.cs", (Result<string>)null!)
+                        ),
+                        GuardFailure(() =>
+                            sourceContext.AddSourceOrReport("guard.g.cs", (Result<SourceText>)null!)
+                        ),
+                        GuardFailure(() =>
+                            sourceContext.AddSourceOrReport(
+                                null!,
+                                "guard.g.cs",
+                                FirebreakPipeline.Ok("class Guarded {}"),
+                                origin
+                            )
+                        ),
+                        GuardFailure(() =>
+                            sourceContext.AddSourceOrReport(
+                                registry,
+                                "guard.g.cs",
+                                (Result<string>)null!,
+                                origin
+                            )
+                        ),
+                        GuardFailure(() =>
+                            sourceContext.AddSourceOrReport(
+                                null!,
+                                "guard.g.cs",
+                                FirebreakPipeline.Ok(
+                                    SourceText.From("class Guarded {}", Encoding.UTF8)
                                 ),
-                            }
-                        )
-                    );
-
-                    // the guards on the helpers are real guards
-                    sourceContext.ReportDiagnostics(
-                        new[]
-                        {
-                            GuardFailure(() =>
-                                sourceContext.AddSourceOrReport("guard.g.cs", (Result<string>)null!)
-                            ),
-                            GuardFailure(() =>
-                                sourceContext.AddSourceOrReport(
-                                    "guard.g.cs",
-                                    (Result<SourceText>)null!
-                                )
-                            ),
-                            GuardFailure(() =>
-                                sourceContext.AddSourceOrReport(
-                                    null!,
-                                    "guard.g.cs",
-                                    FirebreakPipeline.Ok("class Guarded {}"),
-                                    origin
-                                )
-                            ),
-                            GuardFailure(() =>
-                                sourceContext.AddSourceOrReport(
-                                    registry,
-                                    "guard.g.cs",
-                                    (Result<string>)null!,
-                                    origin
-                                )
-                            ),
-                            GuardFailure(() =>
-                                sourceContext.AddSourceOrReport(
-                                    null!,
-                                    "guard.g.cs",
-                                    FirebreakPipeline.Ok(
-                                        SourceText.From("class Guarded {}", Encoding.UTF8)
-                                    ),
-                                    origin
-                                )
-                            ),
-                            GuardFailure(() =>
-                                sourceContext.AddSourceOrReport(
-                                    registry,
-                                    "guard.g.cs",
-                                    (Result<SourceText>)null!,
-                                    origin
-                                )
-                            ),
-                        }
-                    );
-                }
-            );
+                                origin
+                            )
+                        ),
+                        GuardFailure(() =>
+                            sourceContext.AddSourceOrReport(
+                                registry,
+                                "guard.g.cs",
+                                (Result<SourceText>)null!,
+                                origin
+                            )
+                        ),
+                    }
+                );
+            });
         }
     }
 

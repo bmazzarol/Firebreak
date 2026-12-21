@@ -309,17 +309,12 @@ public class ReportingTests
 
     [Fact(DisplayName = "a validation guard that throws a located failure is kept")]
     public Task AValidationGuardThrowingALocatedFailureIsKept() =>
-        Arrange(() =>
-                FirebreakPipeline.Validate(
-                    RootOf("class Target {}"),
-                    node =>
-                    {
-                        throw new LocatedFailureException(
-                            ReportDescriptor.Fail("the guard rejected the node", node)
-                        );
-                    }
-                )
-            )
+        Arrange(() => FirebreakPipeline.Validate(RootOf("class Target {}"), node =>
+                {
+                    throw new LocatedFailureException(
+                        ReportDescriptor.Fail("the guard rejected the node", node)
+                    );
+                }))
             .Act(result => (result.IsErr, FirstMessage(result)))
             .Assert(outcome =>
             {
