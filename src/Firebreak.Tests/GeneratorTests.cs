@@ -89,22 +89,19 @@ public class GeneratorTests
                     ((ClassDeclarationSyntax)semanticContext.Node).Identifier.Text
             );
 
-            context.RegisterSourceOutput(
-                names.Collect(),
-                (sourceContext, values) =>
-                {
-                    var claimed = new HintNameRegistry();
+            context.RegisterSourceOutput(names.Collect(), (sourceContext, values) =>
+            {
+                var claimed = new HintNameRegistry();
 
-                    foreach (var name in values)
-                    {
-                        sourceContext.AddSourceOrReport(
-                            claimed,
-                            "generated.g.cs",
-                            FirebreakPipeline.Ok("class " + name + "Generated {}")
-                        );
-                    }
+                foreach (var name in values)
+                {
+                    sourceContext.AddSourceOrReport(
+                        claimed,
+                        "generated.g.cs",
+                        FirebreakPipeline.Ok("class " + name + "Generated {}")
+                    );
                 }
-            );
+            });
         }
     }
 
@@ -118,13 +115,8 @@ public class GeneratorTests
                     ((ClassDeclarationSyntax)semanticContext.Node).Identifier.Text
             );
 
-            context.RegisterSourceOutput(
-                declarations,
-                (sourceContext, name) =>
-                    sourceContext.AddSourceOrReport(
-                        "empty.g.cs",
-                        FirebreakPipeline.Ok(string.Empty)
-                    )
+            context.RegisterSourceOutput(declarations, (sourceContext, name) =>
+                sourceContext.AddSourceOrReport("empty.g.cs", FirebreakPipeline.Ok(string.Empty))
             );
         }
     }
@@ -191,14 +183,11 @@ public class GeneratorTests
             .Assert(
                 (_, outcome) =>
                 {
-                    Assert.All(
-                        outcome.diagnostics,
-                        diagnostic => Assert.NotEqual("AD0001", diagnostic.Id)
+                    Assert.All(outcome.diagnostics, diagnostic =>
+                        Assert.NotEqual("AD0001", diagnostic.Id)
                     );
-                    Assert.Contains(
-                        outcome.diagnostics,
-                        diagnostic =>
-                            string.Equals(diagnostic.Id, "FB0002", StringComparison.Ordinal)
+                    Assert.Contains(outcome.diagnostics, diagnostic =>
+                        string.Equals(diagnostic.Id, "FB0002", StringComparison.Ordinal)
                     );
                     Assert.Equal(2, outcome.trees);
                 }
