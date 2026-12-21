@@ -10,9 +10,11 @@ namespace Firebreak;
 /// </summary>
 /// <remarks>
 /// The payload is value-equatable so the incremental driver can compare two
-/// identical failures across compilation passes without re-reporting them.
+/// identical failures across compilation passes without re-reporting them. A
+/// failure that carries no located error is still reported: a stage that failed
+/// silently is worse than a stage that says it failed.
 /// </remarks>
-/// <param name="Errors">The located failures, never empty.</param>
+/// <param name="Errors">The located failures.</param>
 /// <typeparam name="T">The value type the stage would have produced.</typeparam>
 public sealed record Err<T>(EquatableArray<GenerationError> Errors) : Result<T>
 {
@@ -54,6 +56,10 @@ public sealed record Err<T>(EquatableArray<GenerationError> Errors) : Result<T>
     public override Result<T> OrElse(T fallback) => new Ok<T>(fallback);
 
     /// <inheritdoc />
+    /// <remarks>
+    /// There is no value to transform, so the selector is never called and the
+    /// located failures travel to the next stage untouched.
+    /// </remarks>
     public override Result<U> Map<U>(Func<T, U> selector, DiagnosticDescriptor? descriptor = null)
     {
         return new Err<U>(Errors);
@@ -64,6 +70,13 @@ public sealed record Err<T>(EquatableArray<GenerationError> Errors) : Result<T>
     {
         return new Err<U>(Errors);
     }
+
+    /// <inheritdoc />
+    /// <remarks>
+    /// A guard cannot run against a value that was never produced, so an
+    /// existing failure passes through with its diagnostics intact.
+    /// </remarks>
+    public override Result<T> Guard(Func<T, GenerationError?> guard) => this;
 
     /// <inheritdoc />
     public override TResult Match<TResult>(
@@ -80,16 +93,25 @@ public sealed record Err<T>(EquatableArray<GenerationError> Errors) : Result<T>
     }
 
     /// <inheritdoc />
+    /// <remarks>
+    /// An Err is never silent. A stage that failed without producing a located
+    /// error reports the internal error so the compiler still says something.
+    /// </remarks>
     public override ImmutableArray<Diagnostic> ToDiagnostics()
     {
-        var diagnostics = new Diagnostic[Errors.Count];
-        var index = 0;
-        foreach (var error in Errors)
+        if (Errors.IsEmpty)
         {
-            diagnostics[index++] = error.ToDiagnostic();
+            return ImmutableArray.Create(
+                GenerationError
+                    .Unlocated(
+                        FirebreakDescriptors.InternalError,
+                        "The stage failed without a located error."
+                    )
+                    .ToDiagnostic()
+            );
         }
 
-        return diagnostics.ToImmutableArray();
+        return FirebreakDiagnostics.Distinct(Errors);
     }
 
     /// <summary>

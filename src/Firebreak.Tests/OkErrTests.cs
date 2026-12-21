@@ -2,6 +2,7 @@ using System.Collections.Immutable;
 using Firebreak;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.Text;
 #region Example
 
 using static BunsenBurner.ArrangeActAssert;
@@ -57,6 +58,30 @@ public class OkErrTests
                 }
             })
             .Assert(parameter => parameter == "selector");
+
+    [Fact(DisplayName = "a stage cancelled by the driver is not reported as a failure")]
+    public Task ACancelledStageIsNotAFailure() =>
+        Arrange(() => FirebreakPipeline.Ok(1))
+            .Act(result =>
+                result.Map<int>(_ =>
+                {
+                    throw new OperationCanceledException("the compilation stopped");
+                })
+            )
+            .Throw<OperationCanceledException>()
+            .Assert(exception => Assert.Equal("the compilation stopped", exception.Message));
+
+    [Fact(DisplayName = "a guard cancelled by the driver is not reported as a failure")]
+    public Task ACancelledGuardIsNotAFailure() =>
+        Arrange(() => FirebreakPipeline.Ok(1))
+            .Act(result =>
+                result.Guard(_ =>
+                {
+                    throw new OperationCanceledException("the compilation stopped");
+                })
+            )
+            .Throw<OperationCanceledException>()
+            .Assert(exception => Assert.Equal("the compilation stopped", exception.Message));
 
     [Fact(DisplayName = "Map keeps the payload of a located failure it catches")]
     public Task MapKeepsLocatedPayload() =>
@@ -245,6 +270,29 @@ public class OkErrTests
                     )
             );
 
+    [Fact(DisplayName = "the same failure reported twice is only reported once")]
+    public Task DuplicateFailuresAreReportedOnce() =>
+        Arrange(() =>
+                CSharpSyntaxTree.ParseText(
+                    "class Bad {}",
+                    cancellationToken: TestContext.Current.CancellationToken
+                )
+            )
+            .Act(tree =>
+            {
+                var error = GenerationError.At(
+                    TestDescriptor,
+                    "cannot be generated",
+                    tree.GetRoot()
+                );
+                return new Err<int>(EquatableArray<GenerationError>.Create(error, error, error));
+            })
+            .Assert(result =>
+            {
+                Assert.Equal(3, result.ErrorCount);
+                Assert.Single(result.ToDiagnostics());
+            });
+
     [Fact(DisplayName = "a generation error can be copied with a new message")]
     public Task GenerationErrorsAreCopied() =>
         Arrange(() =>
@@ -269,6 +317,158 @@ public class OkErrTests
                     Assert.True(copy.IsLocated);
                     Assert.Equal("Stage failure: copy", copy.ToDiagnostic().GetMessage());
                 }
+            );
+
+    [Fact(DisplayName = "a failure in an additional file is located in that file")]
+    public Task FailuresWithoutATreeCanBeLocatedByPath() =>
+        Arrange(() =>
+                GenerationError.AtFile(
+                    TestDescriptor,
+                    "the file names a method that does not exist",
+                    "Templates/Greet.txt",
+                    SourceText.From("template_method = Templates.NotThere\nsecond line\n"),
+                    new TextSpan(16, 19)
+                )
+            )
+            .Act(error => (error, error.ToDiagnostic()))
+            .Assert(
+                (_, located) =>
+                {
+                    var diagnostic = located.Item2;
+                    var lineSpan = diagnostic.Location.GetLineSpan();
+                    Assert.True(located.Item1.IsLocated);
+                    Assert.Equal("Templates/Greet.txt", lineSpan.Path);
+                    Assert.Equal(0, lineSpan.StartLinePosition.Line);
+                    Assert.Equal(16, lineSpan.StartLinePosition.Character);
+                    Assert.Equal(
+                        "Stage failure: the file names a method that does not exist",
+                        diagnostic.GetMessage()
+                    );
+                }
+            );
+
+    [Fact(DisplayName = "a line in an additional file is squiggled in full")]
+    public Task FailuresInAdditionalFilesCanBeLocatedByLine() =>
+        Arrange(() =>
+                GenerationError.AtLine(
+                    TestDescriptor,
+                    "the template names a method that does not exist",
+                    "Templates/Greet.txt",
+                    SourceText.From("first line\nsecond line\n"),
+                    1
+                )
+            )
+            .Act(error => error.ToDiagnostic().Location.GetLineSpan())
+            .Assert(span =>
+                span.StartLinePosition.Line == 1
+                && span.StartLinePosition.Character == 0
+                && span.EndLinePosition.Character == 11
+            );
+
+    [Fact(DisplayName = "a line past the end of a file is clamped to the last line")]
+    public Task LineNumbersPastTheEndOfAFileAreClamped() =>
+        Arrange(() =>
+                GenerationError.AtLine(
+                    TestDescriptor,
+                    "the line number does not exist",
+                    "Templates/Greet.txt",
+                    SourceText.From("first line\nsecond line\n"),
+                    99
+                )
+            )
+            .Act(error => error.ToDiagnostic().Location.GetLineSpan())
+            .Assert(span => span.StartLinePosition.Line == 2);
+
+    [Fact(DisplayName = "a bad value in a file is squiggled over the value")]
+    public Task FailuresCanBeLocatedByValue() =>
+        Arrange(() =>
+                GenerationError.AtValue(
+                    TestDescriptor,
+                    "the template is missing a closing brace",
+                    "Templates/Greet.txt",
+                    SourceText.From("greet() { name }\n"),
+                    "name"
+                )
+            )
+            .Act(error => error.ToDiagnostic().Location.GetLineSpan())
+            .Assert(span =>
+                span.StartLinePosition.Line == 0
+                && span.EndLinePosition.Character - span.StartLinePosition.Character == 4
+            );
+
+    [Fact(DisplayName = "a value that is not in the file blames the whole file")]
+    public Task MissingValuesBlameTheWholeFile() =>
+        Arrange(() =>
+                (
+                    text: SourceText.From("greet() { }\n"),
+                    error: GenerationError.AtValue(
+                        TestDescriptor,
+                        "the value is not in the file",
+                        "Templates/Greet.txt",
+                        SourceText.From("greet() { }\n"),
+                        "name"
+                    )
+                )
+            )
+            .Act(outcome => (outcome.error.Span.Length, outcome.text.Length))
+            .Assert(outcome => outcome.Item1 == outcome.Item2 && outcome.Item1 > 0);
+
+    [Fact(DisplayName = "arguments that do not fit the format fall back to the message")]
+    public Task UnrenderableFormatsFallBackToTheMessage() =>
+        Arrange(() =>
+                new DiagnosticDescriptor(
+                    "TEST010",
+                    "Broken descriptor",
+                    "Stage failure: {0",
+                    "Tests",
+                    DiagnosticSeverity.Error,
+                    isEnabledByDefault: true
+                )
+            )
+            .Act(descriptor =>
+                (
+                    noMessage: GenerationError.AtFormat(
+                        descriptor,
+                        null,
+                        "the message the author wrote"
+                    ),
+                    withMessage: GenerationError.At(
+                        descriptor,
+                        "the message the author wrote",
+                        null,
+                        ImmutableArray.Create("argument")
+                    )
+                )
+            )
+            .Assert(outcome =>
+                outcome.noMessage.Message == "Stage failure: {0"
+                && outcome.withMessage.Message == "the message the author wrote"
+            );
+
+    [Fact(DisplayName = "a failure with no message falls back to the descriptor format")]
+    public Task FailuresWithoutAMessageFallBackToTheDescriptorFormat() =>
+        Arrange(() => CSharpSyntaxTree.ParseText("class Bad {}").GetRoot())
+            .Act(root =>
+                (
+                    withMessage: GenerationError.At(
+                        TestDescriptor,
+                        "written by hand",
+                        root,
+                        ImmutableArray<string>.Empty
+                    ),
+                    withDefaultArgs: GenerationError.At(
+                        TestDescriptor,
+                        "written by hand",
+                        root,
+                        default
+                    ),
+                    withoutMessage: GenerationError.At(TestDescriptor, null!, root)
+                )
+            )
+            .Assert(outcome =>
+                outcome.withMessage.Message == "written by hand"
+                && outcome.withDefaultArgs.Message == "written by hand"
+                && outcome.withoutMessage.Message == "Stage failure: {0}"
             );
 
     [Fact(DisplayName = "partitions of different lengths are not equal")]

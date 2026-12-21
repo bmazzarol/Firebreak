@@ -99,6 +99,43 @@ public abstract record Result<T>
     public abstract Result<U> FlatMap<U>(Func<T, Result<U>> selector);
 
     /// <summary>
+    /// Runs a validation stage over the value without transforming it. The
+    /// guard returns <c>null</c> when the value is acceptable, or the located
+    /// failure that makes it unacceptable. A failure that is already in the
+    /// pipeline is passed through untouched, so the guard never runs against a
+    /// value that does not exist.
+    /// </summary>
+    /// <param name="guard">The validation to apply to the value.</param>
+    /// <remarks>
+    /// <see cref="FlatMap{U}" /> replaces the value with whatever the next
+    /// stage produces. A guard keeps it, which is what makes it the right shape
+    /// for "is this symbol usable" checks that sit between stages.
+    /// </remarks>
+    /// <returns>
+    /// The value unchanged when the guard is happy with it, or the located
+    /// failure the guard produced.
+    /// </returns>
+    public abstract Result<T> Guard(Func<T, GenerationError?> guard);
+
+    /// <summary>
+    /// Runs a predicate over the value and fails the stage with
+    /// <paramref name="descriptor" /> when the predicate is false.
+    /// </summary>
+    /// <param name="predicate">The validation to apply to the value.</param>
+    /// <param name="descriptor">The descriptor to report a rejected value with.</param>
+    /// <param name="message">The human readable failure message.</param>
+    /// <param name="node">The syntax node to blame for the rejected value.</param>
+    /// <returns>
+    /// The value unchanged when the predicate holds, otherwise a located failure.
+    /// </returns>
+    public Result<T> Guard(
+        Func<T, bool> predicate,
+        DiagnosticDescriptor descriptor,
+        string message,
+        SyntaxNode? node = null
+    ) => Guard(value => predicate(value) ? null : GenerationError.At(descriptor, message, node));
+
+    /// <summary>
     /// Folds the result into a single value, using the value when the stage
     /// succeeded and the located failures when it did not.
     /// </summary>

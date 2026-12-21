@@ -22,16 +22,20 @@ Firebreak is a small set of value types and helpers that let a generator express
 [Generator]
 public class MyGenerator : ISourceGenerator
 {
-    public void Execute(Compilation compilation, SourceProductionContext context)
-    {
-        var results = compilation.Root
-            .DescendantNodes()
-            .OfType<ClassDeclarationSyntax>()
-            .Select(node => Inspect(node))                      // Result<DeclarationInfo>
-            .Partition();                                       // values + located failures
+    public void Initialize(GeneratorInitializationContext context) { }
 
-        context.AddSource("Generated.cs", results.Render());    // the good ones still emit
-        context.ReportDiagnostics(results);                     // the bad ones point at the code
+    public void Execute(GeneratorExecutionContext context)
+    {
+        var root = context.Compilation.SyntaxTrees.First().Root;
+
+        var partition = FirebreakPipeline.Partition(
+            root.DescendantNodes()
+                .OfType<ClassDeclarationSyntax>()
+                .Select(node => Inspect(node))          // Result<DeclarationInfo>
+        );
+
+        context.AddSource("Generated.cs", Render(partition.Values)); // the good ones still emit
+        context.ReportDiagnostics(partition);                         // the bad ones point at the code
     }
 }
 ```
@@ -62,20 +66,26 @@ var result = FirebreakPipeline
     );
 ```
 
-Nothing in the chain throws. `Capture` turns an unexpected exception into an
-`Err` located at the node that was being processed, and a `LocatedFailureException`
-keeps its own located payload.
+A stage that throws does not take the generator down with it. `Capture` turns an
+unexpected exception into an `Err` located at the node that was being processed,
+a `LocatedFailureException` keeps its own located payload, and a handler that
+throws is reported instead of crashing the driver.
+
+A cancelled compilation is the one exception allowed to propagate. It is not a
+failure of the code being generated, and reporting it as one hides the reason the
+compilation stopped.
 
 ## API
 
 | Type | What it gives you |
 | --- | --- |
-| `Result<T>` | `Ok<T>` or `Err<T>`, with `Map`, `FlatMap`, `Match`, `ToDiagnostics` |
+| `Result<T>` | `Ok<T>` or `Err<T>`, with `Map`, `FlatMap`, `Guard`, `Match`, `ToDiagnostics` |
 | `GenerationError` | descriptor, message, syntax tree and span, materialised with `ToDiagnostic()` |
 | `EquatableArray<T>` | an `ImmutableArray<T>` that compares by value |
 | `PartitionedResult<T>` | the values that succeeded and the failures that did not |
 | `LocatedFailureException` | an exception that already carries its located error |
 | `FirebreakPipeline` | `Capture`, `Partition`, `Combine`, `CombineMany`, `Zip` |
+| `FirebreakDescriptorExtensions` | `descriptor.Fail(message, node)` for a located failure |
 | `FirebreakSemanticHelpers` | null-safe `GetDeclaredSymbol`, `GetTypeInfo`, `GetConstantValue` |
 | `FirebreakAttributeHelpers` | attribute and argument access that fails with a location |
 | `FirebreakSourceOutputExtensions` | `AddSourceOrReport`, `ReportDiagnostics` |
@@ -83,10 +93,12 @@ keeps its own located payload.
 
 ## Using it in a generator
 
-Firebreak is delivered as source. Roslyn runs generators inside the compiler
-process, and a generator cannot depend on a library the consuming compilation
-does not reference, so the helper layer is injected into the generator project
-as source files.
+Roslyn runs generators inside the compiler process, so the assemblies a
+generator touches are resolved by that process, not by the compilation being
+built. Firebreak puts its dll in the package's `analyzers/dotnet/cs` folder as
+well as the usual `lib` folder, which is the folder NuGet hands to the
+compiler, so an ordinary package reference is enough for generator code to use
+the types.
 
 ```xml
 <ItemGroup>
@@ -94,13 +106,14 @@ as source files.
 </ItemGroup>
 ```
 
-Then include the source in the generator project:
+`PrivateAssets="all"` keeps the reference private to the generator project. The
+generated code never mentions Firebreak, so the consuming compilation should not
+carry it.
 
-```xml
-<ItemGroup>
-  <Compile Include="path\to\Firebreak\*.cs" />
-</ItemGroup>
-```
+When your generator is packaged for other people the same rule applies to it.
+NuGet ships the contents of a package, so Firebreak.dll has to travel in your
+package's `analyzers/dotnet/cs` folder next to the generator, or the generator
+fails to initialise with `CS8784` on the consumer's machine.
 
 ## Documentation
 

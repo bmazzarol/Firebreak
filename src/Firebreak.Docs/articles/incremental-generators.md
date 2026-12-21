@@ -58,3 +58,50 @@ driver wants when a single output depends on all the inputs.
   generator needs both halves at once.
 - `Collect` gathers every result of a provider into an array. Use it before
   `Partition` when the output is a single file built from many declarations.
+
+## Two declarations, one file name
+
+`AddSource` throws when a generator adds the same hint name twice. Roslyn reports
+that throw as `AD0001` and drops the generator's whole output, so one colliding
+name costs every file the generator produced.
+
+Claim the name before you emit it:
+
+```csharp
+context.RegisterSourceOutput(templates.Collect(), (productionContext, results) =>
+{
+    var hintNames = new HintNameRegistry();
+
+    foreach (var result in results)
+    {
+        productionContext.AddSourceOrReport(
+            hintNames,
+            $"{result.Name}.g.cs",
+            result,
+            result.Node
+        );
+    }
+});
+```
+
+The second collision is reported as `FB0002` at the declaration that would have
+produced it, and the first file is still emitted.
+
+Scope the registry to the pass. Create it inside the collected action, not in the
+generator's constructor: a registry that survives the run claims the same name in
+every incremental pass and reports a collision that never happened.
+
+If a colliding name is fine as long as it is unique, `Unique` returns a free name
+instead of a diagnostic:
+
+```csharp
+var hintName = hintNames.Unique("Test.Test.g.cs"); // Test.Test-2.g.cs the second time
+```
+
+A generated file that is empty is not emitted. A stage that produced nothing has
+nothing to write, and an empty file in the output compilation is noise the driver
+has to carry.
+
+The registry overload takes `Result<SourceText>` as well as `Result<string>`, so
+a render stage that builds its output as text can claim a hint name without
+converting to a string first.

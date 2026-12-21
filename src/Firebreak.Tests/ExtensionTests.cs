@@ -232,4 +232,170 @@ public class ExtensionTests
                     );
                 }
             );
+
+    [Fact(DisplayName = "a descriptor fails a stage without naming the value type")]
+    public Task DescriptorFailConvertsToAResult() =>
+        Arrange(() => Compile("class Template {}"))
+            .Act(compilation => FailTemplate(compilation.SyntaxTrees.First().GetRoot()))
+            .Assert(result =>
+            {
+                Assert.True(result.IsErr);
+                var diagnostic = result.ToDiagnostics()[0];
+                Assert.Equal("TEST007", diagnostic.Id);
+                Assert.NotEqual(Location.None, diagnostic.Location);
+            });
+
+    private static Result<string> FailTemplate(SyntaxNode node) =>
+        TestDescriptor.Fail("the template argument is missing", node);
+
+    [Fact(DisplayName = "a descriptor can fail a stage at a span in an additional file")]
+    public Task DescriptorFailIsLocatedInAnAdditionalFile() =>
+        Arrange(() => SourceText.From("template_method = Templates.NotThere\n"))
+            .Act(text => FailFile(text))
+            .Assert(result =>
+            {
+                Assert.True(result.IsErr);
+                var lineSpan = result.ToDiagnostics()[0].Location.GetLineSpan();
+                Assert.Equal("Templates/Greet.txt", lineSpan.Path);
+                Assert.Equal(0, lineSpan.StartLinePosition.Line);
+                Assert.Equal(16, lineSpan.StartLinePosition.Character);
+            });
+
+    [Fact(DisplayName = "an additional file failure can carry message arguments")]
+    public Task AdditionalFileFailuresCarryMessageArguments() =>
+        Arrange(() => SourceText.From("Hello {% if name %}\n"))
+            .Act(text => FailFileWithArguments(text))
+            .Assert(result =>
+            {
+                var diagnostic = result.ToDiagnostics()[0];
+                Assert.Equal("Extension failure: Templates.Greet", diagnostic.GetMessage());
+                Assert.Equal("Templates/Greet.txt", diagnostic.Location.GetLineSpan().Path);
+            });
+
+    [Fact(DisplayName = "the same failure from two stages is reported once")]
+    public Task IdenticalFailuresAreReportedOnce() =>
+        Arrange(() => Compile("[Marker] class Test {}"))
+            .Act(compilation =>
+            {
+                var node = compilation
+                    .SyntaxTrees[0]
+                    .GetRoot()
+                    .DescendantNodes()
+                    .OfType<ClassDeclarationSyntax>()
+                    .Single();
+
+                var first = GenerationError.At(
+                    TestDescriptor,
+                    "Test.Test.g.cs",
+                    node,
+                    ImmutableArray.Create("Test.Test.g.cs")
+                );
+
+                var second = GenerationError.At(
+                    TestDescriptor,
+                    "Test.Test.g.cs",
+                    node,
+                    ImmutableArray.Create("Test.Test.g.cs")
+                );
+
+                return new Err<string>(EquatableArray<GenerationError>.Create(first, second));
+            })
+            .Assert(result => Assert.Single(result.ToDiagnostics()));
+
+    [Fact(DisplayName = "failures that only differ in their arguments are both reported")]
+    public Task FailuresWithDifferentArgumentsAreNotCollapsed() =>
+        Arrange(() => Compile("[Marker] class Test {}"))
+            .Act(compilation =>
+            {
+                var node = compilation
+                    .SyntaxTrees[0]
+                    .GetRoot()
+                    .DescendantNodes()
+                    .OfType<ClassDeclarationSyntax>()
+                    .Single();
+
+                var first = GenerationError.At(
+                    TestDescriptor,
+                    "ignored",
+                    node,
+                    ImmutableArray.Create("Test.A")
+                );
+
+                var second = GenerationError.At(
+                    TestDescriptor,
+                    "ignored",
+                    node,
+                    ImmutableArray.Create("Test.B")
+                );
+
+                return new Err<string>(EquatableArray<GenerationError>.Create(first, second));
+            })
+            .Assert(result => Assert.Equal(2, result.ToDiagnostics().Length));
+
+    [Fact(DisplayName = "the same failure in two files is reported in both files")]
+    public Task TheSameFailureInTwoTreesIsReportedTwice() =>
+        Arrange(() =>
+                (
+                    CSharpSyntaxTree.ParseText(
+                        "[Marker] class A {}",
+                        cancellationToken: TestContext.Current.CancellationToken
+                    ),
+                    CSharpSyntaxTree.ParseText(
+                        "[Marker] class B {}",
+                        cancellationToken: TestContext.Current.CancellationToken
+                    )
+                )
+            )
+            .Act(trees =>
+            {
+                var first = trees
+                    .Item1.GetRoot()
+                    .DescendantNodes()
+                    .OfType<ClassDeclarationSyntax>()
+                    .Single();
+
+                var second = trees
+                    .Item2.GetRoot()
+                    .DescendantNodes()
+                    .OfType<ClassDeclarationSyntax>()
+                    .Single();
+
+                // the same descriptor, the same message and the same span, but in
+                // two different files, so the author has two things to fix
+                var firstFailure = GenerationError.At(
+                    TestDescriptor,
+                    "ignored",
+                    first,
+                    ImmutableArray.Create("Test.Test.g.cs")
+                );
+
+                var secondFailure = GenerationError.At(
+                    TestDescriptor,
+                    "ignored",
+                    second,
+                    ImmutableArray.Create("Test.Test.g.cs")
+                );
+
+                return new Err<string>(
+                    EquatableArray<GenerationError>.Create(firstFailure, secondFailure)
+                );
+            })
+            .Assert(result => Assert.Equal(2, result.ToDiagnostics().Length));
+
+    private static Result<string> FailFile(SourceText text) =>
+        TestDescriptor.FailFile(
+            "the method does not exist",
+            "Templates/Greet.txt",
+            text,
+            new TextSpan(16, 19)
+        );
+
+    private static Result<string> FailFileWithArguments(SourceText text) =>
+        TestDescriptor.FailFile(
+            "missing end block",
+            "Templates/Greet.txt",
+            text,
+            new TextSpan(6, 13),
+            ImmutableArray.Create("Templates.Greet", "is missing an end block")
+        );
 }

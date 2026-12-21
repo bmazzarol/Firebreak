@@ -31,6 +31,7 @@ result.Match(
 | `CombineMany(xs)` | `IEnumerable<Result<T>>` | the first `Ok` | merged errors from every `Err` |
 | `Zip(a, b)` | `Result<A>`, `Result<B>` | `(a, b)` | merged errors from both lanes |
 | `Partition(xs)` | `IEnumerable<Result<T>>` | all values | values **and** errors together |
+| `Guard(g)` | `Result<T>`, `g` returns an error or `null` | the same value | the guard's error |
 
 `Partition` is the important one. It is the only operation that refuses to throw
 away work: the declarations that succeeded still produce source, the ones that
@@ -51,6 +52,128 @@ else
 }
 ```
 
+## Guards
+
+`FlatMap` replaces the value with whatever the next stage produces. A guard keeps
+it and only decides whether the value is usable, which is the shape most
+"is this symbol worth generating" checks actually have:
+
+```csharp
+var model = resolved
+    .Guard(symbol => symbol.IsLocal ? null : LocalSymbol.Fail("cannot generate a local", symbol))
+    .Map(symbol => BuildModel(symbol));
+```
+
+A predicate overload exists when the check is a simple boolean and the message
+is enough on its own:
+
+```csharp
+resolved.Guard(symbol => symbol.Name.Length > 0, EmptyName, "the symbol has no name", node)
+```
+
+A guard never runs on an `Err`: there is no value to validate, so the existing
+errors pass through untouched.
+
+## Several questions at once
+
+A guard answers one question and stops at the first problem. When a value has to
+pass several checks, `Validate` runs all of them and collects every failure:
+
+```csharp
+var checked = FirebreakPipeline.Validate(
+    template,
+    value => value.Length == 0 ? EmptyTemplate.Fail("the template is empty", node) : null,
+    value => value.Contains("{{") ? UnbalancedBraces.Fail("the braces are not balanced", node) : null
+);
+```
+
+The author gets both diagnostics. Reporting only the first one makes them fix one
+problem, recompile, and find the second.
+
+## Editor config options
+
+An analyzer configuration value has no syntax tree and no span, so a bad option
+cannot be squiggled. It is reported as an unlocated failure that names the key
+and the value the user actually wrote:
+
+```csharp
+var allowEmpty = options.TryGetBool("firebreak_allow_empty", ConfigFailure);
+
+if (allowEmpty.IsErr)
+{
+    context.ReportDiagnostics(allowEmpty);
+    return;
+}
+```
+
+`TryGetBool` and `TryGetString` return a `Result`, so a missing or unparsable
+option is a failure you can report. `IsEnabled` is the quiet version: it returns
+a fallback and reports nothing.
+
+## Failing a stage
+
+`GenerationError` converts to `Result<T>` implicitly, so a stage can fail without
+naming the type it would have produced:
+
+```csharp
+private static Result<TemplateParts> ReadParts(AttributeSyntax attribute)
+{
+    if (attribute.Arguments.Count == 0)
+    {
+        return TemplateFailure.Fail("the template argument is missing", attribute);
+    }
+
+    return FirebreakPipeline.Ok(Parse(attribute));
+}
+```
+
+## Where the squiggle goes
+
+`GenerationError` knows how to locate itself:
+
+| factory | squiggle |
+| --- | --- |
+| `At(descriptor, message, node)` | the node, in the file it came from |
+| `AtFile(descriptor, message, path, text, span)` | a span in a file that has no syntax tree |
+| `Unlocated(descriptor, message)` | nowhere, `Location.None` |
+
+Additional files never reach Roslyn as syntax trees, so a failure about one of
+them is located by path. `AtFile` works the line and character out from the file's
+text at the moment the error is created, which keeps the error a plain value —
+the incremental driver compares two errors by equality, so a payload holding a
+`SyntaxNode` or an `AdditionalText` would break incremental caching.
+
+```csharp
+var text = file.GetText(token);
+
+return GenerationError.AtFile(
+    TemplateConfigFailure,
+    "the file names a method that does not exist",
+    file.Path,
+    text,
+    new TextSpan(optionStart, optionEnd)
+);
+```
+
+The descriptor extension version reads the same way, and takes message arguments
+when the descriptor's format needs them:
+
+```csharp
+return TemplateConfigFailure.FailFile(
+    "the file names a method that does not exist",
+    file.Path,
+    text,
+    new TextSpan(optionStart, optionEnd),
+    ImmutableArray.Create(methodName)
+);
+```
+
+There is one rule about the two message shapes: a descriptor either takes a
+message or takes arguments, never both. `Fail(descriptor, message)` fills the
+descriptor's `{0}` with the message. `FailFormat(descriptor, "a", "b")` fills the
+descriptor's own format with `a` and `b`. Passing both renders the format twice
+and produces a doubled prefix.
+
 ## Throwing is still allowed
 
 Stage functions may throw. Two things happen then:
@@ -62,3 +185,48 @@ Stage functions may throw. Two things happen then:
 
 That means the generator never surfaces `AD0001`, because the exception never
 leaves the stage.
+
+An exception that carries something the descriptor needs - a token position, a
+file, a value - is worth handling explicitly. `Capture` takes an `onFailure` that
+builds the error from the exception:
+
+```csharp
+FirebreakPipeline.Capture<Model, InvalidOperationException>(
+    () => Resolve(model),
+    exception => ResolveFailure.AtFormat(node, model.Name, exception.Message),
+    node
+);
+```
+
+When every exception from the stage is expected, leave the type argument out. The
+handler still comes second, so the two forms read the same way:
+
+```csharp
+FirebreakPipeline.Capture(
+    () => Resolve(model),
+    exception => ResolveFailure.AtFormat(node, model.Name, exception.Message),
+    node
+);
+```
+
+The handler is allowed to be wrong. If it throws, or returns nothing, `Capture`
+still reports something: the handler's own exception, or the stage exception, told
+with the fallback descriptor and located at the node. A generator that cannot
+describe a failure should not add a second failure on top of it.
+
+`OperationCanceledException` is never turned into a diagnostic. A cancelled
+compilation is not a generator bug, and reporting it as one hides the reason the
+compilation stopped.
+
+## A failure is reported once
+
+`ToDiagnostics` deduplicates by descriptor id, the message the author reads and
+where the failure sits - the tree or the file, and the span. Two stages that fail
+in the identical way produce one diagnostic, not two, which is what keeps an
+incremental pass from repeating the same error on every file. Two different files
+that fail at the same offset are two failures, and so are two failures whose
+messages differ only in their arguments.
+
+An `Err` with no payload still reports something. A stage that failed silently is
+indistinguishable from a stage that never ran, so the empty case is reported as
+`FB0001` rather than swallowed.

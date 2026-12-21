@@ -79,6 +79,56 @@ public class GeneratorTests
             new[] { MetadataReference.CreateFromFile(typeof(object).Assembly.Location) }
         );
 
+    private sealed class SameNameGenerator : IIncrementalGenerator
+    {
+        public void Initialize(IncrementalGeneratorInitializationContext context)
+        {
+            var names = context.SyntaxProvider.CreateSyntaxProvider(
+                (node, _) => node is ClassDeclarationSyntax,
+                (semanticContext, _) =>
+                    ((ClassDeclarationSyntax)semanticContext.Node).Identifier.Text
+            );
+
+            context.RegisterSourceOutput(
+                names.Collect(),
+                (sourceContext, values) =>
+                {
+                    var claimed = new HintNameRegistry();
+
+                    foreach (var name in values)
+                    {
+                        sourceContext.AddSourceOrReport(
+                            claimed,
+                            "generated.g.cs",
+                            FirebreakPipeline.Ok("class " + name + "Generated {}")
+                        );
+                    }
+                }
+            );
+        }
+    }
+
+    private sealed class NothingToEmitGenerator : IIncrementalGenerator
+    {
+        public void Initialize(IncrementalGeneratorInitializationContext context)
+        {
+            var declarations = context.SyntaxProvider.CreateSyntaxProvider(
+                (node, _) => node is ClassDeclarationSyntax,
+                (semanticContext, _) =>
+                    ((ClassDeclarationSyntax)semanticContext.Node).Identifier.Text
+            );
+
+            context.RegisterSourceOutput(
+                declarations,
+                (sourceContext, name) =>
+                    sourceContext.AddSourceOrReport(
+                        "empty.g.cs",
+                        FirebreakPipeline.Ok(string.Empty)
+                    )
+            );
+        }
+    }
+
     [Fact(DisplayName = "a failing generator reports a located diagnostic instead of AD0001")]
     public Task GeneratorReportsLocatedFailureInsteadOfAd0001() =>
         Arrange(SampleCompilation)
@@ -122,5 +172,57 @@ public class GeneratorTests
             })
             .Assert(generated =>
                 generated.Contains("class GeneratedGood", StringComparison.Ordinal)
+            );
+
+    [Fact(DisplayName = "a repeated hint name is a diagnostic, not an analyzer crash")]
+    public Task DuplicateHintNameIsReported() =>
+        Arrange(SampleCompilation)
+            .Act(compilation =>
+            {
+                var driver = CSharpGeneratorDriver.Create(new SameNameGenerator());
+                driver.RunGeneratorsAndUpdateCompilation(
+                    compilation,
+                    out var outputCompilation,
+                    out var diagnostics
+                );
+
+                return (diagnostics, trees: outputCompilation.SyntaxTrees.Count());
+            })
+            .Assert(
+                (_, outcome) =>
+                {
+                    Assert.All(
+                        outcome.diagnostics,
+                        diagnostic => Assert.NotEqual("AD0001", diagnostic.Id)
+                    );
+                    Assert.Contains(
+                        outcome.diagnostics,
+                        diagnostic =>
+                            string.Equals(diagnostic.Id, "FB0002", StringComparison.Ordinal)
+                    );
+                    Assert.Equal(2, outcome.trees);
+                }
+            );
+
+    [Fact(DisplayName = "a successful stage with nothing to say emits no file")]
+    public Task EmptySourceIsNotEmitted() =>
+        Arrange(SampleCompilation)
+            .Act(compilation =>
+            {
+                var driver = CSharpGeneratorDriver.Create(new NothingToEmitGenerator());
+                driver.RunGeneratorsAndUpdateCompilation(
+                    compilation,
+                    out var outputCompilation,
+                    out var diagnostics
+                );
+
+                return (diagnostics, trees: outputCompilation.SyntaxTrees.Count());
+            })
+            .Assert(
+                (_, outcome) =>
+                {
+                    Assert.Empty(outcome.diagnostics);
+                    Assert.Equal(1, outcome.trees);
+                }
             );
 }
