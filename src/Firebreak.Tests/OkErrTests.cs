@@ -192,6 +192,24 @@ public class OkErrTests
                 Assert.Equal("FB0001", diagnostic.Id);
             });
 
+    [Fact(DisplayName = "FlatMap reports a throwing selector with the supplied descriptor")]
+    public Task FlatMapCapturesAThrowingSelectorWithItsDescriptor() =>
+        Arrange(() => FirebreakPipeline.Ok(1))
+            .Act(result =>
+                result.FlatMap<int>(
+                    value => throw new InvalidOperationException("boom"),
+                    TestDescriptor
+                )
+            )
+            .Assert(result =>
+            {
+                // the caller's descriptor, not the FB0001 fallback the
+                // descriptor-less form reports
+                var diagnostic = result.ToDiagnostics()[0];
+                Assert.Equal("TEST008", diagnostic.Id);
+                Assert.Equal("Stage failure: boom", diagnostic.GetMessage());
+            });
+
     [Fact(DisplayName = "a failure cannot be read with Try")]
     public Task FailureCannotBeReadWithTry() =>
         Arrange(() => FirebreakPipeline.Fail<int>(TestDescriptor, "bad"))
