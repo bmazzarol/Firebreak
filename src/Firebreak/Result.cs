@@ -276,19 +276,6 @@ public abstract record Result<T>
     ) => Guard(value => predicate(value) ? null : GenerationError.At(descriptor, message, node));
 
     /// <summary>
-    /// Folds the result into a single value, using the value when the stage
-    /// succeeded and the located failures when it did not.
-    /// </summary>
-    /// <param name="onOk">Applied to the successful value.</param>
-    /// <param name="onErr">Applied to the located failures.</param>
-    /// <typeparam name="TResult">The type of the fold.</typeparam>
-    /// <returns>The result of the matching branch.</returns>
-    public abstract TResult Match<TResult>(
-        Func<T, TResult> onOk,
-        Func<EquatableArray<GenerationError>, TResult> onErr
-    );
-
-    /// <summary>
     /// The located diagnostics carried by this result. Empty for a success.
     /// </summary>
     /// <returns>An immutable array of diagnostics, materialised lazily.</returns>
@@ -307,10 +294,10 @@ public abstract record Result<T>
     /// </exception>
     /// <remarks>
     /// Only use this where a failure should be surfaced loudly - tests and
-    /// trusted boundaries. Inside a generator prefer
-    /// <see cref="Match{TResult}" /> or
-    /// <c>SourceProductionContext.AddSourceOrReport</c> so the failure becomes a
-    /// diagnostic instead of an <c>AD0001</c>.
+    /// trusted boundaries. Inside a generator prefer the
+    /// <see cref="IsOk" /> and <see cref="Try(out T)" /> checks, or
+    /// <c>SourceProductionContext.AddSourceOrReport</c>, so the failure becomes
+    /// a diagnostic instead of an <c>AD0001</c>.
     /// </remarks>
     public abstract T Unwrap();
 

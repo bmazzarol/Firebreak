@@ -2,8 +2,8 @@
   "name": "bmazzarol",
   "version": "1.0.0",
   "devDependencies": {
-    "@commitlint/cli": "^19.6.1",
-    "@commitlint/config-conventional": "^19.6.0",
-    "markdownlint-cli2": "^0.21.0"
+    "@commitlint/cli": "^21.3.0",
+    "@commitlint/config-conventional": "^21.3.0",
+    "markdownlint-cli2": "^0.24.2"
   }
 }

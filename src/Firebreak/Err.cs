@@ -82,20 +82,6 @@ public sealed record Err<T>(EquatableArray<GenerationError> Errors) : Result<T>
     public override Result<T> Guard(Func<T, GenerationError?> guard) => this;
 
     /// <inheritdoc />
-    public override TResult Match<TResult>(
-        Func<T, TResult> onOk,
-        Func<EquatableArray<GenerationError>, TResult> onErr
-    )
-    {
-        if (onErr is null)
-        {
-            throw new ArgumentNullException(nameof(onErr));
-        }
-
-        return onErr(Errors);
-    }
-
-    /// <inheritdoc />
     /// <remarks>
     /// An Err is never silent. A stage that failed without producing a located
     /// error reports the internal error so the compiler still says something.

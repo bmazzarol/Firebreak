@@ -52,12 +52,11 @@ public void Initialize(IncrementalGeneratorInitializationContext context)
 `PartitionResults` is `Collect().Select(Partition)`, which is the shape the
 driver wants when a single output depends on all the inputs.
 
-## Choosing between `Combine` and `Collect`
+## Collecting into one output
 
-- `Combine` merges two independent lanes into one value. Use it when the
-  generator needs both halves at once.
-- `Collect` gathers every result of a provider into an array. Use it before
-  `Partition` when the output is a single file built from many declarations.
+`Collect` gathers every result of a provider into an array. Use it before
+`Partition` when the output is a single file built from many declarations.
+`PartitionResults` is that chain wrapped into one call.
 
 ## Two declarations, one file name
 

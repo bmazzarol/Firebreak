@@ -76,17 +76,6 @@ public class ResultTests
             )
             .Assert(result => result.IsErr && result.ErrorCount == 1);
 
-    [Fact(DisplayName = "Match selects the branch that matches the state")]
-    public Task MatchFoldsBothStates() =>
-        Arrange(() => (FirebreakPipeline.Ok(1), FirebreakPipeline.Fail<int>(TestDescriptor, "bad")))
-            .Act(pair =>
-                (
-                    pair.Item1.Match(value => value, _ => -1),
-                    pair.Item2.Match(value => value, errors => errors.Count)
-                )
-            )
-            .Assert((_, folded) => folded.Item1 == 1 && folded.Item2 == 1);
-
     [Fact(DisplayName = "Unwrap throws a LocatedFailureException for a failure")]
     public Task UnwrapThrowsForFailure() =>
         Arrange(() => FirebreakPipeline.Fail<int>(TestDescriptor, "bad"))
