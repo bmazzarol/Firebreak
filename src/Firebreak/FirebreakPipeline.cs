@@ -139,6 +139,46 @@ public static class FirebreakPipeline
     }
 
     /// <summary>
+    /// Runs <paramref name="action" /> and captures whatever it produces, using
+    /// a single <paramref name="fallbackMessage" /> argument for the fallback
+    /// descriptor's message format when the stage throws.
+    /// </summary>
+    /// <remarks>
+    /// This is the convenience shape of the
+    /// <see cref="ImmutableArray{T}" /> overload for the one-argument case:
+    /// the caller hands over the argument itself instead of wrapping it with
+    /// <c>ImmutableArray.Create</c>. Pass <c>null</c> when there
+    /// is nothing to add, which reports the fallback exactly as the three
+    /// argument overload does. The exception message is still appended as the
+    /// last argument.
+    /// </remarks>
+    /// <param name="action">The stage to run.</param>
+    /// <param name="origin">The node the stage was working on, if known.</param>
+    /// <param name="fallbackDescriptor">
+    /// The descriptor used for unexpected exceptions. Defaults to
+    /// <see cref="FirebreakDescriptors.InternalError" />.
+    /// </param>
+    /// <param name="fallbackMessage">
+    /// The single argument for the fallback descriptor's message format, or
+    /// <c>null</c> when there is nothing to add.
+    /// </param>
+    /// <typeparam name="T">The value the stage produces.</typeparam>
+    public static Result<T> Capture<T>(
+        Func<T> action,
+        SyntaxNode? origin,
+        DiagnosticDescriptor? fallbackDescriptor,
+        string? fallbackMessage
+    ) =>
+        Capture(
+            action,
+            origin,
+            fallbackDescriptor,
+            fallbackMessage is null
+                ? ImmutableArray<string>.Empty
+                : ImmutableArray.Create(fallbackMessage)
+        );
+
+    /// <summary>
     /// Runs <paramref name="action" /> and turns any exception it throws into a
     /// failure decided by <paramref name="onFailure" />.
     /// </summary>
