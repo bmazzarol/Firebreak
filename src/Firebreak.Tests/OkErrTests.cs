@@ -192,6 +192,24 @@ public class OkErrTests
                 Assert.Equal("FB0001", diagnostic.Id);
             });
 
+    [Fact(DisplayName = "FlatMap reports a throwing selector with the supplied descriptor")]
+    public Task FlatMapCapturesAThrowingSelectorWithItsDescriptor() =>
+        Arrange(() => FirebreakPipeline.Ok(1))
+            .Act(result =>
+                result.FlatMap<int>(
+                    value => throw new InvalidOperationException("boom"),
+                    TestDescriptor
+                )
+            )
+            .Assert(result =>
+            {
+                // the caller's descriptor, not the FB0001 fallback the
+                // descriptor-less form reports
+                var diagnostic = result.ToDiagnostics()[0];
+                Assert.Equal("TEST008", diagnostic.Id);
+                Assert.Equal("Stage failure: boom", diagnostic.GetMessage());
+            });
+
     [Fact(DisplayName = "a failure cannot be read with Try")]
     public Task FailureCannotBeReadWithTry() =>
         Arrange(() => FirebreakPipeline.Fail<int>(TestDescriptor, "bad"))
@@ -452,6 +470,43 @@ public class OkErrTests
                 outcome.withMessage.Message == "written by hand"
                 && outcome.withDefaultArgs.Message == "written by hand"
                 && outcome.withoutMessage.Message == "Stage failure: {0}"
+            );
+
+    [Fact(DisplayName = "escaped braces in a descriptor format render as literal braces")]
+    public Task EscapedBracesInDescriptorFormatsRenderAsLiterals() =>
+        Arrange(() =>
+                (
+                    escapedOnly: new DiagnosticDescriptor(
+                        "TEST011",
+                        "Escaped braces",
+                        "the template is {{literal}} text",
+                        "Tests",
+                        DiagnosticSeverity.Error,
+                        isEnabledByDefault: true
+                    ),
+                    mixed: new DiagnosticDescriptor(
+                        "TEST012",
+                        "Escaped braces with a placeholder",
+                        "{{literal}} {0}",
+                        "Tests",
+                        DiagnosticSeverity.Error,
+                        isEnabledByDefault: true
+                    )
+                )
+            )
+            // a format that holds only escaped braces unescapes to literals, the
+            // same result string.Format gave; a format that also holds a real
+            // placeholder keeps the placeholder text, because there is nothing
+            // to fill it with and the raw text is the only thing readable
+            .Act(pair =>
+                (
+                    escapedOnly: GenerationError.At(pair.escapedOnly, null!, null).Message,
+                    mixed: GenerationError.At(pair.mixed, null!, null).Message
+                )
+            )
+            .Assert(outcome =>
+                outcome.escapedOnly == "the template is {literal} text"
+                && outcome.mixed == "{literal} {0}"
             );
 
     [Fact(DisplayName = "partitions of different lengths are not equal")]

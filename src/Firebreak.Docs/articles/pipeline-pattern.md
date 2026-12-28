@@ -262,6 +262,20 @@ describe a failure should not add a second failure on top of it.
 compilation is not a generator bug, and reporting it as one hides the reason the
 compilation stopped.
 
+An unexpected exception can also name what the stage was working on: the fallback
+descriptor's message format takes arguments, and the exception message is
+appended as the last one. A single argument does not need the `ImmutableArray`
+wrapping - hand over the argument itself, or `null` when there is nothing to add:
+
+```csharp
+FirebreakPipeline.Capture(
+    () => Resolve(model),
+    node,
+    ResolveFailure,
+    model.Name // the one argument, no ImmutableArray.Create
+);
+```
+
 ## A failure is reported once
 
 `ToDiagnostics` deduplicates by descriptor id, the message the author reads and

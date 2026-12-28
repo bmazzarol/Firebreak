@@ -387,10 +387,15 @@ public sealed record GenerationError(
             }
 
             // the caller asked for the format but had nothing to put in it, so
-            // the descriptor's own text is the message the author should see;
-            // formatting it with no arguments could only throw or return the
-            // same text, so the text is the message
-            return descriptor.MessageFormat.ToString(CultureInfo.InvariantCulture);
+            // the descriptor's own text is the message the author should see.
+            // Formatting with no arguments would throw on any placeholder, so
+            // the only thing it adds is unescaping the doubled braces that
+            // stand for literal ones; anything else the format holds is a
+            // placeholder that cannot be filled, and the raw text is the only
+            // thing that can still be read.
+            var descriptorFormat = descriptor.MessageFormat.ToString(CultureInfo.InvariantCulture);
+
+            return descriptorFormat.Replace("{{", "{").Replace("}}", "}");
         }
 
         var format = descriptor.MessageFormat.ToString(CultureInfo.InvariantCulture);

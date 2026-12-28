@@ -23,8 +23,7 @@ public static class FirebreakPipeline
     /// </summary>
     /// <param name="error">The failure to report.</param>
     /// <typeparam name="T">The value type the stage would have produced.</typeparam>
-    public static Result<T> Err<T>(GenerationError error) =>
-        new Err<T>(EquatableArray<GenerationError>.Create(error));
+    public static Result<T> Err<T>(GenerationError error) => ErrFactory.Create<T>(error);
 
     /// <summary>
     /// A failed result with several located errors.
@@ -32,7 +31,7 @@ public static class FirebreakPipeline
     /// <param name="errors">The failures to report.</param>
     /// <typeparam name="T">The value type the stage would have produced.</typeparam>
     public static Result<T> Err<T>(IEnumerable<GenerationError> errors) =>
-        new Err<T>(EquatableArray<GenerationError>.Create(errors));
+        ErrFactory.Create<T>(errors);
 
     /// <summary>
     /// A failure located at <paramref name="node" />.
@@ -45,10 +44,7 @@ public static class FirebreakPipeline
         DiagnosticDescriptor descriptor,
         string message,
         SyntaxNode node
-    ) =>
-        new Err<T>(
-            EquatableArray<GenerationError>.Create(GenerationError.At(descriptor, message, node))
-        );
+    ) => ErrFactory.Create<T>(GenerationError.At(descriptor, message, node));
 
     /// <summary>
     /// A failure located at <paramref name="node" /> with message arguments for
@@ -64,12 +60,7 @@ public static class FirebreakPipeline
         string message,
         SyntaxNode node,
         ImmutableArray<string> messageArgs
-    ) =>
-        new Err<T>(
-            EquatableArray<GenerationError>.Create(
-                GenerationError.At(descriptor, message, node, messageArgs)
-            )
-        );
+    ) => ErrFactory.Create<T>(GenerationError.At(descriptor, message, node, messageArgs));
 
     /// <summary>
     /// A failure with no syntax node to point at.
@@ -78,9 +69,7 @@ public static class FirebreakPipeline
     /// <param name="message">The human readable failure message.</param>
     /// <typeparam name="T">The value type the stage would have produced.</typeparam>
     public static Result<T> Fail<T>(DiagnosticDescriptor descriptor, string message) =>
-        new Err<T>(
-            EquatableArray<GenerationError>.Create(GenerationError.Unlocated(descriptor, message))
-        );
+        ErrFactory.Create<T>(GenerationError.Unlocated(descriptor, message));
 
     /// <summary>
     /// Runs <paramref name="action" /> and captures whatever it produces.
@@ -148,6 +137,46 @@ public static class FirebreakPipeline
             origin
         );
     }
+
+    /// <summary>
+    /// Runs <paramref name="action" /> and captures whatever it produces, using
+    /// a single <paramref name="fallbackMessage" /> argument for the fallback
+    /// descriptor's message format when the stage throws.
+    /// </summary>
+    /// <remarks>
+    /// This is the convenience shape of the
+    /// <see cref="ImmutableArray{T}" /> overload for the one-argument case:
+    /// the caller hands over the argument itself instead of wrapping it with
+    /// <c>ImmutableArray.Create</c>. Pass <c>null</c> when there
+    /// is nothing to add, which reports the fallback exactly as the three
+    /// argument overload does. The exception message is still appended as the
+    /// last argument.
+    /// </remarks>
+    /// <param name="action">The stage to run.</param>
+    /// <param name="origin">The node the stage was working on, if known.</param>
+    /// <param name="fallbackDescriptor">
+    /// The descriptor used for unexpected exceptions. Defaults to
+    /// <see cref="FirebreakDescriptors.InternalError" />.
+    /// </param>
+    /// <param name="fallbackMessage">
+    /// The single argument for the fallback descriptor's message format, or
+    /// <c>null</c> when there is nothing to add.
+    /// </param>
+    /// <typeparam name="T">The value the stage produces.</typeparam>
+    public static Result<T> Capture<T>(
+        Func<T> action,
+        SyntaxNode? origin,
+        DiagnosticDescriptor? fallbackDescriptor,
+        string? fallbackMessage
+    ) =>
+        Capture(
+            action,
+            origin,
+            fallbackDescriptor,
+            fallbackMessage is null
+                ? ImmutableArray<string>.Empty
+                : ImmutableArray.Create(fallbackMessage)
+        );
 
     /// <summary>
     /// Runs <paramref name="action" /> and turns any exception it throws into a
@@ -273,8 +302,7 @@ public static class FirebreakPipeline
         }
     }
 
-    private static Result<T> FailWith<T>(GenerationError error) =>
-        new Err<T>(EquatableArray<GenerationError>.Create(error));
+    private static Result<T> FailWith<T>(GenerationError error) => ErrFactory.Create<T>(error);
 
     private static GenerationError InternalFailure(
         Exception exception,
@@ -343,9 +371,7 @@ public static class FirebreakPipeline
             }
         }
 
-        return failures.Count == 0
-            ? new Ok<T>(value)
-            : new Err<T>(EquatableArray<GenerationError>.Create(failures));
+        return failures.Count == 0 ? new Ok<T>(value) : ErrFactory.Create<T>(failures);
     }
 
     /// <summary>

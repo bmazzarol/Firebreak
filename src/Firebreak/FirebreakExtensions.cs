@@ -235,6 +235,26 @@ public static class FirebreakSourceOutputExtensions
     }
 
     /// <summary>
+    /// Reports a single located failure, so a call site that has one error in
+    /// hand does not have to wrap it in an <see cref="ImmutableArray{T}" />
+    /// first.
+    /// </summary>
+    /// <param name="context">The source production context.</param>
+    /// <param name="error">The failure to report.</param>
+    public static void ReportDiagnostics(
+        this SourceProductionContext context,
+        GenerationError error
+    )
+    {
+        if (error is null)
+        {
+            throw new ArgumentNullException(nameof(error));
+        }
+
+        context.ReportDiagnostic(error.ToDiagnostic());
+    }
+
+    /// <summary>
     /// Reports a collection of located failures, which is what a guard or a
     /// partition hands over when there is no value to unwrap.
     /// </summary>

@@ -62,7 +62,7 @@ public sealed record Err<T>(EquatableArray<GenerationError> Errors) : Result<T>
     /// </remarks>
     public override Result<U> Map<U>(Func<T, U> selector, DiagnosticDescriptor? descriptor = null)
     {
-        return new Err<U>(Errors);
+        return ErrFactory.Create<U>(Errors);
     }
 
     /// <inheritdoc />
@@ -71,7 +71,7 @@ public sealed record Err<T>(EquatableArray<GenerationError> Errors) : Result<T>
         DiagnosticDescriptor? descriptor = null
     )
     {
-        return new Err<U>(Errors);
+        return ErrFactory.Create<U>(Errors);
     }
 
     /// <inheritdoc />

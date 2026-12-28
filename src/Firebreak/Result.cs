@@ -31,15 +31,15 @@ public abstract record Result<T>
     /// </summary>
     /// <param name="error">The failure to report.</param>
     /// <returns>An <see cref="Err{T}" /> result.</returns>
-    public static Result<T> Err(GenerationError error) =>
-        new Err<T>(EquatableArray<GenerationError>.Create(error));
+    public static Result<T> Err(GenerationError error) => ErrFactory.Create<T>(error);
 
     /// <summary>
     /// A failed result carrying several located errors.
     /// </summary>
     /// <param name="errors">The failures to report.</param>
     /// <returns>An <see cref="Err{T}" /> result.</returns>
-    public static Result<T> Err(EquatableArray<GenerationError> errors) => new Err<T>(errors);
+    public static Result<T> Err(EquatableArray<GenerationError> errors) =>
+        ErrFactory.Create<T>(errors);
 
     /// <summary>
     /// Any value is an <see cref="Ok{T}" />.
@@ -51,8 +51,7 @@ public abstract record Result<T>
     /// A single <see cref="GenerationError" /> is an <see cref="Err{T}" />.
     /// </summary>
     /// <param name="error">The failure to wrap.</param>
-    public static implicit operator Result<T>(GenerationError error) =>
-        new Err<T>(EquatableArray<GenerationError>.Create(error));
+    public static implicit operator Result<T>(GenerationError error) => ErrFactory.Create<T>(error);
 
     /// <summary>
     /// A collection of <see cref="GenerationError" /> is an
@@ -60,7 +59,7 @@ public abstract record Result<T>
     /// </summary>
     /// <param name="errors">The failures to wrap.</param>
     public static implicit operator Result<T>(EquatableArray<GenerationError> errors) =>
-        new Err<T>(errors);
+        ErrFactory.Create<T>(errors);
 
     /// <summary>
     /// True when the stage produced a value.

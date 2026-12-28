@@ -309,7 +309,7 @@ public class PipelineTests
                     () => throw new InvalidOperationException("the template is unbalanced"),
                     node,
                     TestDescriptor,
-                    default
+                    default(ImmutableArray<string>)
                 )
             )
             .Assert(result =>
@@ -320,6 +320,61 @@ public class PipelineTests
                     result.ToDiagnostics()[0].GetMessage(),
                     StringComparison.Ordinal
                 );
+            });
+
+    [Fact(DisplayName = "a single fallback message replaces the ImmutableArray wrapping")]
+    public Task CaptureAcceptsASingleFallbackMessage() =>
+        Arrange(() => Root("class Widget { void Render() {} }"))
+            .Act(node =>
+                FirebreakPipeline.Capture<int>(
+                    () => throw new InvalidOperationException("stage exploded"),
+                    node,
+                    TestDescriptor,
+                    "Widget"
+                )
+            )
+            .Assert(result =>
+            {
+                var diagnostic = result.ToDiagnostics()[0];
+                Assert.Equal("Pipeline failure: Widget", diagnostic.GetMessage());
+                Assert.NotEqual(Location.None, diagnostic.Location);
+            });
+
+    [Fact(DisplayName = "a null fallback message stays unambiguous and adds nothing")]
+    public Task CaptureNullFallbackMessageIsUnambiguous() =>
+        Arrange(() => Root("class Widget { void Render() {} }"))
+            .Act(node =>
+                (
+                    // the bare null literal only converts to the string overload,
+                    // so the call stays unambiguous next to the array overload
+                    FirebreakPipeline.Capture<int>(
+                        () => throw new InvalidOperationException("stage exploded"),
+                        node,
+                        TestDescriptor,
+                        null
+                    ),
+                    FirebreakPipeline.Capture<int>(
+                        () => throw new InvalidOperationException("stage exploded"),
+                        node,
+                        TestDescriptor,
+                        ImmutableArray<string>.Empty
+                    ),
+                    FirebreakPipeline.Capture<int>(
+                        () => throw new InvalidOperationException("stage exploded"),
+                        node,
+                        TestDescriptor
+                    )
+                )
+            )
+            .Assert(results =>
+            {
+                // the string overload with null, the array overload with an empty
+                // array and the three argument overload all report the exception
+                // message alone
+                var expected = "Pipeline failure: stage exploded";
+                Assert.Equal(expected, results.Item1.ToDiagnostics()[0].GetMessage());
+                Assert.Equal(expected, results.Item2.ToDiagnostics()[0].GetMessage());
+                Assert.Equal(expected, results.Item3.ToDiagnostics()[0].GetMessage());
             });
 
     [Fact(DisplayName = "a typed capture handles the exception it was told about")]

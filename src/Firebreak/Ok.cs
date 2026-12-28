@@ -50,7 +50,7 @@ public sealed record Ok<T>(T Value) : Result<T>
         }
         catch (LocatedFailureException located)
         {
-            return new Err<U>(EquatableArray<GenerationError>.Create(located.Error));
+            return ErrFactory.Create<U>(located.Error);
         }
         catch (OperationCanceledException)
         {
@@ -60,13 +60,11 @@ public sealed record Ok<T>(T Value) : Result<T>
         }
         catch (Exception ex)
         {
-            return new Err<U>(
-                EquatableArray<GenerationError>.Create(
-                    GenerationError.FromException(
-                        descriptor ?? FirebreakDescriptors.InternalError,
-                        ex,
-                        null
-                    )
+            return ErrFactory.Create<U>(
+                GenerationError.FromException(
+                    descriptor ?? FirebreakDescriptors.InternalError,
+                    ex,
+                    null
                 )
             );
         }
@@ -89,7 +87,7 @@ public sealed record Ok<T>(T Value) : Result<T>
         }
         catch (LocatedFailureException located)
         {
-            return new Err<U>(EquatableArray<GenerationError>.Create(located.Error));
+            return ErrFactory.Create<U>(located.Error);
         }
         catch (OperationCanceledException)
         {
@@ -97,13 +95,11 @@ public sealed record Ok<T>(T Value) : Result<T>
         }
         catch (Exception ex)
         {
-            return new Err<U>(
-                EquatableArray<GenerationError>.Create(
-                    GenerationError.FromException(
-                        descriptor ?? FirebreakDescriptors.InternalError,
-                        ex,
-                        null
-                    )
+            return ErrFactory.Create<U>(
+                GenerationError.FromException(
+                    descriptor ?? FirebreakDescriptors.InternalError,
+                    ex,
+                    null
                 )
             );
         }
@@ -120,11 +116,11 @@ public sealed record Ok<T>(T Value) : Result<T>
         try
         {
             var error = guard(Value);
-            return error is null ? this : new Err<T>(EquatableArray<GenerationError>.Create(error));
+            return error is null ? this : ErrFactory.Create<T>(error);
         }
         catch (LocatedFailureException located)
         {
-            return new Err<T>(EquatableArray<GenerationError>.Create(located.Error));
+            return ErrFactory.Create<T>(located.Error);
         }
         catch (OperationCanceledException)
         {
@@ -132,10 +128,8 @@ public sealed record Ok<T>(T Value) : Result<T>
         }
         catch (Exception ex)
         {
-            return new Err<T>(
-                EquatableArray<GenerationError>.Create(
-                    GenerationError.FromException(FirebreakDescriptors.InternalError, ex, null)
-                )
+            return ErrFactory.Create<T>(
+                GenerationError.FromException(FirebreakDescriptors.InternalError, ex, null)
             );
         }
     }
