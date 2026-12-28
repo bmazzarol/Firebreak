@@ -126,3 +126,46 @@ collection literal of results.
 
 `FirebreakDescriptors.InternalError` (`FB0001`) is the fallback used when no
 descriptor is supplied.
+
+## Implicit or explicit?
+
+`Result<T>` converts implicitly at `return` boundaries: any value becomes an
+`Ok<T>`, and any `GenerationError` becomes an `Err<T>`. When the method's return
+type already states what `T` is, lean on the conversion and write the shortest
+correct thing:
+
+```csharp
+private Result<DeclarationInfo> Inspect(ClassDeclarationSyntax node)
+{
+    if (!IsSupported(node))
+    {
+        return UnsupportedDescriptor.Fail("the declaration is unsupported", node);
+    }
+
+    return new DeclarationInfo(node); // an implicit Ok<T>
+}
+```
+
+Inside a pipeline the compiler often cannot infer `T`: a ternary that mixes an
+`Ok` with an `Err`, a collection literal of results, a generic helper. There the
+explicit `FirebreakPipeline.Ok<T>` and `FirebreakPipeline.Err<T>` are the right
+tool, because they name the type the inference cannot:
+
+```csharp
+var results = declarations
+    .Select(declaration =>
+        declaration switch
+        {
+            ClassDeclarationSyntax classDeclaration =>
+                FirebreakPipeline.Ok(Infer(classDeclaration)),
+            _ =>
+                FirebreakPipeline.Err<DeclarationInfo>(
+                    UnsupportedDescriptor.Fail("not a class", declaration)
+                ),
+        })
+    .ToList();
+```
+
+Both styles are correct and produce the same value. The convention: implicit
+conversions at `return` boundaries, where the signature states the type; explicit
+`FirebreakPipeline.Ok`/`Err<T>` wherever the type has to be written down anyway.
