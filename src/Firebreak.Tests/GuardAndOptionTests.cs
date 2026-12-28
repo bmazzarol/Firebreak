@@ -78,7 +78,7 @@ public class GuardAndOptionTests
             .Assert(outcome =>
             {
                 Assert.True(outcome.Item1);
-                Assert.NotEqual(string.Empty, outcome.Item2);
+                Assert.NotEqual(string.Empty, outcome.Item2, StringComparer.Ordinal);
             });
 
     [Fact(DisplayName = "a symbol that cannot be resolved is a located failure")]
