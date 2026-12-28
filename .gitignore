@@ -12,3 +12,6 @@ docs/api/
 docs/_site/preview.png
 __pycache__/
 TestResults/
+
+# BenchmarkDotNet run output
+BenchmarkDotNet.Artifacts/
