@@ -11,3 +11,4 @@ _site/
 docs/api/
 docs/_site/preview.png
 __pycache__/
+TestResults/
