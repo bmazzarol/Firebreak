@@ -11,14 +11,19 @@ Result<T> = Ok<T>(value) | Err<T>(EquatableArray<GenerationError>)
 ```
 
 `Map` on an `Ok` runs the function and wraps the result. `Map` on an `Err` is a
-no-op that keeps the accumulated errors. `Match` is the only place a result is
-unwrapped:
+no-op that keeps the accumulated errors. A result is read at the boundary -
+`AddSourceOrReport` and `ReportDiagnostics` emit or report it - or, inside a
+stage, through `IsOk`, `Try`, `UnwrapOr` and `UnwrapOrElse`:
 
 ```csharp
-result.Match(
-    value => context.AddSource("out.g.cs", value),
-    errors => report(context, errors)
-);
+if (result.IsOk)
+{
+    context.AddSource("out.g.cs", result.Unwrap());
+}
+else
+{
+    context.ReportDiagnostics(result);
+}
 ```
 
 ## Composition rules
@@ -27,10 +32,8 @@ result.Match(
 | --- | --- | --- | --- |
 | `Map(f)` | `Result<T>` | `Ok<f(value)>` | `Err` with the original errors |
 | `FlatMap(f)` | `Result<T>`, `f` returns `Result<U>` | whatever `f` returns | `Err` with the original errors |
-| `Combine(a, b)` | two `Result<T>` | the left value | merged errors from both |
-| `CombineMany(xs)` | `IEnumerable<Result<T>>` | the first `Ok` | merged errors from every `Err` |
-| `Zip(a, b)` | `Result<A>`, `Result<B>` | `(a, b)` | merged errors from both lanes |
 | `Partition(xs)` | `IEnumerable<Result<T>>` | all values | values **and** errors together |
+| `Validate(v, gs)` | a value and guard functions | `Ok(v)` | `Err` with every guard failure collected |
 | `Guard(g)` | `Result<T>`, `g` returns an error or `null` | the same value | the guard's error |
 
 `Partition` is the important one. It is the only operation that refuses to throw
@@ -57,8 +60,8 @@ else
 `Map` and `FlatMap` are the Rust names. The LINQ names for the same shapes are
 `Select` and `SelectMany`, and `Result<T>` carries both: they delegate to
 `Map`/`FlatMap`, which stay the single implementation, so every rule above -
-short-circuiting, exception capture, the optional descriptor - applies to both
-names.
+short-circuiting, exception capture, and the optional descriptor, which defaults
+to `FirebreakDescriptors.InternalError` (FB0001) - applies to both names.
 
 The reason to keep both is the C# query syntax. It lowers each chained `from`
 clause to a `SelectMany` call and each `select` clause to a `Select`, so a whole
@@ -115,6 +118,21 @@ var checked = FirebreakPipeline.Validate(
 
 The author gets both diagnostics. Reporting only the first one makes them fix one
 problem, recompile, and find the second.
+
+## Result primitives
+
+`OrElse`, `UnwrapOr` and `UnwrapOrElse` are the standard Result primitives. They
+stay because a consumer arriving from another Result type should find the shapes
+it already knows, not because a Firebreak pipeline needs them:
+
+```csharp
+Result<T> recovered = failing.OrElse(fallback);              // a failure becomes a success
+T value = result.UnwrapOr(fallback);                        // the value, or a fixed fallback
+T value = result.UnwrapOrElse(errors => Count(errors));    // the value, or one computed from the failures
+```
+
+`Unwrap` throws on a failure, which is why the fallbacks exist: inside a
+generator a failure should become a diagnostic, not an exception.
 
 ## Editor config options
 

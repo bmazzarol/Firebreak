@@ -15,6 +15,8 @@ public class QuerySyntaxTests
 
     private static readonly string[] FirstTwoStageTrace = new[] { "a", "b" };
 
+    private static readonly string[] FirstThreeStageTrace = new[] { "a", "b", "c" };
+
     private static readonly DiagnosticDescriptor StageDescriptor = new DiagnosticDescriptor(
         "STAGE001",
         "Stage error",
@@ -112,6 +114,41 @@ public class QuerySyntaxTests
                 && pair.Trace.SequenceEqual(FirstTwoStageTrace)
             );
 
+    [Fact(DisplayName = "a failure at the third stage short-circuits the select")]
+    public Task FailureAtThirdStageShortCircuits() =>
+        Arrange(() => new List<string>())
+            .Act(trace =>
+            {
+                Result<int> A()
+                {
+                    trace.Add("a");
+                    return FirebreakPipeline.Ok(42);
+                }
+
+                Result<string> B(int value)
+                {
+                    trace.Add("b");
+                    return FirebreakPipeline.Ok(value.ToString(CultureInfo.InvariantCulture));
+                }
+
+                Result<int> C(string text)
+                {
+                    trace.Add("c");
+                    return FirebreakPipeline.Fail<int>(
+                        StageDescriptor,
+                        $"the third stage rejected {text}"
+                    );
+                }
+
+                var pipeline = from a in A() from b in B(a) from c in C(b) select c * 2;
+                return (Pipeline: pipeline, Trace: trace);
+            })
+            .Assert(pair =>
+                pair.Pipeline.IsErr
+                && pair.Pipeline.ErrorCount == 1
+                && pair.Trace.SequenceEqual(FirstThreeStageTrace)
+            );
+
     [Fact(DisplayName = "a query whose select is a plain value still compiles")]
     public Task QuerySyntaxSelectsPlainValue() =>
         Arrange(() => StageA())
@@ -155,6 +192,42 @@ public class QuerySyntaxTests
             .Act(result =>
                 result.Select<int>(
                     value => throw new InvalidOperationException("boom"),
+                    StageDescriptor
+                )
+            )
+            .Assert(result =>
+            {
+                Assert.True(result.IsErr);
+                Assert.Equal("STAGE001", result.ToDiagnostics()[0].Id);
+            });
+
+    [Fact(
+        DisplayName = "a throwing collection selector in a three-argument SelectMany is a located failure"
+    )]
+    public Task SelectManyCapturesThrowingCollectionSelector() =>
+        Arrange(() => FirebreakPipeline.Ok(1))
+            .Act(result =>
+                result.SelectMany<string, int>(
+                    value => throw new InvalidOperationException("boom"),
+                    (value, element) => element.Length,
+                    StageDescriptor
+                )
+            )
+            .Assert(result =>
+            {
+                Assert.True(result.IsErr);
+                Assert.Equal("STAGE001", result.ToDiagnostics()[0].Id);
+            });
+
+    [Fact(
+        DisplayName = "a throwing result selector in a three-argument SelectMany is a located failure"
+    )]
+    public Task SelectManyCapturesThrowingResultSelector() =>
+        Arrange(() => FirebreakPipeline.Ok(1))
+            .Act(result =>
+                result.SelectMany<string, int>(
+                    value => FirebreakPipeline.Ok(value.ToString(CultureInfo.InvariantCulture)),
+                    (value, element) => throw new InvalidOperationException("boom"),
                     StageDescriptor
                 )
             )

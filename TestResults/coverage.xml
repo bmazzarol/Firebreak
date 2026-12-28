@@ -1,0 +1,1157 @@
+﻿<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<results>
+  <modules>
+    <module id="9D43EF9F05F4E9429B19BA826E22DAE5F6CDF6E2" name="Firebreak.dll" path="Firebreak.dll" block_coverage="96.38" line_coverage="92.70" blocks_covered="959" blocks_not_covered="36" lines_covered="622" lines_partially_covered="32" lines_not_covered="17">
+      <functions>
+        <function id="8349" token="0x6000006" name="EquatableArray(System.Collections.Immutable.ImmutableArray&lt;T&gt;)" namespace="Firebreak" type_name="EquatableArray&lt;T&gt;" block_coverage="100.00" line_coverage="100.00" blocks_covered="6" blocks_not_covered="0" lines_covered="3" lines_partially_covered="0" lines_not_covered="0">
+          <ranges>
+            <range source_id="0" start_line="26" end_line="26" start_column="5" end_column="51" covered="yes" />
+            <range source_id="0" start_line="28" end_line="28" start_column="9" end_column="68" covered="yes" />
+            <range source_id="0" start_line="29" end_line="29" start_column="5" end_column="6" covered="yes" />
+          </ranges>
+        </function>
+        <function id="8380" token="0x6000007" name="get_Empty()" namespace="Firebreak" type_name="EquatableArray&lt;T&gt;" block_coverage="100.00" line_coverage="100.00" blocks_covered="2" blocks_not_covered="0" lines_covered="1" lines_partially_covered="0" lines_not_covered="0">
+          <ranges>
+            <range source_id="0" start_line="34" end_line="34" start_column="46" end_column="92" covered="yes" />
+          </ranges>
+        </function>
+        <function id="8392" token="0x6000008" name="op_Implicit(System.Collections.Immutable.ImmutableArray&lt;T&gt;)" namespace="Firebreak" type_name="EquatableArray&lt;T&gt;" block_coverage="100.00" line_coverage="100.00" blocks_covered="2" blocks_not_covered="0" lines_covered="1" lines_partially_covered="0" lines_not_covered="0">
+          <ranges>
+            <range source_id="0" start_line="43" end_line="43" start_column="9" end_column="37" covered="yes" />
+          </ranges>
+        </function>
+        <function id="8400" token="0x6000009" name="Create(T[])" namespace="Firebreak" type_name="EquatableArray&lt;T&gt;" block_coverage="85.71" line_coverage="0.00" blocks_covered="6" blocks_not_covered="1" lines_covered="0" lines_partially_covered="1" lines_not_covered="0">
+          <ranges>
+            <range source_id="0" start_line="51" end_line="51" start_column="9" end_column="98" covered="partial" />
+          </ranges>
+        </function>
+        <function id="8428" token="0x600000a" name="Create(System.Collections.Generic.IEnumerable&lt;T&gt;)" namespace="Firebreak" type_name="EquatableArray&lt;T&gt;" block_coverage="100.00" line_coverage="100.00" blocks_covered="6" blocks_not_covered="0" lines_covered="1" lines_partially_covered="0" lines_not_covered="0">
+          <ranges>
+            <range source_id="0" start_line="59" end_line="59" start_column="9" end_column="98" covered="yes" />
+          </ranges>
+        </function>
+        <function id="8451" token="0x600000b" name="get_Count()" namespace="Firebreak" type_name="EquatableArray&lt;T&gt;" block_coverage="100.00" line_coverage="100.00" blocks_covered="2" blocks_not_covered="0" lines_covered="1" lines_partially_covered="0" lines_not_covered="0">
+          <ranges>
+            <range source_id="0" start_line="64" end_line="64" start_column="25" end_column="38" covered="yes" />
+          </ranges>
+        </function>
+        <function id="8464" token="0x600000c" name="get_IsEmpty()" namespace="Firebreak" type_name="EquatableArray&lt;T&gt;" block_coverage="100.00" line_coverage="100.00" blocks_covered="2" blocks_not_covered="0" lines_covered="1" lines_partially_covered="0" lines_not_covered="0">
+          <ranges>
+            <range source_id="0" start_line="69" end_line="69" start_column="28" end_column="46" covered="yes" />
+          </ranges>
+        </function>
+        <function id="8480" token="0x600000d" name="get_Item(int)" namespace="Firebreak" type_name="EquatableArray&lt;T&gt;" block_coverage="100.00" line_coverage="100.00" blocks_covered="2" blocks_not_covered="0" lines_covered="1" lines_partially_covered="0" lines_not_covered="0">
+          <ranges>
+            <range source_id="0" start_line="75" end_line="75" start_column="33" end_column="46" covered="yes" />
+          </ranges>
+        </function>
+        <function id="8494" token="0x600000e" name="ToImmutableArray()" namespace="Firebreak" type_name="EquatableArray&lt;T&gt;" block_coverage="100.00" line_coverage="100.00" blocks_covered="1" blocks_not_covered="0" lines_covered="1" lines_partially_covered="0" lines_not_covered="0">
+          <ranges>
+            <range source_id="0" start_line="80" end_line="80" start_column="52" end_column="58" covered="yes" />
+          </ranges>
+        </function>
+        <function id="8504" token="0x600000f" name="Equals(Firebreak.EquatableArray&lt;T&gt;)" namespace="Firebreak" type_name="EquatableArray&lt;T&gt;" block_coverage="100.00" line_coverage="100.00" blocks_covered="17" blocks_not_covered="0" lines_covered="8" lines_partially_covered="0" lines_not_covered="0">
+          <ranges>
+            <range source_id="0" start_line="85" end_line="85" start_column="9" end_column="27" covered="yes" />
+            <range source_id="0" start_line="87" end_line="87" start_column="13" end_column="26" covered="yes" />
+            <range source_id="0" start_line="90" end_line="90" start_column="9" end_column="50" covered="yes" />
+            <range source_id="0" start_line="92" end_line="92" start_column="13" end_column="26" covered="yes" />
+            <range source_id="0" start_line="95" end_line="95" start_column="14" end_column="23" covered="yes" />
+            <range source_id="0" start_line="97" end_line="97" start_column="13" end_column="81" covered="yes" />
+            <range source_id="0" start_line="99" end_line="99" start_column="17" end_column="30" covered="yes" />
+            <range source_id="0" start_line="95" end_line="95" start_column="44" end_column="47" covered="yes" />
+            <range source_id="0" start_line="95" end_line="95" start_column="25" end_column="42" covered="yes" />
+            <range source_id="0" start_line="103" end_line="103" start_column="9" end_column="21" covered="yes" />
+          </ranges>
+        </function>
+        <function id="8612" token="0x6000010" name="Equals(object)" namespace="Firebreak" type_name="EquatableArray&lt;T&gt;" block_coverage="75.00" line_coverage="0.00" blocks_covered="3" blocks_not_covered="1" lines_covered="0" lines_partially_covered="1" lines_not_covered="0">
+          <ranges>
+            <range source_id="0" start_line="107" end_line="107" start_column="48" end_column="95" covered="partial" />
+          </ranges>
+        </function>
+        <function id="8644" token="0x6000011" name="GetHashCode()" namespace="Firebreak" type_name="EquatableArray&lt;T&gt;" block_coverage="100.00" line_coverage="100.00" blocks_covered="9" blocks_not_covered="0" lines_covered="4" lines_partially_covered="0" lines_not_covered="0">
+          <ranges>
+            <range source_id="0" start_line="112" end_line="112" start_column="9" end_column="22" covered="yes" />
+            <range source_id="0" start_line="113" end_line="113" start_column="30" end_column="36" covered="yes" />
+            <range source_id="0" start_line="113" end_line="113" start_column="18" end_column="26" covered="yes" />
+            <range source_id="0" start_line="115" end_line="115" start_column="13" end_column="78" covered="yes" />
+            <range source_id="0" start_line="113" end_line="113" start_column="27" end_column="29" covered="yes" />
+            <range source_id="0" start_line="118" end_line="118" start_column="9" end_column="21" covered="yes" />
+          </ranges>
+        </function>
+        <function id="8723" token="0x6000013" name="System.Collections.IEnumerable.GetEnumerator()" namespace="Firebreak" type_name="EquatableArray&lt;T&gt;" block_coverage="100.00" line_coverage="100.00" blocks_covered="2" blocks_not_covered="0" lines_covered="1" lines_partially_covered="0" lines_not_covered="0">
+          <ranges>
+            <range source_id="0" start_line="130" end_line="130" start_column="48" end_column="63" covered="yes" />
+          </ranges>
+        </function>
+        <function id="8731" token="0x6000014" name="Err(Firebreak.EquatableArray&lt;Firebreak.GenerationError&gt;)" namespace="Firebreak" type_name="Err&lt;T&gt;" block_coverage="100.00" line_coverage="100.00" blocks_covered="2" blocks_not_covered="0" lines_covered="1" lines_partially_covered="0" lines_not_covered="0">
+          <ranges>
+            <range source_id="1" start_line="19" end_line="19" start_column="22" end_column="68" covered="yes" />
+          </ranges>
+        </function>
+        <function id="8775" token="0x6000018" name="get_IsOk()" namespace="Firebreak" type_name="Err&lt;T&gt;" block_coverage="100.00" line_coverage="100.00" blocks_covered="1" blocks_not_covered="0" lines_covered="1" lines_partially_covered="0" lines_not_covered="0">
+          <ranges>
+            <range source_id="1" start_line="22" end_line="22" start_column="34" end_column="39" covered="yes" />
+          </ranges>
+        </function>
+        <function id="8778" token="0x6000019" name="get_ErrorCount()" namespace="Firebreak" type_name="Err&lt;T&gt;" block_coverage="100.00" line_coverage="100.00" blocks_covered="3" blocks_not_covered="0" lines_covered="1" lines_partially_covered="0" lines_not_covered="0">
+          <ranges>
+            <range source_id="1" start_line="25" end_line="25" start_column="39" end_column="51" covered="yes" />
+          </ranges>
+        </function>
+        <function id="8791" token="0x600001a" name="Unwrap()" namespace="Firebreak" type_name="Err&lt;T&gt;" block_coverage="100.00" line_coverage="100.00" blocks_covered="9" blocks_not_covered="0" lines_covered="6" lines_partially_covered="0" lines_not_covered="0">
+          <ranges>
+            <range source_id="1" start_line="30" end_line="30" start_column="9" end_column="28" covered="yes" />
+            <range source_id="1" start_line="32" end_line="35" start_column="13" end_column="15" covered="yes" />
+            <range source_id="1" start_line="38" end_line="38" start_column="9" end_column="54" covered="yes" />
+          </ranges>
+        </function>
+        <function id="8839" token="0x600001b" name="UnwrapOr(T)" namespace="Firebreak" type_name="Err&lt;T&gt;" block_coverage="100.00" line_coverage="100.00" blocks_covered="1" blocks_not_covered="0" lines_covered="1" lines_partially_covered="0" lines_not_covered="0">
+          <ranges>
+            <range source_id="1" start_line="42" end_line="42" start_column="47" end_column="55" covered="yes" />
+          </ranges>
+        </function>
+        <function id="8842" token="0x600001c" name="UnwrapOrElse(System.Func&lt;Firebreak.EquatableArray&lt;Firebreak.GenerationError&gt;, T&gt;)" namespace="Firebreak" type_name="Err&lt;T&gt;" block_coverage="100.00" line_coverage="100.00" blocks_covered="3" blocks_not_covered="0" lines_covered="1" lines_partially_covered="0" lines_not_covered="0">
+          <ranges>
+            <range source_id="1" start_line="46" end_line="46" start_column="9" end_column="25" covered="yes" />
+          </ranges>
+        </function>
+        <function id="8856" token="0x600001d" name="Try(out T)" namespace="Firebreak" type_name="Err&lt;T&gt;" block_coverage="100.00" line_coverage="100.00" blocks_covered="1" blocks_not_covered="0" lines_covered="2" lines_partially_covered="0" lines_not_covered="0">
+          <ranges>
+            <range source_id="1" start_line="51" end_line="51" start_column="9" end_column="26" covered="yes" />
+            <range source_id="1" start_line="52" end_line="52" start_column="9" end_column="22" covered="yes" />
+          </ranges>
+        </function>
+        <function id="8866" token="0x600001e" name="OrElse(T)" namespace="Firebreak" type_name="Err&lt;T&gt;" block_coverage="100.00" line_coverage="100.00" blocks_covered="2" blocks_not_covered="0" lines_covered="1" lines_partially_covered="0" lines_not_covered="0">
+          <ranges>
+            <range source_id="1" start_line="56" end_line="56" start_column="53" end_column="72" covered="yes" />
+          </ranges>
+        </function>
+        <function id="8874" token="0x600001f" name="Map&lt;U&gt;(System.Func&lt;T, U&gt;, Microsoft.CodeAnalysis.DiagnosticDescriptor)" namespace="Firebreak" type_name="Err&lt;T&gt;" block_coverage="100.00" line_coverage="100.00" blocks_covered="3" blocks_not_covered="0" lines_covered="1" lines_partially_covered="0" lines_not_covered="0">
+          <ranges>
+            <range source_id="1" start_line="65" end_line="65" start_column="9" end_column="35" covered="yes" />
+          </ranges>
+        </function>
+        <function id="8887" token="0x6000020" name="FlatMap&lt;U&gt;(System.Func&lt;T, Firebreak.Result&lt;U&gt;&gt;, Microsoft.CodeAnalysis.DiagnosticDescriptor)" namespace="Firebreak" type_name="Err&lt;T&gt;" block_coverage="100.00" line_coverage="100.00" blocks_covered="3" blocks_not_covered="0" lines_covered="1" lines_partially_covered="0" lines_not_covered="0">
+          <ranges>
+            <range source_id="1" start_line="74" end_line="74" start_column="9" end_column="35" covered="yes" />
+          </ranges>
+        </function>
+        <function id="8900" token="0x6000021" name="Guard(System.Func&lt;T, Firebreak.GenerationError&gt;)" namespace="Firebreak" type_name="Err&lt;T&gt;" block_coverage="100.00" line_coverage="100.00" blocks_covered="1" blocks_not_covered="0" lines_covered="1" lines_partially_covered="0" lines_not_covered="0">
+          <ranges>
+            <range source_id="1" start_line="82" end_line="82" start_column="73" end_column="77" covered="yes" />
+          </ranges>
+        </function>
+        <function id="8903" token="0x6000022" name="ToDiagnostics()" namespace="Firebreak" type_name="Err&lt;T&gt;" block_coverage="100.00" line_coverage="100.00" blocks_covered="10" blocks_not_covered="0" lines_covered="10" lines_partially_covered="0" lines_not_covered="0">
+          <ranges>
+            <range source_id="1" start_line="91" end_line="91" start_column="9" end_column="28" covered="yes" />
+            <range source_id="1" start_line="93" end_line="100" start_column="13" end_column="15" covered="yes" />
+            <range source_id="1" start_line="103" end_line="103" start_column="9" end_column="54" covered="yes" />
+          </ranges>
+        </function>
+        <function id="8955" token="0x6000023" name="get_First()" namespace="Firebreak" type_name="Err&lt;T&gt;" block_coverage="62.50" line_coverage="0.00" blocks_covered="5" blocks_not_covered="3" lines_covered="0" lines_partially_covered="6" lines_not_covered="0">
+          <ranges>
+            <range source_id="1" start_line="111" end_line="116" start_column="9" end_column="14" covered="partial" />
+          </ranges>
+        </function>
+        <function id="9328" token="0x600002f" name="TryGetBool(Microsoft.CodeAnalysis.Diagnostics.AnalyzerConfigOptions, string, Microsoft.CodeAnalysis.DiagnosticDescriptor)" namespace="Firebreak" type_name="FirebreakConfigExtensions" block_coverage="88.89" line_coverage="88.89" blocks_covered="16" blocks_not_covered="2" lines_covered="8" lines_partially_covered="0" lines_not_covered="1">
+          <ranges>
+            <range source_id="2" start_line="31" end_line="31" start_column="9" end_column="29" covered="yes" />
+            <range source_id="2" start_line="33" end_line="33" start_column="13" end_column="62" covered="no" />
+            <range source_id="2" start_line="36" end_line="36" start_column="9" end_column="32" covered="yes" />
+            <range source_id="2" start_line="38" end_line="38" start_column="13" end_column="65" covered="yes" />
+            <range source_id="2" start_line="41" end_line="41" start_column="9" end_column="54" covered="yes" />
+            <range source_id="2" start_line="43" end_line="43" start_column="13" end_column="54" covered="yes" />
+            <range source_id="2" start_line="46" end_line="46" start_column="9" end_column="51" covered="yes" />
+            <range source_id="2" start_line="48" end_line="48" start_column="13" end_column="54" covered="yes" />
+            <range source_id="2" start_line="51" end_line="51" start_column="9" end_column="37" covered="yes" />
+          </ranges>
+        </function>
+        <function id="9424" token="0x6000030" name="TryGetString(Microsoft.CodeAnalysis.Diagnostics.AnalyzerConfigOptions, string, Microsoft.CodeAnalysis.DiagnosticDescriptor)" namespace="Firebreak" type_name="FirebreakConfigExtensions" block_coverage="86.67" line_coverage="85.71" blocks_covered="13" blocks_not_covered="2" lines_covered="6" lines_partially_covered="0" lines_not_covered="1">
+          <ranges>
+            <range source_id="2" start_line="68" end_line="68" start_column="9" end_column="29" covered="yes" />
+            <range source_id="2" start_line="70" end_line="70" start_column="13" end_column="62" covered="no" />
+            <range source_id="2" start_line="73" end_line="73" start_column="9" end_column="32" covered="yes" />
+            <range source_id="2" start_line="75" end_line="75" start_column="13" end_column="65" covered="yes" />
+            <range source_id="2" start_line="78" end_line="78" start_column="9" end_column="85" covered="yes" />
+            <range source_id="2" start_line="80" end_line="80" start_column="13" end_column="54" covered="yes" />
+            <range source_id="2" start_line="83" end_line="83" start_column="9" end_column="38" covered="yes" />
+          </ranges>
+        </function>
+        <function id="9504" token="0x6000031" name="IsEnabled(Microsoft.CodeAnalysis.Diagnostics.AnalyzerConfigOptions, string, bool)" namespace="Firebreak" type_name="FirebreakConfigExtensions" block_coverage="100.00" line_coverage="100.00" blocks_covered="9" blocks_not_covered="0" lines_covered="5" lines_partially_covered="0" lines_not_covered="0">
+          <ranges>
+            <range source_id="2" start_line="99" end_line="99" start_column="9" end_column="29" covered="yes" />
+            <range source_id="2" start_line="101" end_line="101" start_column="13" end_column="62" covered="yes" />
+            <range source_id="2" start_line="104" end_line="106" start_column="9" end_column="24" covered="yes" />
+          </ranges>
+        </function>
+        <function id="9555" token="0x6000032" name="Fail(Microsoft.CodeAnalysis.DiagnosticDescriptor, string, Microsoft.CodeAnalysis.SyntaxNode)" namespace="Firebreak" type_name="FirebreakDescriptorExtensions" block_coverage="100.00" line_coverage="100.00" blocks_covered="2" blocks_not_covered="0" lines_covered="1" lines_partially_covered="0" lines_not_covered="0">
+          <ranges>
+            <range source_id="3" start_line="38" end_line="38" start_column="10" end_column="55" covered="yes" />
+          </ranges>
+        </function>
+        <function id="9565" token="0x6000033" name="Fail(Microsoft.CodeAnalysis.DiagnosticDescriptor, Microsoft.CodeAnalysis.SyntaxNode, string[])" namespace="Firebreak" type_name="FirebreakDescriptorExtensions" block_coverage="100.00" line_coverage="100.00" blocks_covered="2" blocks_not_covered="0" lines_covered="1" lines_partially_covered="0" lines_not_covered="0">
+          <ranges>
+            <range source_id="3" start_line="53" end_line="53" start_column="10" end_column="65" covered="yes" />
+          </ranges>
+        </function>
+        <function id="9575" token="0x6000034" name="FailFile(Microsoft.CodeAnalysis.DiagnosticDescriptor, string, string, Microsoft.CodeAnalysis.Text.SourceText, Microsoft.CodeAnalysis.Text.TextSpan)" namespace="Firebreak" type_name="FirebreakDescriptorExtensions" block_coverage="100.00" line_coverage="100.00" blocks_covered="2" blocks_not_covered="0" lines_covered="1" lines_partially_covered="0" lines_not_covered="0">
+          <ranges>
+            <range source_id="3" start_line="71" end_line="71" start_column="10" end_column="71" covered="yes" />
+          </ranges>
+        </function>
+        <function id="9588" token="0x6000035" name="FailFile(Microsoft.CodeAnalysis.DiagnosticDescriptor, string, string, Microsoft.CodeAnalysis.Text.SourceText, Microsoft.CodeAnalysis.Text.TextSpan, System.Collections.Immutable.ImmutableArray&lt;string&gt;)" namespace="Firebreak" type_name="FirebreakDescriptorExtensions" block_coverage="100.00" line_coverage="100.00" blocks_covered="2" blocks_not_covered="0" lines_covered="1" lines_partially_covered="0" lines_not_covered="0">
+          <ranges>
+            <range source_id="3" start_line="92" end_line="92" start_column="10" end_column="84" covered="yes" />
+          </ranges>
+        </function>
+        <function id="9603" token="0x6000036" name="FailFile(Microsoft.CodeAnalysis.DiagnosticDescriptor, string, Microsoft.CodeAnalysis.Text.SourceText, Microsoft.CodeAnalysis.Text.TextSpan, string[])" namespace="Firebreak" type_name="FirebreakDescriptorExtensions" block_coverage="100.00" line_coverage="100.00" blocks_covered="2" blocks_not_covered="0" lines_covered="1" lines_partially_covered="0" lines_not_covered="0">
+          <ranges>
+            <range source_id="3" start_line="110" end_line="110" start_column="10" end_column="81" covered="yes" />
+          </ranges>
+        </function>
+        <function id="9616" token="0x6000037" name="FailLine(Microsoft.CodeAnalysis.DiagnosticDescriptor, Microsoft.CodeAnalysis.AdditionalText, int, string[])" namespace="Firebreak" type_name="FirebreakDescriptorExtensions" block_coverage="100.00" line_coverage="100.00" blocks_covered="11" blocks_not_covered="0" lines_covered="11" lines_partially_covered="0" lines_not_covered="0">
+          <ranges>
+            <range source_id="3" start_line="127" end_line="127" start_column="9" end_column="35" covered="yes" />
+            <range source_id="3" start_line="128" end_line="137" start_column="9" end_column="15" covered="yes" />
+          </ranges>
+        </function>
+        <function id="9708" token="0x6000038" name="FailValue(Microsoft.CodeAnalysis.DiagnosticDescriptor, Microsoft.CodeAnalysis.AdditionalText, string, string[])" namespace="Firebreak" type_name="FirebreakDescriptorExtensions" block_coverage="100.00" line_coverage="100.00" blocks_covered="11" blocks_not_covered="0" lines_covered="11" lines_partially_covered="0" lines_not_covered="0">
+          <ranges>
+            <range source_id="3" start_line="156" end_line="156" start_column="9" end_column="35" covered="yes" />
+            <range source_id="3" start_line="157" end_line="166" start_column="9" end_column="15" covered="yes" />
+          </ranges>
+        </function>
+        <function id="9798" token="0x6000039" name="FailOption(Microsoft.CodeAnalysis.DiagnosticDescriptor, string, string)" namespace="Firebreak" type_name="FirebreakDescriptorExtensions" block_coverage="100.00" line_coverage="100.00" blocks_covered="3" blocks_not_covered="0" lines_covered="1" lines_partially_covered="0" lines_not_covered="0">
+          <ranges>
+            <range source_id="3" start_line="182" end_line="182" start_column="10" end_column="89" covered="yes" />
+          </ranges>
+        </function>
+        <function id="9849" token="0x600003a" name="FailMissingOption(Microsoft.CodeAnalysis.DiagnosticDescriptor, string)" namespace="Firebreak" type_name="FirebreakDescriptorExtensions" block_coverage="100.00" line_coverage="100.00" blocks_covered="3" blocks_not_covered="0" lines_covered="1" lines_partially_covered="0" lines_not_covered="0">
+          <ranges>
+            <range source_id="3" start_line="193" end_line="193" start_column="10" end_column="80" covered="yes" />
+          </ranges>
+        </function>
+        <function id="9873" token="0x600003b" name="FailFormat(Microsoft.CodeAnalysis.DiagnosticDescriptor, string[])" namespace="Firebreak" type_name="FirebreakDescriptorExtensions" block_coverage="100.00" line_coverage="100.00" blocks_covered="4" blocks_not_covered="0" lines_covered="1" lines_partially_covered="0" lines_not_covered="0">
+          <ranges>
+            <range source_id="3" start_line="205" end_line="205" start_column="10" end_column="93" covered="yes" />
+          </ranges>
+        </function>
+        <function id="9900" token="0x600003c" name="FirebreakDescriptors()" namespace="Firebreak" type_name="FirebreakDescriptors" block_coverage="100.00" line_coverage="100.00" blocks_covered="5" blocks_not_covered="0" lines_covered="16" lines_partially_covered="0" lines_not_covered="0">
+          <ranges>
+            <range source_id="4" start_line="19" end_line="26" start_column="5" end_column="7" covered="yes" />
+            <range source_id="4" start_line="35" end_line="42" start_column="5" end_column="7" covered="yes" />
+          </ranges>
+        </function>
+        <function id="9992" token="0x600003d" name="Distinct(System.Collections.Generic.IEnumerable&lt;Firebreak.GenerationError&gt;)" namespace="Firebreak" type_name="FirebreakDiagnostics" block_coverage="100.00" line_coverage="100.00" blocks_covered="21" blocks_not_covered="0" lines_covered="21" lines_partially_covered="0" lines_not_covered="0">
+          <ranges>
+            <range source_id="5" start_line="22" end_line="29" start_column="9" end_column="18" covered="yes" />
+            <range source_id="5" start_line="30" end_line="30" start_column="9" end_column="50" covered="yes" />
+            <range source_id="5" start_line="32" end_line="32" start_column="31" end_column="37" covered="yes" />
+            <range source_id="5" start_line="32" end_line="32" start_column="18" end_column="27" covered="yes" />
+            <range source_id="5" start_line="34" end_line="34" start_column="13" end_column="51" covered="yes" />
+            <range source_id="5" start_line="40" end_line="46" start_column="13" end_column="15" covered="yes" />
+            <range source_id="5" start_line="48" end_line="48" start_column="13" end_column="31" covered="yes" />
+            <range source_id="5" start_line="50" end_line="50" start_column="17" end_column="45" covered="yes" />
+            <range source_id="5" start_line="32" end_line="32" start_column="28" end_column="30" covered="yes" />
+            <range source_id="5" start_line="54" end_line="54" start_column="9" end_column="47" covered="yes" />
+          </ranges>
+        </function>
+        <function id="10148" token="0x600003e" name="AddSourceOrReport(Microsoft.CodeAnalysis.SourceProductionContext, string, Firebreak.Result&lt;string&gt;)" namespace="Firebreak" type_name="FirebreakSourceOutputExtensions" block_coverage="100.00" line_coverage="100.00" blocks_covered="15" blocks_not_covered="0" lines_covered="10" lines_partially_covered="0" lines_not_covered="0">
+          <ranges>
+            <range source_id="6" start_line="38" end_line="38" start_column="9" end_column="28" covered="yes" />
+            <range source_id="6" start_line="40" end_line="40" start_column="13" end_column="61" covered="yes" />
+            <range source_id="6" start_line="43" end_line="43" start_column="9" end_column="26" covered="yes" />
+            <range source_id="6" start_line="45" end_line="45" start_column="13" end_column="47" covered="yes" />
+            <range source_id="6" start_line="46" end_line="46" start_column="13" end_column="20" covered="yes" />
+            <range source_id="6" start_line="49" end_line="49" start_column="9" end_column="38" covered="yes" />
+            <range source_id="6" start_line="50" end_line="50" start_column="9" end_column="42" covered="yes" />
+            <range source_id="6" start_line="52" end_line="52" start_column="13" end_column="20" covered="yes" />
+            <range source_id="6" start_line="55" end_line="55" start_column="9" end_column="77" covered="yes" />
+            <range source_id="6" start_line="56" end_line="56" start_column="5" end_column="6" covered="yes" />
+          </ranges>
+        </function>
+        <function id="10228" token="0x600003f" name="AddSourceOrReport(Microsoft.CodeAnalysis.SourceProductionContext, string, Firebreak.Result&lt;Microsoft.CodeAnalysis.Text.SourceText&gt;)" namespace="Firebreak" type_name="FirebreakSourceOutputExtensions" block_coverage="100.00" line_coverage="100.00" blocks_covered="14" blocks_not_covered="0" lines_covered="10" lines_partially_covered="0" lines_not_covered="0">
+          <ranges>
+            <range source_id="6" start_line="76" end_line="76" start_column="9" end_column="28" covered="yes" />
+            <range source_id="6" start_line="78" end_line="78" start_column="13" end_column="61" covered="yes" />
+            <range source_id="6" start_line="81" end_line="81" start_column="9" end_column="26" covered="yes" />
+            <range source_id="6" start_line="83" end_line="83" start_column="13" end_column="47" covered="yes" />
+            <range source_id="6" start_line="84" end_line="84" start_column="13" end_column="20" covered="yes" />
+            <range source_id="6" start_line="87" end_line="87" start_column="9" end_column="36" covered="yes" />
+            <range source_id="6" start_line="88" end_line="88" start_column="9" end_column="46" covered="yes" />
+            <range source_id="6" start_line="90" end_line="90" start_column="13" end_column="20" covered="yes" />
+            <range source_id="6" start_line="93" end_line="93" start_column="9" end_column="43" covered="yes" />
+            <range source_id="6" start_line="94" end_line="94" start_column="5" end_column="6" covered="yes" />
+          </ranges>
+        </function>
+        <function id="10300" token="0x6000040" name="AddSourceOrReport(Microsoft.CodeAnalysis.SourceProductionContext, Firebreak.HintNameRegistry, string, Firebreak.Result&lt;string&gt;, Microsoft.CodeAnalysis.SyntaxNode)" namespace="Firebreak" type_name="FirebreakSourceOutputExtensions" block_coverage="100.00" line_coverage="100.00" blocks_covered="24" blocks_not_covered="0" lines_covered="19" lines_partially_covered="0" lines_not_covered="0">
+          <ranges>
+            <range source_id="6" start_line="125" end_line="125" start_column="9" end_column="31" covered="yes" />
+            <range source_id="6" start_line="127" end_line="127" start_column="13" end_column="64" covered="yes" />
+            <range source_id="6" start_line="130" end_line="130" start_column="9" end_column="28" covered="yes" />
+            <range source_id="6" start_line="132" end_line="132" start_column="13" end_column="61" covered="yes" />
+            <range source_id="6" start_line="135" end_line="135" start_column="9" end_column="26" covered="yes" />
+            <range source_id="6" start_line="137" end_line="137" start_column="13" end_column="47" covered="yes" />
+            <range source_id="6" start_line="138" end_line="138" start_column="13" end_column="20" covered="yes" />
+            <range source_id="6" start_line="141" end_line="141" start_column="9" end_column="38" covered="yes" />
+            <range source_id="6" start_line="142" end_line="142" start_column="9" end_column="42" covered="yes" />
+            <range source_id="6" start_line="144" end_line="144" start_column="13" end_column="20" covered="yes" />
+            <range source_id="6" start_line="147" end_line="147" start_column="9" end_column="43" covered="yes" />
+            <range source_id="6" start_line="149" end_line="153" start_column="13" end_column="15" covered="yes" />
+            <range source_id="6" start_line="154" end_line="154" start_column="13" end_column="20" covered="yes" />
+            <range source_id="6" start_line="157" end_line="157" start_column="9" end_column="77" covered="yes" />
+            <range source_id="6" start_line="158" end_line="158" start_column="5" end_column="6" covered="yes" />
+          </ranges>
+        </function>
+        <function id="10440" token="0x6000041" name="AddSourceOrReport(Microsoft.CodeAnalysis.SourceProductionContext, Firebreak.HintNameRegistry, string, Firebreak.Result&lt;Microsoft.CodeAnalysis.Text.SourceText&gt;, Microsoft.CodeAnalysis.SyntaxNode)" namespace="Firebreak" type_name="FirebreakSourceOutputExtensions" block_coverage="100.00" line_coverage="100.00" blocks_covered="23" blocks_not_covered="0" lines_covered="19" lines_partially_covered="0" lines_not_covered="0">
+          <ranges>
+            <range source_id="6" start_line="182" end_line="182" start_column="9" end_column="31" covered="yes" />
+            <range source_id="6" start_line="184" end_line="184" start_column="13" end_column="64" covered="yes" />
+            <range source_id="6" start_line="187" end_line="187" start_column="9" end_column="28" covered="yes" />
+            <range source_id="6" start_line="189" end_line="189" start_column="13" end_column="61" covered="yes" />
+            <range source_id="6" start_line="192" end_line="192" start_column="9" end_column="26" covered="yes" />
+            <range source_id="6" start_line="194" end_line="194" start_column="13" end_column="47" covered="yes" />
+            <range source_id="6" start_line="195" end_line="195" start_column="13" end_column="20" covered="yes" />
+            <range source_id="6" start_line="198" end_line="198" start_column="9" end_column="36" covered="yes" />
+            <range source_id="6" start_line="199" end_line="199" start_column="9" end_column="46" covered="yes" />
+            <range source_id="6" start_line="201" end_line="201" start_column="13" end_column="20" covered="yes" />
+            <range source_id="6" start_line="204" end_line="204" start_column="9" end_column="43" covered="yes" />
+            <range source_id="6" start_line="206" end_line="210" start_column="13" end_column="15" covered="yes" />
+            <range source_id="6" start_line="211" end_line="211" start_column="13" end_column="20" covered="yes" />
+            <range source_id="6" start_line="214" end_line="214" start_column="9" end_column="43" covered="yes" />
+            <range source_id="6" start_line="215" end_line="215" start_column="5" end_column="6" covered="yes" />
+          </ranges>
+        </function>
+        <function id="10572" token="0x6000042" name="ReportDiagnostics&lt;T&gt;(Microsoft.CodeAnalysis.SourceProductionContext, Firebreak.Result&lt;T&gt;)" namespace="Firebreak" type_name="FirebreakSourceOutputExtensions" block_coverage="100.00" line_coverage="100.00" blocks_covered="11" blocks_not_covered="0" lines_covered="5" lines_partially_covered="0" lines_not_covered="0">
+          <ranges>
+            <range source_id="6" start_line="226" end_line="226" start_column="9" end_column="25" covered="yes" />
+            <range source_id="6" start_line="228" end_line="228" start_column="13" end_column="20" covered="yes" />
+            <range source_id="6" start_line="231" end_line="231" start_column="36" end_column="58" covered="yes" />
+            <range source_id="6" start_line="231" end_line="231" start_column="18" end_column="32" covered="yes" />
+            <range source_id="6" start_line="233" end_line="233" start_column="13" end_column="50" covered="yes" />
+            <range source_id="6" start_line="231" end_line="231" start_column="33" end_column="35" covered="yes" />
+            <range source_id="6" start_line="235" end_line="235" start_column="5" end_column="6" covered="yes" />
+          </ranges>
+        </function>
+        <function id="10636" token="0x6000043" name="ReportDiagnostics(Microsoft.CodeAnalysis.SourceProductionContext, System.Collections.Generic.IEnumerable&lt;Firebreak.GenerationError&gt;)" namespace="Firebreak" type_name="FirebreakSourceOutputExtensions" block_coverage="100.00" line_coverage="100.00" blocks_covered="9" blocks_not_covered="0" lines_covered="3" lines_partially_covered="0" lines_not_covered="0">
+          <ranges>
+            <range source_id="6" start_line="248" end_line="248" start_column="31" end_column="37" covered="yes" />
+            <range source_id="6" start_line="248" end_line="248" start_column="18" end_column="27" covered="yes" />
+            <range source_id="6" start_line="250" end_line="250" start_column="13" end_column="60" covered="yes" />
+            <range source_id="6" start_line="248" end_line="248" start_column="28" end_column="30" covered="yes" />
+            <range source_id="6" start_line="252" end_line="252" start_column="5" end_column="6" covered="yes" />
+          </ranges>
+        </function>
+        <function id="10716" token="0x6000044" name="ReportDiagnostics&lt;T&gt;(Microsoft.CodeAnalysis.SourceProductionContext, Firebreak.PartitionedResult&lt;T&gt;)" namespace="Firebreak" type_name="FirebreakSourceOutputExtensions" block_coverage="100.00" line_coverage="100.00" blocks_covered="8" blocks_not_covered="0" lines_covered="3" lines_partially_covered="0" lines_not_covered="0">
+          <ranges>
+            <range source_id="6" start_line="266" end_line="266" start_column="36" end_column="61" covered="yes" />
+            <range source_id="6" start_line="266" end_line="266" start_column="18" end_column="32" covered="yes" />
+            <range source_id="6" start_line="268" end_line="268" start_column="13" end_column="50" covered="yes" />
+            <range source_id="6" start_line="266" end_line="266" start_column="33" end_column="35" covered="yes" />
+            <range source_id="6" start_line="270" end_line="270" start_column="5" end_column="6" covered="yes" />
+          </ranges>
+        </function>
+        <function id="10771" token="0x6000045" name="PartitionResults&lt;T&gt;(Microsoft.CodeAnalysis.IncrementalValuesProvider&lt;Firebreak.Result&lt;T&gt;&gt;)" namespace="Firebreak" type_name="IncrementalValuesProviderExtensions" block_coverage="100.00" line_coverage="100.00" blocks_covered="6" blocks_not_covered="0" lines_covered="1" lines_partially_covered="0" lines_not_covered="0">
+          <ranges>
+            <range source_id="6" start_line="289" end_line="289" start_column="9" end_column="94" covered="yes" />
+          </ranges>
+        </function>
+        <function id="10816" token="0x6000046" name="GetDeclaredSymbol&lt;TSymbol&gt;(Microsoft.CodeAnalysis.SyntaxNode, Microsoft.CodeAnalysis.SemanticModel, System.Threading.CancellationToken, Microsoft.CodeAnalysis.DiagnosticDescriptor)" namespace="Firebreak" type_name="FirebreakSemanticHelpers" block_coverage="87.50" line_coverage="37.50" blocks_covered="7" blocks_not_covered="1" lines_covered="3" lines_partially_covered="5" lines_not_covered="0">
+          <ranges>
+            <range source_id="7" start_line="33" end_line="33" start_column="9" end_column="79" covered="yes" />
+            <range source_id="7" start_line="34" end_line="34" start_column="9" end_column="37" covered="yes" />
+            <range source_id="7" start_line="36" end_line="36" start_column="13" end_column="43" covered="yes" />
+            <range source_id="7" start_line="39" end_line="43" start_column="9" end_column="11" covered="partial" />
+          </ranges>
+        </function>
+        <function id="10884" token="0x6000047" name="GetTypeInfo(Microsoft.CodeAnalysis.SyntaxNode, Microsoft.CodeAnalysis.SemanticModel, System.Threading.CancellationToken, Microsoft.CodeAnalysis.DiagnosticDescriptor)" namespace="Firebreak" type_name="FirebreakSemanticHelpers" block_coverage="90.00" line_coverage="37.50" blocks_covered="9" blocks_not_covered="1" lines_covered="3" lines_partially_covered="5" lines_not_covered="0">
+          <ranges>
+            <range source_id="7" start_line="63" end_line="63" start_column="9" end_column="75" covered="yes" />
+            <range source_id="7" start_line="64" end_line="64" start_column="9" end_column="35" covered="yes" />
+            <range source_id="7" start_line="66" end_line="66" start_column="13" end_column="55" covered="yes" />
+            <range source_id="7" start_line="69" end_line="73" start_column="9" end_column="11" covered="partial" />
+          </ranges>
+        </function>
+        <function id="10952" token="0x6000048" name="GetConstantValue(Microsoft.CodeAnalysis.CSharp.Syntax.ExpressionSyntax, Microsoft.CodeAnalysis.SemanticModel, System.Threading.CancellationToken, Microsoft.CodeAnalysis.DiagnosticDescriptor)" namespace="Firebreak" type_name="FirebreakSemanticHelpers" block_coverage="90.00" line_coverage="37.50" blocks_covered="9" blocks_not_covered="1" lines_covered="3" lines_partially_covered="5" lines_not_covered="0">
+          <ranges>
+            <range source_id="7" start_line="93" end_line="93" start_column="9" end_column="86" covered="yes" />
+            <range source_id="7" start_line="94" end_line="94" start_column="9" end_column="31" covered="yes" />
+            <range source_id="7" start_line="96" end_line="96" start_column="13" end_column="52" covered="yes" />
+            <range source_id="7" start_line="99" end_line="103" start_column="9" end_column="11" covered="partial" />
+          </ranges>
+        </function>
+        <function id="11017" token="0x6000049" name="Fail&lt;T&gt;(Microsoft.CodeAnalysis.DiagnosticDescriptor, string, Microsoft.CodeAnalysis.SyntaxNode)" namespace="Firebreak" type_name="FirebreakSemanticHelpers" block_coverage="100.00" line_coverage="100.00" blocks_covered="4" blocks_not_covered="0" lines_covered="3" lines_partially_covered="0" lines_not_covered="0">
+          <ranges>
+            <range source_id="7" start_line="111" end_line="113" start_column="9" end_column="10" covered="yes" />
+          </ranges>
+        </function>
+        <function id="11048" token="0x600004a" name="TryGetAttribute(Microsoft.CodeAnalysis.SyntaxNode, string, Microsoft.CodeAnalysis.DiagnosticDescriptor)" namespace="Firebreak" type_name="FirebreakAttributeHelpers" block_coverage="100.00" line_coverage="100.00" blocks_covered="13" blocks_not_covered="0" lines_covered="12" lines_partially_covered="0" lines_not_covered="0">
+          <ranges>
+            <range source_id="7" start_line="145" end_line="145" start_column="9" end_column="90" covered="yes" />
+            <range source_id="7" start_line="146" end_line="146" start_column="9" end_column="31" covered="yes" />
+            <range source_id="7" start_line="148" end_line="148" start_column="13" end_column="55" covered="yes" />
+            <range source_id="7" start_line="151" end_line="159" start_column="9" end_column="11" covered="yes" />
+          </ranges>
+        </function>
+        <function id="11164" token="0x600004b" name="AttributesOf(Microsoft.CodeAnalysis.SyntaxNode)" namespace="Firebreak" type_name="FirebreakAttributeHelpers" block_coverage="100.00" line_coverage="100.00" blocks_covered="7" blocks_not_covered="0" lines_covered="1" lines_partially_covered="0" lines_not_covered="0">
+          <ranges>
+            <range source_id="7" start_line="169" end_line="169" start_column="9" end_column="92" covered="yes" />
+          </ranges>
+        </function>
+        <function id="11216" token="0x600004c" name="IsNamed(Microsoft.CodeAnalysis.CSharp.Syntax.AttributeSyntax, string)" namespace="Firebreak" type_name="FirebreakAttributeHelpers" block_coverage="95.83" line_coverage="75.00" blocks_covered="23" blocks_not_covered="1" lines_covered="6" lines_partially_covered="2" lines_not_covered="0">
+          <ranges>
+            <range source_id="7" start_line="181" end_line="181" start_column="9" end_column="47" covered="yes" />
+            <range source_id="7" start_line="183" end_line="183" start_column="13" end_column="26" covered="yes" />
+            <range source_id="7" start_line="188" end_line="188" start_column="9" end_column="55" covered="yes" />
+            <range source_id="7" start_line="190" end_line="190" start_column="13" end_column="90" covered="yes" />
+            <range source_id="7" start_line="193" end_line="193" start_column="9" end_column="62" covered="yes" />
+            <range source_id="7" start_line="195" end_line="195" start_column="13" end_column="94" covered="yes" />
+            <range source_id="7" start_line="198" end_line="199" start_column="9" end_column="95" covered="partial" />
+          </ranges>
+        </function>
+        <function id="11360" token="0x600004d" name="TryGetArgument(Microsoft.CodeAnalysis.CSharp.Syntax.AttributeSyntax, int, Microsoft.CodeAnalysis.DiagnosticDescriptor)" namespace="Firebreak" type_name="FirebreakAttributeHelpers" block_coverage="95.24" line_coverage="95.65" blocks_covered="20" blocks_not_covered="1" lines_covered="22" lines_partially_covered="1" lines_not_covered="0">
+          <ranges>
+            <range source_id="7" start_line="218" end_line="218" start_column="9" end_column="80" covered="partial" />
+            <range source_id="7" start_line="220" end_line="220" start_column="9" end_column="44" covered="yes" />
+            <range source_id="7" start_line="222" end_line="230" start_column="13" end_column="15" covered="yes" />
+            <range source_id="7" start_line="233" end_line="233" start_column="9" end_column="58" covered="yes" />
+            <range source_id="7" start_line="234" end_line="234" start_column="9" end_column="51" covered="yes" />
+            <range source_id="7" start_line="236" end_line="244" start_column="13" end_column="15" covered="yes" />
+            <range source_id="7" start_line="247" end_line="247" start_column="9" end_column="66" covered="yes" />
+          </ranges>
+        </function>
+        <function id="11508" token="0x600004e" name="GetConstantStringArgument(Microsoft.CodeAnalysis.CSharp.Syntax.AttributeSyntax, int, Microsoft.CodeAnalysis.SemanticModel, System.Threading.CancellationToken, Microsoft.CodeAnalysis.DiagnosticDescriptor)" namespace="Firebreak" type_name="FirebreakAttributeHelpers" block_coverage="100.00" line_coverage="100.00" blocks_covered="4" blocks_not_covered="0" lines_covered="12" lines_partially_covered="0" lines_not_covered="0">
+          <ranges>
+            <range source_id="7" start_line="270" end_line="281" start_column="9" end_column="15" covered="yes" />
+          </ranges>
+        </function>
+        <function id="11580" token="0x600004f" name="Ok&lt;T&gt;(T)" namespace="Firebreak" type_name="FirebreakPipeline" block_coverage="100.00" line_coverage="100.00" blocks_covered="2" blocks_not_covered="0" lines_covered="1" lines_partially_covered="0" lines_not_covered="0">
+          <ranges>
+            <range source_id="8" start_line="19" end_line="19" start_column="47" end_column="63" covered="yes" />
+          </ranges>
+        </function>
+        <function id="11588" token="0x6000050" name="Err&lt;T&gt;(Firebreak.GenerationError)" namespace="Firebreak" type_name="FirebreakPipeline" block_coverage="100.00" line_coverage="100.00" blocks_covered="3" blocks_not_covered="0" lines_covered="1" lines_partially_covered="0" lines_not_covered="0">
+          <ranges>
+            <range source_id="8" start_line="27" end_line="27" start_column="9" end_column="66" covered="yes" />
+          </ranges>
+        </function>
+        <function id="11610" token="0x6000051" name="Err&lt;T&gt;(System.Collections.Generic.IEnumerable&lt;Firebreak.GenerationError&gt;)" namespace="Firebreak" type_name="FirebreakPipeline" block_coverage="100.00" line_coverage="100.00" blocks_covered="3" blocks_not_covered="0" lines_covered="1" lines_partially_covered="0" lines_not_covered="0">
+          <ranges>
+            <range source_id="8" start_line="35" end_line="35" start_column="9" end_column="67" covered="yes" />
+          </ranges>
+        </function>
+        <function id="11623" token="0x6000052" name="Fail&lt;T&gt;(Microsoft.CodeAnalysis.DiagnosticDescriptor, string, Microsoft.CodeAnalysis.SyntaxNode)" namespace="Firebreak" type_name="FirebreakPipeline" block_coverage="100.00" line_coverage="100.00" blocks_covered="4" blocks_not_covered="0" lines_covered="3" lines_partially_covered="0" lines_not_covered="0">
+          <ranges>
+            <range source_id="8" start_line="49" end_line="51" start_column="9" end_column="10" covered="yes" />
+          </ranges>
+        </function>
+        <function id="11652" token="0x6000053" name="Fail&lt;T&gt;(Microsoft.CodeAnalysis.DiagnosticDescriptor, string, Microsoft.CodeAnalysis.SyntaxNode, System.Collections.Immutable.ImmutableArray&lt;string&gt;)" namespace="Firebreak" type_name="FirebreakPipeline" block_coverage="100.00" line_coverage="100.00" blocks_covered="4" blocks_not_covered="0" lines_covered="5" lines_partially_covered="0" lines_not_covered="0">
+          <ranges>
+            <range source_id="8" start_line="68" end_line="72" start_column="9" end_column="10" covered="yes" />
+          </ranges>
+        </function>
+        <function id="11682" token="0x6000054" name="Fail&lt;T&gt;(Microsoft.CodeAnalysis.DiagnosticDescriptor, string)" namespace="Firebreak" type_name="FirebreakPipeline" block_coverage="100.00" line_coverage="100.00" blocks_covered="4" blocks_not_covered="0" lines_covered="3" lines_partially_covered="0" lines_not_covered="0">
+          <ranges>
+            <range source_id="8" start_line="81" end_line="83" start_column="9" end_column="10" covered="yes" />
+          </ranges>
+        </function>
+        <function id="11710" token="0x6000055" name="Capture&lt;T&gt;(System.Func&lt;T&gt;, Microsoft.CodeAnalysis.SyntaxNode, Microsoft.CodeAnalysis.DiagnosticDescriptor)" namespace="Firebreak" type_name="FirebreakPipeline" block_coverage="100.00" line_coverage="100.00" blocks_covered="2" blocks_not_covered="0" lines_covered="1" lines_partially_covered="0" lines_not_covered="0">
+          <ranges>
+            <range source_id="8" start_line="106" end_line="106" start_column="9" end_column="90" covered="yes" />
+          </ranges>
+        </function>
+        <function id="11728" token="0x6000056" name="Capture&lt;T&gt;(System.Func&lt;T&gt;, Microsoft.CodeAnalysis.SyntaxNode, Microsoft.CodeAnalysis.DiagnosticDescriptor, System.Collections.Immutable.ImmutableArray&lt;string&gt;)" namespace="Firebreak" type_name="FirebreakPipeline" block_coverage="100.00" line_coverage="100.00" blocks_covered="7" blocks_not_covered="0" lines_covered="15" lines_partially_covered="0" lines_not_covered="0">
+          <ranges>
+            <range source_id="8" start_line="134" end_line="136" start_column="9" end_column="35" covered="yes" />
+            <range source_id="8" start_line="138" end_line="149" start_column="9" end_column="11" covered="yes" />
+          </ranges>
+        </function>
+        <function id="11809" token="0x6000057" name="Capture&lt;T&gt;(System.Func&lt;T&gt;, System.Func&lt;System.Exception, Firebreak.GenerationError&gt;, Microsoft.CodeAnalysis.SyntaxNode, Microsoft.CodeAnalysis.DiagnosticDescriptor)" namespace="Firebreak" type_name="FirebreakPipeline" block_coverage="100.00" line_coverage="100.00" blocks_covered="5" blocks_not_covered="0" lines_covered="3" lines_partially_covered="0" lines_not_covered="0">
+          <ranges>
+            <range source_id="8" start_line="183" end_line="183" start_column="9" end_column="31" covered="yes" />
+            <range source_id="8" start_line="185" end_line="185" start_column="13" end_column="64" covered="yes" />
+            <range source_id="8" start_line="188" end_line="188" start_column="9" end_column="76" covered="yes" />
+          </ranges>
+        </function>
+        <function id="11836" token="0x6000058" name="Capture&lt;T, TException&gt;(System.Func&lt;T&gt;, System.Func&lt;TException, Firebreak.GenerationError&gt;, Microsoft.CodeAnalysis.SyntaxNode, Microsoft.CodeAnalysis.DiagnosticDescriptor)" namespace="Firebreak" type_name="FirebreakPipeline" block_coverage="100.00" line_coverage="100.00" blocks_covered="6" blocks_not_covered="0" lines_covered="11" lines_partially_covered="0" lines_not_covered="0">
+          <ranges>
+            <range source_id="8" start_line="213" end_line="213" start_column="9" end_column="31" covered="yes" />
+            <range source_id="8" start_line="215" end_line="215" start_column="13" end_column="64" covered="yes" />
+            <range source_id="8" start_line="218" end_line="226" start_column="9" end_column="11" covered="yes" />
+          </ranges>
+        </function>
+        <function id="11928" token="0x6000059" name="CaptureStage&lt;T&gt;(System.Func&lt;T&gt;, System.Func&lt;System.Exception, Firebreak.GenerationError&gt;, Microsoft.CodeAnalysis.SyntaxNode, Microsoft.CodeAnalysis.DiagnosticDescriptor)" namespace="Firebreak" type_name="FirebreakPipeline" block_coverage="100.00" line_coverage="100.00" blocks_covered="11" blocks_not_covered="0" lines_covered="7" lines_partially_covered="0" lines_not_covered="0">
+          <ranges>
+            <range source_id="8" start_line="238" end_line="238" start_column="13" end_column="40" covered="yes" />
+            <range source_id="8" start_line="242" end_line="242" start_column="13" end_column="47" covered="yes" />
+            <range source_id="8" start_line="244" end_line="244" start_column="9" end_column="43" covered="yes" />
+            <range source_id="8" start_line="248" end_line="248" start_column="13" end_column="19" covered="yes" />
+            <range source_id="8" start_line="250" end_line="250" start_column="9" end_column="36" covered="yes" />
+            <range source_id="8" start_line="252" end_line="252" start_column="13" end_column="97" covered="yes" />
+            <range source_id="8" start_line="254" end_line="254" start_column="5" end_column="6" covered="yes" />
+          </ranges>
+        </function>
+        <function id="12032" token="0x600005a" name="DecideFailure(System.Func&lt;System.Exception, Firebreak.GenerationError&gt;, System.Exception, Microsoft.CodeAnalysis.SyntaxNode, Microsoft.CodeAnalysis.DiagnosticDescriptor)" namespace="Firebreak" type_name="FirebreakPipeline" block_coverage="100.00" line_coverage="100.00" blocks_covered="7" blocks_not_covered="0" lines_covered="3" lines_partially_covered="0" lines_not_covered="0">
+          <ranges>
+            <range source_id="8" start_line="268" end_line="268" start_column="13" end_column="99" covered="yes" />
+            <range source_id="8" start_line="272" end_line="272" start_column="13" end_column="73" covered="yes" />
+            <range source_id="8" start_line="274" end_line="274" start_column="5" end_column="6" covered="yes" />
+          </ranges>
+        </function>
+        <function id="12096" token="0x600005b" name="FailWith&lt;T&gt;(Firebreak.GenerationError)" namespace="Firebreak" type_name="FirebreakPipeline" block_coverage="100.00" line_coverage="100.00" blocks_covered="3" blocks_not_covered="0" lines_covered="1" lines_partially_covered="0" lines_not_covered="0">
+          <ranges>
+            <range source_id="8" start_line="277" end_line="277" start_column="9" end_column="66" covered="yes" />
+          </ranges>
+        </function>
+        <function id="12118" token="0x600005c" name="InternalFailure(System.Exception, Microsoft.CodeAnalysis.SyntaxNode, Microsoft.CodeAnalysis.DiagnosticDescriptor)" namespace="Firebreak" type_name="FirebreakPipeline" block_coverage="75.00" line_coverage="0.00" blocks_covered="3" blocks_not_covered="1" lines_covered="0" lines_partially_covered="5" lines_not_covered="0">
+          <ranges>
+            <range source_id="8" start_line="284" end_line="288" start_column="9" end_column="10" covered="partial" />
+          </ranges>
+        </function>
+        <function id="12140" token="0x600005d" name="Validate&lt;T&gt;(T, System.Func&lt;T, Firebreak.GenerationError&gt;[])" namespace="Firebreak" type_name="FirebreakPipeline" block_coverage="100.00" line_coverage="100.00" blocks_covered="27" blocks_not_covered="0" lines_covered="23" lines_partially_covered="0" lines_not_covered="0">
+          <ranges>
+            <range source_id="8" start_line="306" end_line="306" start_column="9" end_column="28" covered="yes" />
+            <range source_id="8" start_line="308" end_line="308" start_column="13" end_column="61" covered="yes" />
+            <range source_id="8" start_line="311" end_line="311" start_column="9" end_column="52" covered="yes" />
+            <range source_id="8" start_line="313" end_line="313" start_column="31" end_column="37" covered="yes" />
+            <range source_id="8" start_line="313" end_line="313" start_column="18" end_column="27" covered="yes" />
+            <range source_id="8" start_line="315" end_line="315" start_column="13" end_column="31" covered="yes" />
+            <range source_id="8" start_line="317" end_line="317" start_column="17" end_column="65" covered="yes" />
+            <range source_id="8" start_line="322" end_line="322" start_column="17" end_column="42" covered="yes" />
+            <range source_id="8" start_line="323" end_line="323" start_column="17" end_column="39" covered="yes" />
+            <range source_id="8" start_line="325" end_line="325" start_column="21" end_column="41" covered="yes" />
+            <range source_id="8" start_line="327" end_line="327" start_column="13" end_column="14" covered="yes" />
+            <range source_id="8" start_line="328" end_line="328" start_column="13" end_column="52" covered="yes" />
+            <range source_id="8" start_line="330" end_line="330" start_column="17" end_column="45" covered="yes" />
+            <range source_id="8" start_line="331" end_line="331" start_column="13" end_column="14" covered="yes" />
+            <range source_id="8" start_line="332" end_line="332" start_column="13" end_column="47" covered="yes" />
+            <range source_id="8" start_line="336" end_line="336" start_column="17" end_column="23" covered="yes" />
+            <range source_id="8" start_line="338" end_line="338" start_column="13" end_column="33" covered="yes" />
+            <range source_id="8" start_line="340" end_line="342" start_column="17" end_column="19" covered="yes" />
+            <range source_id="8" start_line="343" end_line="343" start_column="13" end_column="14" covered="yes" />
+            <range source_id="8" start_line="313" end_line="313" start_column="28" end_column="30" covered="yes" />
+            <range source_id="8" start_line="346" end_line="348" start_column="9" end_column="76" covered="yes" />
+          </ranges>
+        </function>
+        <function id="12340" token="0x600005e" name="Partition&lt;T&gt;(System.Collections.Generic.IEnumerable&lt;Firebreak.Result&lt;T&gt;&gt;)" namespace="Firebreak" type_name="FirebreakPipeline" block_coverage="100.00" line_coverage="100.00" blocks_covered="18" blocks_not_covered="0" lines_covered="11" lines_partially_covered="0" lines_not_covered="0">
+          <ranges>
+            <range source_id="8" start_line="359" end_line="359" start_column="9" end_column="36" covered="yes" />
+            <range source_id="8" start_line="360" end_line="360" start_column="9" end_column="50" covered="yes" />
+            <range source_id="8" start_line="362" end_line="362" start_column="32" end_column="39" covered="yes" />
+            <range source_id="8" start_line="362" end_line="362" start_column="18" end_column="28" covered="yes" />
+            <range source_id="8" start_line="364" end_line="364" start_column="13" end_column="36" covered="yes" />
+            <range source_id="8" start_line="366" end_line="366" start_column="17" end_column="38" covered="yes" />
+            <range source_id="8" start_line="368" end_line="368" start_column="18" end_column="45" covered="yes" />
+            <range source_id="8" start_line="370" end_line="370" start_column="17" end_column="47" covered="yes" />
+            <range source_id="8" start_line="362" end_line="362" start_column="29" end_column="31" covered="yes" />
+            <range source_id="8" start_line="374" end_line="377" start_column="9" end_column="11" covered="yes" />
+          </ranges>
+        </function>
+        <function id="12488" token="0x600005f" name="GenerationError(Microsoft.CodeAnalysis.DiagnosticDescriptor, string, Microsoft.CodeAnalysis.SyntaxTree, Microsoft.CodeAnalysis.Text.TextSpan, Firebreak.EquatableArray&lt;string&gt;, string, System.Nullable&lt;Microsoft.CodeAnalysis.Text.LinePositionSpan&gt;)" namespace="Firebreak" type_name="GenerationError" block_coverage="100.00" line_coverage="100.00" blocks_covered="2" blocks_not_covered="0" lines_covered="9" lines_partially_covered="0" lines_not_covered="0">
+          <ranges>
+            <range source_id="9" start_line="40" end_line="48" start_column="22" end_column="2" covered="yes" />
+          </ranges>
+        </function>
+        <function id="12680" token="0x600006f" name="At(Microsoft.CodeAnalysis.DiagnosticDescriptor, string, Microsoft.CodeAnalysis.SyntaxNode)" namespace="Firebreak" type_name="GenerationError" block_coverage="100.00" line_coverage="100.00" blocks_covered="2" blocks_not_covered="0" lines_covered="1" lines_partially_covered="0" lines_not_covered="0">
+          <ranges>
+            <range source_id="9" start_line="61" end_line="61" start_column="10" end_column="69" covered="yes" />
+          </ranges>
+        </function>
+        <function id="12696" token="0x6000070" name="At(Microsoft.CodeAnalysis.DiagnosticDescriptor, string, Microsoft.CodeAnalysis.SyntaxNode, System.Collections.Immutable.ImmutableArray&lt;string&gt;)" namespace="Firebreak" type_name="GenerationError" block_coverage="100.00" line_coverage="100.00" blocks_covered="9" blocks_not_covered="0" lines_covered="9" lines_partially_covered="0" lines_not_covered="0">
+          <ranges>
+            <range source_id="9" start_line="80" end_line="88" start_column="9" end_column="15" covered="yes" />
+          </ranges>
+        </function>
+        <function id="12763" token="0x6000071" name="AtFormat(Microsoft.CodeAnalysis.DiagnosticDescriptor, Microsoft.CodeAnalysis.SyntaxNode, string[])" namespace="Firebreak" type_name="GenerationError" block_coverage="100.00" line_coverage="100.00" blocks_covered="4" blocks_not_covered="0" lines_covered="1" lines_partially_covered="0" lines_not_covered="0">
+          <ranges>
+            <range source_id="9" start_line="103" end_line="103" start_column="10" end_column="76" covered="yes" />
+          </ranges>
+        </function>
+        <function id="12788" token="0x6000072" name="AtFile(Microsoft.CodeAnalysis.DiagnosticDescriptor, string, string, Microsoft.CodeAnalysis.Text.SourceText, Microsoft.CodeAnalysis.Text.TextSpan)" namespace="Firebreak" type_name="GenerationError" block_coverage="100.00" line_coverage="100.00" blocks_covered="2" blocks_not_covered="0" lines_covered="1" lines_partially_covered="0" lines_not_covered="0">
+          <ranges>
+            <range source_id="9" start_line="122" end_line="122" start_column="10" end_column="85" covered="yes" />
+          </ranges>
+        </function>
+        <function id="12808" token="0x6000073" name="AtFile(Microsoft.CodeAnalysis.DiagnosticDescriptor, string, string, Microsoft.CodeAnalysis.Text.SourceText, Microsoft.CodeAnalysis.Text.TextSpan, System.Collections.Immutable.ImmutableArray&lt;string&gt;)" namespace="Firebreak" type_name="GenerationError" block_coverage="100.00" line_coverage="100.00" blocks_covered="16" blocks_not_covered="0" lines_covered="11" lines_partially_covered="0" lines_not_covered="0">
+          <ranges>
+            <range source_id="9" start_line="146" end_line="146" start_column="9" end_column="55" covered="yes" />
+            <range source_id="9" start_line="147" end_line="147" start_column="9" end_column="51" covered="yes" />
+            <range source_id="9" start_line="149" end_line="157" start_column="9" end_column="11" covered="yes" />
+          </ranges>
+        </function>
+        <function id="12922" token="0x6000074" name="AtLine(Microsoft.CodeAnalysis.DiagnosticDescriptor, string, string, Microsoft.CodeAnalysis.Text.SourceText, int)" namespace="Firebreak" type_name="GenerationError" block_coverage="100.00" line_coverage="100.00" blocks_covered="2" blocks_not_covered="0" lines_covered="1" lines_partially_covered="0" lines_not_covered="0">
+          <ranges>
+            <range source_id="9" start_line="175" end_line="175" start_column="10" end_column="85" covered="yes" />
+          </ranges>
+        </function>
+        <function id="12940" token="0x6000075" name="AtLine(Microsoft.CodeAnalysis.DiagnosticDescriptor, string, string, Microsoft.CodeAnalysis.Text.SourceText, int, System.Collections.Immutable.ImmutableArray&lt;string&gt;)" namespace="Firebreak" type_name="GenerationError" block_coverage="100.00" line_coverage="100.00" blocks_covered="3" blocks_not_covered="0" lines_covered="1" lines_partially_covered="0" lines_not_covered="0">
+          <ranges>
+            <range source_id="9" start_line="196" end_line="196" start_column="10" end_column="84" covered="yes" />
+          </ranges>
+        </function>
+        <function id="12961" token="0x6000076" name="AtValue(Microsoft.CodeAnalysis.DiagnosticDescriptor, string, string, Microsoft.CodeAnalysis.Text.SourceText, string)" namespace="Firebreak" type_name="GenerationError" block_coverage="100.00" line_coverage="100.00" blocks_covered="2" blocks_not_covered="0" lines_covered="1" lines_partially_covered="0" lines_not_covered="0">
+          <ranges>
+            <range source_id="9" start_line="215" end_line="215" start_column="10" end_column="87" covered="yes" />
+          </ranges>
+        </function>
+        <function id="12980" token="0x6000077" name="AtValue(Microsoft.CodeAnalysis.DiagnosticDescriptor, string, string, Microsoft.CodeAnalysis.Text.SourceText, string, System.Collections.Immutable.ImmutableArray&lt;string&gt;)" namespace="Firebreak" type_name="GenerationError" block_coverage="100.00" line_coverage="100.00" blocks_covered="11" blocks_not_covered="0" lines_covered="11" lines_partially_covered="0" lines_not_covered="0">
+          <ranges>
+            <range source_id="9" start_line="239" end_line="239" start_column="9" end_column="78" covered="yes" />
+            <range source_id="9" start_line="240" end_line="249" start_column="9" end_column="15" covered="yes" />
+          </ranges>
+        </function>
+        <function id="13060" token="0x6000078" name="AtFormatFile(Microsoft.CodeAnalysis.DiagnosticDescriptor, string, Microsoft.CodeAnalysis.Text.SourceText, Microsoft.CodeAnalysis.Text.TextSpan, string[])" namespace="Firebreak" type_name="GenerationError" block_coverage="100.00" line_coverage="100.00" blocks_covered="4" blocks_not_covered="0" lines_covered="1" lines_partially_covered="0" lines_not_covered="0">
+          <ranges>
+            <range source_id="9" start_line="268" end_line="268" start_column="10" end_column="92" covered="yes" />
+          </ranges>
+        </function>
+        <function id="13088" token="0x6000079" name="Unlocated(Microsoft.CodeAnalysis.DiagnosticDescriptor, string)" namespace="Firebreak" type_name="GenerationError" block_coverage="100.00" line_coverage="100.00" blocks_covered="2" blocks_not_covered="0" lines_covered="1" lines_partially_covered="0" lines_not_covered="0">
+          <ranges>
+            <range source_id="9" start_line="277" end_line="277" start_column="9" end_column="69" covered="yes" />
+          </ranges>
+        </function>
+        <function id="13104" token="0x600007a" name="Unlocated(Microsoft.CodeAnalysis.DiagnosticDescriptor, string, System.Collections.Immutable.ImmutableArray&lt;string&gt;)" namespace="Firebreak" type_name="GenerationError" block_coverage="100.00" line_coverage="100.00" blocks_covered="4" blocks_not_covered="0" lines_covered="7" lines_partially_covered="0" lines_not_covered="0">
+          <ranges>
+            <range source_id="9" start_line="293" end_line="299" start_column="9" end_column="11" covered="yes" />
+          </ranges>
+        </function>
+        <function id="13157" token="0x600007b" name="FromException(Microsoft.CodeAnalysis.DiagnosticDescriptor, System.Exception, Microsoft.CodeAnalysis.SyntaxNode)" namespace="Firebreak" type_name="GenerationError" block_coverage="100.00" line_coverage="100.00" blocks_covered="3" blocks_not_covered="0" lines_covered="1" lines_partially_covered="0" lines_not_covered="0">
+          <ranges>
+            <range source_id="9" start_line="315" end_line="315" start_column="10" end_column="51" covered="yes" />
+          </ranges>
+        </function>
+        <function id="13172" token="0x600007c" name="WithMessageArgs(string[])" namespace="Firebreak" type_name="GenerationError" block_coverage="100.00" line_coverage="100.00" blocks_covered="15" blocks_not_covered="0" lines_covered="9" lines_partially_covered="0" lines_not_covered="0">
+          <ranges>
+            <range source_id="9" start_line="325" end_line="333" start_column="9" end_column="11" covered="yes" />
+          </ranges>
+        </function>
+        <function id="13264" token="0x600007d" name="get_IsLocated()" namespace="Firebreak" type_name="GenerationError" block_coverage="100.00" line_coverage="100.00" blocks_covered="5" blocks_not_covered="0" lines_covered="1" lines_partially_covered="0" lines_not_covered="0">
+          <ranges>
+            <range source_id="9" start_line="339" end_line="339" start_column="30" end_column="66" covered="yes" />
+          </ranges>
+        </function>
+        <function id="13288" token="0x600007e" name="LocationFor()" namespace="Firebreak" type_name="GenerationError" block_coverage="100.00" line_coverage="100.00" blocks_covered="16" blocks_not_covered="0" lines_covered="3" lines_partially_covered="0" lines_not_covered="0">
+          <ranges>
+            <range source_id="9" start_line="343" end_line="343" start_column="9" end_column="30" covered="yes" />
+            <range source_id="9" start_line="345" end_line="345" start_column="13" end_column="43" covered="yes" />
+            <range source_id="9" start_line="348" end_line="348" start_column="9" end_column="97" covered="yes" />
+          </ranges>
+        </function>
+        <function id="13372" token="0x600007f" name="ToDiagnostic()" namespace="Firebreak" type_name="GenerationError" block_coverage="100.00" line_coverage="100.00" blocks_covered="16" blocks_not_covered="0" lines_covered="4" lines_partially_covered="0" lines_not_covered="0">
+          <ranges>
+            <range source_id="9" start_line="364" end_line="366" start_column="9" end_column="60" covered="yes" />
+            <range source_id="9" start_line="368" end_line="368" start_column="9" end_column="72" covered="yes" />
+          </ranges>
+        </function>
+        <function id="13484" token="0x6000080" name="Render(Microsoft.CodeAnalysis.DiagnosticDescriptor, string, System.Collections.Immutable.ImmutableArray&lt;string&gt;)" namespace="Firebreak" type_name="GenerationError" block_coverage="100.00" line_coverage="100.00" blocks_covered="27" blocks_not_covered="0" lines_covered="10" lines_partially_covered="0" lines_not_covered="0">
+          <ranges>
+            <range source_id="9" start_line="380" end_line="380" start_column="9" end_column="87" covered="yes" />
+            <range source_id="9" start_line="382" end_line="382" start_column="9" end_column="26" covered="yes" />
+            <range source_id="9" start_line="384" end_line="384" start_column="13" end_column="48" covered="yes" />
+            <range source_id="9" start_line="386" end_line="386" start_column="17" end_column="32" covered="yes" />
+            <range source_id="9" start_line="393" end_line="393" start_column="13" end_column="84" covered="yes" />
+            <range source_id="9" start_line="396" end_line="396" start_column="9" end_column="86" covered="yes" />
+            <range source_id="9" start_line="400" end_line="400" start_column="13" end_column="88" covered="yes" />
+            <range source_id="9" start_line="402" end_line="402" start_column="9" end_column="32" covered="yes" />
+            <range source_id="9" start_line="406" end_line="406" start_column="13" end_column="69" covered="yes" />
+            <range source_id="9" start_line="408" end_line="408" start_column="5" end_column="6" covered="yes" />
+          </ranges>
+        </function>
+        <function id="13624" token="0x6000081" name="LineSpan(Microsoft.CodeAnalysis.Text.SourceText, int)" namespace="Firebreak" type_name="GenerationError" block_coverage="100.00" line_coverage="100.00" blocks_covered="11" blocks_not_covered="0" lines_covered="4" lines_partially_covered="0" lines_not_covered="0">
+          <ranges>
+            <range source_id="9" start_line="412" end_line="412" start_column="9" end_column="32" covered="yes" />
+            <range source_id="9" start_line="413" end_line="413" start_column="9" end_column="66" covered="yes" />
+            <range source_id="9" start_line="414" end_line="414" start_column="9" end_column="36" covered="yes" />
+            <range source_id="9" start_line="415" end_line="415" start_column="9" end_column="86" covered="yes" />
+          </ranges>
+        </function>
+        <function id="13708" token="0x6000082" name="Position(Microsoft.CodeAnalysis.Text.SourceText, int)" namespace="Firebreak" type_name="GenerationError" block_coverage="100.00" line_coverage="100.00" blocks_covered="26" blocks_not_covered="0" lines_covered="11" lines_partially_covered="0" lines_not_covered="0">
+          <ranges>
+            <range source_id="9" start_line="425" end_line="425" start_column="9" end_column="32" covered="yes" />
+            <range source_id="9" start_line="427" end_line="427" start_column="9" end_column="50" covered="yes" />
+            <range source_id="9" start_line="429" end_line="429" start_column="13" end_column="43" covered="yes" />
+            <range source_id="9" start_line="432" end_line="432" start_column="9" end_column="67" covered="yes" />
+            <range source_id="9" start_line="433" end_line="433" start_column="9" end_column="23" covered="yes" />
+            <range source_id="9" start_line="437" end_line="437" start_column="13" end_column="21" covered="yes" />
+            <range source_id="9" start_line="435" end_line="435" start_column="9" end_column="78" covered="yes" />
+            <range source_id="9" start_line="440" end_line="440" start_column="9" end_column="33" covered="yes" />
+            <range source_id="9" start_line="441" end_line="441" start_column="9" end_column="57" covered="yes" />
+            <range source_id="9" start_line="442" end_line="442" start_column="9" end_column="75" covered="yes" />
+            <range source_id="9" start_line="444" end_line="444" start_column="9" end_column="48" covered="yes" />
+          </ranges>
+        </function>
+        <function id="14869" token="0x600008d" name="TryClaim(string)" namespace="Firebreak" type_name="HintNameRegistry" block_coverage="100.00" line_coverage="100.00" blocks_covered="6" blocks_not_covered="0" lines_covered="3" lines_partially_covered="0" lines_not_covered="0">
+          <ranges>
+            <range source_id="10" start_line="34" end_line="34" start_column="9" end_column="54" covered="yes" />
+            <range source_id="10" start_line="36" end_line="36" start_column="13" end_column="26" covered="yes" />
+            <range source_id="10" start_line="39" end_line="39" start_column="9" end_column="39" covered="yes" />
+          </ranges>
+        </function>
+        <function id="14896" token="0x600008e" name="Unique(string)" namespace="Firebreak" type_name="HintNameRegistry" block_coverage="100.00" line_coverage="100.00" blocks_covered="25" blocks_not_covered="0" lines_covered="18" lines_partially_covered="0" lines_not_covered="0">
+          <ranges>
+            <range source_id="10" start_line="49" end_line="49" start_column="9" end_column="54" covered="yes" />
+            <range source_id="10" start_line="51" end_line="51" start_column="13" end_column="87" covered="yes" />
+            <range source_id="10" start_line="54" end_line="54" start_column="9" end_column="32" covered="yes" />
+            <range source_id="10" start_line="56" end_line="56" start_column="13" end_column="29" covered="yes" />
+            <range source_id="10" start_line="62" end_line="62" start_column="9" end_column="49" covered="yes" />
+            <range source_id="10" start_line="66" end_line="66" start_column="9" end_column="26" covered="yes" />
+            <range source_id="10" start_line="69" end_line="69" start_column="13" end_column="29" covered="yes" />
+            <range source_id="10" start_line="70" end_line="70" start_column="13" end_column="33" covered="yes" />
+            <range source_id="10" start_line="74" end_line="74" start_column="13" end_column="70" covered="yes" />
+            <range source_id="10" start_line="75" end_line="75" start_column="13" end_column="69" covered="yes" />
+            <range source_id="10" start_line="76" end_line="76" start_column="13" end_column="52" covered="yes" />
+            <range source_id="10" start_line="77" end_line="77" start_column="13" end_column="49" covered="yes" />
+            <range source_id="10" start_line="80" end_line="80" start_column="9" end_column="23" covered="yes" />
+            <range source_id="10" start_line="83" end_line="83" start_column="13" end_column="55" covered="yes" />
+            <range source_id="10" start_line="84" end_line="84" start_column="13" end_column="37" covered="yes" />
+            <range source_id="10" start_line="86" end_line="86" start_column="17" end_column="34" covered="yes" />
+            <range source_id="10" start_line="89" end_line="89" start_column="13" end_column="21" covered="yes" />
+            <range source_id="10" start_line="81" end_line="81" start_column="9" end_column="21" covered="yes" />
+          </ranges>
+        </function>
+        <function id="15055" token="0x600008f" name="get_Count()" namespace="Firebreak" type_name="HintNameRegistry" block_coverage="100.00" line_coverage="100.00" blocks_covered="2" blocks_not_covered="0" lines_covered="1" lines_partially_covered="0" lines_not_covered="0">
+          <ranges>
+            <range source_id="10" start_line="96" end_line="96" start_column="25" end_column="39" covered="yes" />
+          </ranges>
+        </function>
+        <function id="15068" token="0x6000090" name="HintNameRegistry()" namespace="Firebreak" type_name="HintNameRegistry" block_coverage="100.00" line_coverage="100.00" blocks_covered="4" blocks_not_covered="0" lines_covered="3" lines_partially_covered="0" lines_not_covered="0">
+          <ranges>
+            <range source_id="10" start_line="21" end_line="23" start_column="5" end_column="7" covered="yes" />
+          </ranges>
+        </function>
+        <function id="15100" token="0x6000092" name="LocatedFailureException(Firebreak.GenerationError)" namespace="Firebreak" type_name="LocatedFailureException" block_coverage="100.00" line_coverage="100.00" blocks_covered="6" blocks_not_covered="0" lines_covered="3" lines_partially_covered="0" lines_not_covered="0">
+          <ranges>
+            <range source_id="11" start_line="28" end_line="28" start_column="11" end_column="82" covered="yes" />
+            <range source_id="11" start_line="30" end_line="30" start_column="9" end_column="23" covered="yes" />
+            <range source_id="11" start_line="31" end_line="31" start_column="5" end_column="6" covered="yes" />
+          </ranges>
+        </function>
+        <function id="15136" token="0x6000093" name="LocatedFailureException(Firebreak.GenerationError, System.Exception)" namespace="Firebreak" type_name="LocatedFailureException" block_coverage="100.00" line_coverage="100.00" blocks_covered="6" blocks_not_covered="0" lines_covered="3" lines_partially_covered="0" lines_not_covered="0">
+          <ranges>
+            <range source_id="11" start_line="40" end_line="40" start_column="11" end_column="89" covered="yes" />
+            <range source_id="11" start_line="42" end_line="42" start_column="9" end_column="23" covered="yes" />
+            <range source_id="11" start_line="43" end_line="43" start_column="5" end_column="6" covered="yes" />
+          </ranges>
+        </function>
+        <function id="15173" token="0x6000094" name="LocatedFailureException(string)" namespace="Firebreak" type_name="LocatedFailureException" block_coverage="100.00" line_coverage="100.00" blocks_covered="3" blocks_not_covered="0" lines_covered="3" lines_partially_covered="0" lines_not_covered="0">
+          <ranges>
+            <range source_id="11" start_line="50" end_line="50" start_column="11" end_column="24" covered="yes" />
+            <range source_id="11" start_line="52" end_line="52" start_column="9" end_column="88" covered="yes" />
+            <range source_id="11" start_line="53" end_line="53" start_column="5" end_column="6" covered="yes" />
+          </ranges>
+        </function>
+        <function id="15199" token="0x6000095" name="LocatedFailureException(Microsoft.CodeAnalysis.DiagnosticDescriptor, string)" namespace="Firebreak" type_name="LocatedFailureException" block_coverage="100.00" line_coverage="100.00" blocks_covered="3" blocks_not_covered="0" lines_covered="3" lines_partially_covered="0" lines_not_covered="0">
+          <ranges>
+            <range source_id="11" start_line="62" end_line="62" start_column="11" end_column="24" covered="yes" />
+            <range source_id="11" start_line="64" end_line="64" start_column="9" end_column="64" covered="yes" />
+            <range source_id="11" start_line="65" end_line="65" start_column="5" end_column="6" covered="yes" />
+          </ranges>
+        </function>
+        <function id="15221" token="0x6000096" name="LocatedFailureException(string, System.Exception)" namespace="Firebreak" type_name="LocatedFailureException" block_coverage="100.00" line_coverage="100.00" blocks_covered="3" blocks_not_covered="0" lines_covered="3" lines_partially_covered="0" lines_not_covered="0">
+          <ranges>
+            <range source_id="11" start_line="74" end_line="74" start_column="11" end_column="31" covered="yes" />
+            <range source_id="11" start_line="76" end_line="76" start_column="9" end_column="88" covered="yes" />
+            <range source_id="11" start_line="77" end_line="77" start_column="5" end_column="6" covered="yes" />
+          </ranges>
+        </function>
+        <function id="15248" token="0x6000097" name="Ok(T)" namespace="Firebreak" type_name="Ok&lt;T&gt;" block_coverage="100.00" line_coverage="100.00" blocks_covered="2" blocks_not_covered="0" lines_covered="1" lines_partially_covered="0" lines_not_covered="0">
+          <ranges>
+            <range source_id="12" start_line="12" end_line="12" start_column="22" end_column="36" covered="yes" />
+          </ranges>
+        </function>
+        <function id="15292" token="0x600009b" name="get_IsOk()" namespace="Firebreak" type_name="Ok&lt;T&gt;" block_coverage="100.00" line_coverage="100.00" blocks_covered="1" blocks_not_covered="0" lines_covered="1" lines_partially_covered="0" lines_not_covered="0">
+          <ranges>
+            <range source_id="12" start_line="15" end_line="15" start_column="34" end_column="38" covered="yes" />
+          </ranges>
+        </function>
+        <function id="15295" token="0x600009c" name="get_ErrorCount()" namespace="Firebreak" type_name="Ok&lt;T&gt;" block_coverage="100.00" line_coverage="100.00" blocks_covered="1" blocks_not_covered="0" lines_covered="1" lines_partially_covered="0" lines_not_covered="0">
+          <ranges>
+            <range source_id="12" start_line="18" end_line="18" start_column="39" end_column="40" covered="yes" />
+          </ranges>
+        </function>
+        <function id="15298" token="0x600009d" name="Unwrap()" namespace="Firebreak" type_name="Ok&lt;T&gt;" block_coverage="100.00" line_coverage="100.00" blocks_covered="2" blocks_not_covered="0" lines_covered="1" lines_partially_covered="0" lines_not_covered="0">
+          <ranges>
+            <range source_id="12" start_line="21" end_line="21" start_column="35" end_column="40" covered="yes" />
+          </ranges>
+        </function>
+        <function id="15306" token="0x600009e" name="UnwrapOr(T)" namespace="Firebreak" type_name="Ok&lt;T&gt;" block_coverage="100.00" line_coverage="100.00" blocks_covered="2" blocks_not_covered="0" lines_covered="1" lines_partially_covered="0" lines_not_covered="0">
+          <ranges>
+            <range source_id="12" start_line="24" end_line="24" start_column="47" end_column="52" covered="yes" />
+          </ranges>
+        </function>
+        <function id="15314" token="0x600009f" name="UnwrapOrElse(System.Func&lt;Firebreak.EquatableArray&lt;Firebreak.GenerationError&gt;, T&gt;)" namespace="Firebreak" type_name="Ok&lt;T&gt;" block_coverage="100.00" line_coverage="100.00" blocks_covered="2" blocks_not_covered="0" lines_covered="1" lines_partially_covered="0" lines_not_covered="0">
+          <ranges>
+            <range source_id="12" start_line="27" end_line="27" start_column="90" end_column="95" covered="yes" />
+          </ranges>
+        </function>
+        <function id="15322" token="0x60000a0" name="Try(out T)" namespace="Firebreak" type_name="Ok&lt;T&gt;" block_coverage="100.00" line_coverage="100.00" blocks_covered="2" blocks_not_covered="0" lines_covered="2" lines_partially_covered="0" lines_not_covered="0">
+          <ranges>
+            <range source_id="12" start_line="32" end_line="32" start_column="9" end_column="23" covered="yes" />
+            <range source_id="12" start_line="33" end_line="33" start_column="9" end_column="21" covered="yes" />
+          </ranges>
+        </function>
+        <function id="15337" token="0x60000a1" name="OrElse(T)" namespace="Firebreak" type_name="Ok&lt;T&gt;" block_coverage="100.00" line_coverage="100.00" blocks_covered="1" blocks_not_covered="0" lines_covered="1" lines_partially_covered="0" lines_not_covered="0">
+          <ranges>
+            <range source_id="12" start_line="37" end_line="37" start_column="53" end_column="57" covered="yes" />
+          </ranges>
+        </function>
+        <function id="15340" token="0x60000a2" name="Map&lt;U&gt;(System.Func&lt;T, U&gt;, Microsoft.CodeAnalysis.DiagnosticDescriptor)" namespace="Firebreak" type_name="Ok&lt;T&gt;" block_coverage="100.00" line_coverage="100.00" blocks_covered="19" blocks_not_covered="0" lines_covered="18" lines_partially_covered="0" lines_not_covered="0">
+          <ranges>
+            <range source_id="12" start_line="42" end_line="42" start_column="9" end_column="30" covered="yes" />
+            <range source_id="12" start_line="44" end_line="44" start_column="13" end_column="63" covered="yes" />
+            <range source_id="12" start_line="49" end_line="49" start_column="13" end_column="47" covered="yes" />
+            <range source_id="12" start_line="51" end_line="51" start_column="9" end_column="48" covered="yes" />
+            <range source_id="12" start_line="53" end_line="53" start_column="13" end_column="86" covered="yes" />
+            <range source_id="12" start_line="55" end_line="55" start_column="9" end_column="43" covered="yes" />
+            <range source_id="12" start_line="59" end_line="59" start_column="13" end_column="19" covered="yes" />
+            <range source_id="12" start_line="61" end_line="61" start_column="9" end_column="29" covered="yes" />
+            <range source_id="12" start_line="63" end_line="71" start_column="13" end_column="15" covered="yes" />
+            <range source_id="12" start_line="73" end_line="73" start_column="5" end_column="6" covered="yes" />
+          </ranges>
+        </function>
+        <function id="15504" token="0x60000a3" name="FlatMap&lt;U&gt;(System.Func&lt;T, Firebreak.Result&lt;U&gt;&gt;, Microsoft.CodeAnalysis.DiagnosticDescriptor)" namespace="Firebreak" type_name="Ok&lt;T&gt;" block_coverage="100.00" line_coverage="100.00" blocks_covered="18" blocks_not_covered="0" lines_covered="18" lines_partially_covered="0" lines_not_covered="0">
+          <ranges>
+            <range source_id="12" start_line="81" end_line="81" start_column="9" end_column="30" covered="yes" />
+            <range source_id="12" start_line="83" end_line="83" start_column="13" end_column="63" covered="yes" />
+            <range source_id="12" start_line="88" end_line="88" start_column="13" end_column="36" covered="yes" />
+            <range source_id="12" start_line="90" end_line="90" start_column="9" end_column="48" covered="yes" />
+            <range source_id="12" start_line="92" end_line="92" start_column="13" end_column="86" covered="yes" />
+            <range source_id="12" start_line="94" end_line="94" start_column="9" end_column="43" covered="yes" />
+            <range source_id="12" start_line="96" end_line="96" start_column="13" end_column="19" covered="yes" />
+            <range source_id="12" start_line="98" end_line="98" start_column="9" end_column="29" covered="yes" />
+            <range source_id="12" start_line="100" end_line="108" start_column="13" end_column="15" covered="yes" />
+            <range source_id="12" start_line="110" end_line="110" start_column="5" end_column="6" covered="yes" />
+          </ranges>
+        </function>
+        <function id="15660" token="0x60000a4" name="Guard(System.Func&lt;T, Firebreak.GenerationError&gt;)" namespace="Firebreak" type_name="Ok&lt;T&gt;" block_coverage="100.00" line_coverage="100.00" blocks_covered="21" blocks_not_covered="0" lines_covered="15" lines_partially_covered="0" lines_not_covered="0">
+          <ranges>
+            <range source_id="12" start_line="115" end_line="115" start_column="9" end_column="27" covered="yes" />
+            <range source_id="12" start_line="117" end_line="117" start_column="13" end_column="60" covered="yes" />
+            <range source_id="12" start_line="122" end_line="122" start_column="13" end_column="38" covered="yes" />
+            <range source_id="12" start_line="123" end_line="123" start_column="13" end_column="101" covered="yes" />
+            <range source_id="12" start_line="125" end_line="125" start_column="9" end_column="48" covered="yes" />
+            <range source_id="12" start_line="127" end_line="127" start_column="13" end_column="86" covered="yes" />
+            <range source_id="12" start_line="129" end_line="129" start_column="9" end_column="43" covered="yes" />
+            <range source_id="12" start_line="131" end_line="131" start_column="13" end_column="19" covered="yes" />
+            <range source_id="12" start_line="133" end_line="133" start_column="9" end_column="29" covered="yes" />
+            <range source_id="12" start_line="135" end_line="139" start_column="13" end_column="15" covered="yes" />
+            <range source_id="12" start_line="141" end_line="141" start_column="5" end_column="6" covered="yes" />
+          </ranges>
+        </function>
+        <function id="15840" token="0x60000a5" name="ToDiagnostics()" namespace="Firebreak" type_name="Ok&lt;T&gt;" block_coverage="100.00" line_coverage="100.00" blocks_covered="1" blocks_not_covered="0" lines_covered="1" lines_partially_covered="0" lines_not_covered="0">
+          <ranges>
+            <range source_id="12" start_line="144" end_line="144" start_column="67" end_column="99" covered="yes" />
+          </ranges>
+        </function>
+        <function id="16148" token="0x60000b1" name="PartitionedResult(System.Collections.Immutable.ImmutableArray&lt;T&gt;, Firebreak.EquatableArray&lt;Firebreak.GenerationError&gt;)" namespace="Firebreak" type_name="PartitionedResult&lt;T&gt;" block_coverage="100.00" line_coverage="100.00" blocks_covered="2" blocks_not_covered="0" lines_covered="4" lines_partially_covered="0" lines_not_covered="0">
+          <ranges>
+            <range source_id="13" start_line="17" end_line="20" start_column="22" end_column="2" covered="yes" />
+          </ranges>
+        </function>
+        <function id="16216" token="0x60000b7" name="get_HasErrors()" namespace="Firebreak" type_name="PartitionedResult&lt;T&gt;" block_coverage="100.00" line_coverage="100.00" blocks_covered="3" blocks_not_covered="0" lines_covered="1" lines_partially_covered="0" lines_not_covered="0">
+          <ranges>
+            <range source_id="13" start_line="25" end_line="25" start_column="30" end_column="46" covered="yes" />
+          </ranges>
+        </function>
+        <function id="16232" token="0x60000b8" name="ToDiagnostics()" namespace="Firebreak" type_name="PartitionedResult&lt;T&gt;" block_coverage="100.00" line_coverage="100.00" blocks_covered="3" blocks_not_covered="0" lines_covered="1" lines_partially_covered="0" lines_not_covered="0">
+          <ranges>
+            <range source_id="13" start_line="30" end_line="30" start_column="58" end_column="95" covered="yes" />
+          </ranges>
+        </function>
+        <function id="16248" token="0x60000b9" name="Equals(Firebreak.PartitionedResult&lt;T&gt;)" namespace="Firebreak" type_name="PartitionedResult&lt;T&gt;" block_coverage="100.00" line_coverage="100.00" blocks_covered="25" blocks_not_covered="0" lines_covered="8" lines_partially_covered="0" lines_not_covered="0">
+          <ranges>
+            <range source_id="13" start_line="38" end_line="38" start_column="9" end_column="27" covered="yes" />
+            <range source_id="13" start_line="40" end_line="40" start_column="13" end_column="26" covered="yes" />
+            <range source_id="13" start_line="43" end_line="43" start_column="9" end_column="50" covered="yes" />
+            <range source_id="13" start_line="45" end_line="45" start_column="13" end_column="26" covered="yes" />
+            <range source_id="13" start_line="48" end_line="48" start_column="14" end_column="23" covered="yes" />
+            <range source_id="13" start_line="50" end_line="50" start_column="13" end_column="81" covered="yes" />
+            <range source_id="13" start_line="52" end_line="52" start_column="17" end_column="30" covered="yes" />
+            <range source_id="13" start_line="48" end_line="48" start_column="44" end_column="47" covered="yes" />
+            <range source_id="13" start_line="48" end_line="48" start_column="25" end_column="42" covered="yes" />
+            <range source_id="13" start_line="56" end_line="56" start_column="9" end_column="44" covered="yes" />
+          </ranges>
+        </function>
+        <function id="16384" token="0x60000ba" name="GetHashCode()" namespace="Firebreak" type_name="PartitionedResult&lt;T&gt;" block_coverage="100.00" line_coverage="100.00" blocks_covered="12" blocks_not_covered="0" lines_covered="4" lines_partially_covered="0" lines_not_covered="0">
+          <ranges>
+            <range source_id="13" start_line="62" end_line="62" start_column="9" end_column="41" covered="yes" />
+            <range source_id="13" start_line="63" end_line="63" start_column="31" end_column="37" covered="yes" />
+            <range source_id="13" start_line="63" end_line="63" start_column="18" end_column="27" covered="yes" />
+            <range source_id="13" start_line="65" end_line="65" start_column="13" end_column="79" covered="yes" />
+            <range source_id="13" start_line="63" end_line="63" start_column="28" end_column="30" covered="yes" />
+            <range source_id="13" start_line="68" end_line="68" start_column="9" end_column="21" covered="yes" />
+          </ranges>
+        </function>
+        <function id="16782" token="0x60000c4" name="Ok(T)" namespace="Firebreak" type_name="Result&lt;T&gt;" block_coverage="100.00" line_coverage="100.00" blocks_covered="2" blocks_not_covered="0" lines_covered="1" lines_partially_covered="0" lines_not_covered="0">
+          <ranges>
+            <range source_id="14" start_line="27" end_line="27" start_column="44" end_column="60" covered="yes" />
+          </ranges>
+        </function>
+        <function id="16790" token="0x60000c5" name="Err(Firebreak.GenerationError)" namespace="Firebreak" type_name="Result&lt;T&gt;" block_coverage="100.00" line_coverage="100.00" blocks_covered="3" blocks_not_covered="0" lines_covered="1" lines_partially_covered="0" lines_not_covered="0">
+          <ranges>
+            <range source_id="14" start_line="35" end_line="35" start_column="9" end_column="66" covered="yes" />
+          </ranges>
+        </function>
+        <function id="16812" token="0x60000c6" name="Err(Firebreak.EquatableArray&lt;Firebreak.GenerationError&gt;)" namespace="Firebreak" type_name="Result&lt;T&gt;" block_coverage="100.00" line_coverage="100.00" blocks_covered="2" blocks_not_covered="0" lines_covered="1" lines_partially_covered="0" lines_not_covered="0">
+          <ranges>
+            <range source_id="14" start_line="42" end_line="42" start_column="76" end_column="94" covered="yes" />
+          </ranges>
+        </function>
+        <function id="16820" token="0x60000c7" name="op_Implicit(T)" namespace="Firebreak" type_name="Result&lt;T&gt;" block_coverage="100.00" line_coverage="100.00" blocks_covered="2" blocks_not_covered="0" lines_covered="1" lines_partially_covered="0" lines_not_covered="0">
+          <ranges>
+            <range source_id="14" start_line="48" end_line="48" start_column="59" end_column="75" covered="yes" />
+          </ranges>
+        </function>
+        <function id="16828" token="0x60000c8" name="op_Implicit(Firebreak.GenerationError)" namespace="Firebreak" type_name="Result&lt;T&gt;" block_coverage="100.00" line_coverage="100.00" blocks_covered="3" blocks_not_covered="0" lines_covered="1" lines_partially_covered="0" lines_not_covered="0">
+          <ranges>
+            <range source_id="14" start_line="55" end_line="55" start_column="9" end_column="66" covered="yes" />
+          </ranges>
+        </function>
+        <function id="16850" token="0x60000c9" name="op_Implicit(Firebreak.EquatableArray&lt;Firebreak.GenerationError&gt;)" namespace="Firebreak" type_name="Result&lt;T&gt;" block_coverage="100.00" line_coverage="100.00" blocks_covered="2" blocks_not_covered="0" lines_covered="1" lines_partially_covered="0" lines_not_covered="0">
+          <ranges>
+            <range source_id="14" start_line="63" end_line="63" start_column="9" end_column="27" covered="yes" />
+          </ranges>
+        </function>
+        <function id="16858" token="0x60000cb" name="get_IsErr()" namespace="Firebreak" type_name="Result&lt;T&gt;" block_coverage="100.00" line_coverage="100.00" blocks_covered="2" blocks_not_covered="0" lines_covered="1" lines_partially_covered="0" lines_not_covered="0">
+          <ranges>
+            <range source_id="14" start_line="73" end_line="73" start_column="26" end_column="31" covered="yes" />
+          </ranges>
+        </function>
+        <function id="16869" token="0x60000ce" name="Select&lt;U&gt;(System.Func&lt;T, U&gt;, Microsoft.CodeAnalysis.DiagnosticDescriptor)" namespace="Firebreak" type_name="Result&lt;T&gt;" block_coverage="100.00" line_coverage="100.00" blocks_covered="2" blocks_not_covered="0" lines_covered="1" lines_partially_covered="0" lines_not_covered="0">
+          <ranges>
+            <range source_id="14" start_line="127" end_line="127" start_column="9" end_column="34" covered="yes" />
+          </ranges>
+        </function>
+        <function id="16879" token="0x60000cf" name="SelectMany&lt;U&gt;(System.Func&lt;T, Firebreak.Result&lt;U&gt;&gt;, Microsoft.CodeAnalysis.DiagnosticDescriptor)" namespace="Firebreak" type_name="Result&lt;T&gt;" block_coverage="100.00" line_coverage="100.00" blocks_covered="2" blocks_not_covered="0" lines_covered="1" lines_partially_covered="0" lines_not_covered="0">
+          <ranges>
+            <range source_id="14" start_line="152" end_line="152" start_column="10" end_column="39" covered="yes" />
+          </ranges>
+        </function>
+        <function id="16892" token="0x60000d0" name="SelectMany&lt;TElement, TResult&gt;(System.Func&lt;T, Firebreak.Result&lt;TElement&gt;&gt;, System.Func&lt;T, TElement, TResult&gt;, Microsoft.CodeAnalysis.DiagnosticDescriptor)" namespace="Firebreak" type_name="Result&lt;T&gt;" block_coverage="55.56" line_coverage="77.78" blocks_covered="5" blocks_not_covered="4" lines_covered="7" lines_partially_covered="0" lines_not_covered="2">
+          <ranges>
+            <range source_id="14" start_line="180" end_line="180" start_column="9" end_column="40" covered="yes" />
+            <range source_id="14" start_line="182" end_line="182" start_column="13" end_column="73" covered="no" />
+            <range source_id="14" start_line="185" end_line="185" start_column="9" end_column="36" covered="yes" />
+            <range source_id="14" start_line="187" end_line="187" start_column="13" end_column="69" covered="no" />
+            <range source_id="14" start_line="190" end_line="194" start_column="9" end_column="11" covered="yes" />
+          </ranges>
+        </function>
+        <function id="16996" token="0x60000d1" name="SelectMany&lt;TElement, TResult&gt;(System.Func&lt;T, Firebreak.Result&lt;TElement&gt;&gt;, System.Func&lt;T, TElement, Firebreak.Result&lt;TResult&gt;&gt;, Microsoft.CodeAnalysis.DiagnosticDescriptor)" namespace="Firebreak" type_name="Result&lt;T&gt;" block_coverage="0.00" line_coverage="0.00" blocks_covered="0" blocks_not_covered="9" lines_covered="0" lines_partially_covered="0" lines_not_covered="10">
+          <ranges>
+            <range source_id="14" start_line="223" end_line="223" start_column="9" end_column="40" covered="no" />
+            <range source_id="14" start_line="225" end_line="225" start_column="13" end_column="73" covered="no" />
+            <range source_id="14" start_line="228" end_line="228" start_column="9" end_column="36" covered="no" />
+            <range source_id="14" start_line="230" end_line="230" start_column="13" end_column="69" covered="no" />
+            <range source_id="14" start_line="233" end_line="238" start_column="9" end_column="11" covered="no" />
+          </ranges>
+        </function>
+        <function id="17100" token="0x60000d3" name="Guard(System.Func&lt;T, bool&gt;, Microsoft.CodeAnalysis.DiagnosticDescriptor, string, Microsoft.CodeAnalysis.SyntaxNode)" namespace="Firebreak" type_name="Result&lt;T&gt;" block_coverage="100.00" line_coverage="100.00" blocks_covered="3" blocks_not_covered="0" lines_covered="1" lines_partially_covered="0" lines_not_covered="0">
+          <ranges>
+            <range source_id="14" start_line="276" end_line="276" start_column="10" end_column="97" covered="yes" />
+          </ranges>
+        </function>
+        <function id="17516" token="0x60000e7" name="MoveNext()" namespace="Firebreak" type_name="EquatableArray.&lt;GetEnumerator&gt;d__17&lt;T&gt;" block_coverage="100.00" line_coverage="100.00" blocks_covered="7" blocks_not_covered="0" lines_covered="3" lines_partially_covered="0" lines_not_covered="0">
+          <ranges>
+            <range source_id="0" start_line="124" end_line="124" start_column="14" end_column="27" covered="yes" />
+            <range source_id="0" start_line="126" end_line="126" start_column="13" end_column="40" covered="yes" />
+            <range source_id="0" start_line="124" end_line="124" start_column="52" end_column="59" covered="yes" />
+            <range source_id="0" start_line="124" end_line="124" start_column="29" end_column="50" covered="yes" />
+            <range source_id="0" start_line="128" end_line="128" start_column="5" end_column="6" covered="yes" />
+          </ranges>
+        </function>
+        <function id="17691" token="0x60000ed" name="&lt;PartitionResults&gt;b__0_0(System.Collections.Immutable.ImmutableArray&lt;Firebreak.Result&lt;T&gt;&gt;, System.Threading.CancellationToken)" namespace="Firebreak" type_name="IncrementalValuesProviderExtensions.&lt;&gt;c__0&lt;T&gt;" block_coverage="100.00" line_coverage="100.00" blocks_covered="2" blocks_not_covered="0" lines_covered="1" lines_partially_covered="0" lines_not_covered="0">
+          <ranges>
+            <range source_id="6" start_line="289" end_line="289" start_column="56" end_column="92" covered="yes" />
+          </ranges>
+        </function>
+        <function id="17724" token="0x60000f0" name="&lt;AttributesOf&gt;b__1_0(Microsoft.CodeAnalysis.CSharp.Syntax.AttributeListSyntax)" namespace="Firebreak" type_name="FirebreakAttributeHelpers.&lt;&gt;c" block_coverage="100.00" line_coverage="100.00" blocks_covered="2" blocks_not_covered="0" lines_covered="1" lines_partially_covered="0" lines_not_covered="0">
+          <ranges>
+            <range source_id="7" start_line="169" end_line="169" start_column="76" end_column="91" covered="yes" />
+          </ranges>
+        </function>
+        <function id="17737" token="0x60000f1" name="&lt;GetConstantStringArgument&gt;b__4_1(object)" namespace="Firebreak" type_name="FirebreakAttributeHelpers.&lt;&gt;c" block_coverage="66.67" line_coverage="0.00" blocks_covered="4" blocks_not_covered="2" lines_covered="0" lines_partially_covered="1" lines_not_covered="0">
+          <ranges>
+            <range source_id="7" start_line="280" end_line="280" start_column="35" end_column="68" covered="partial" />
+          </ranges>
+        </function>
+        <function id="17768" token="0x60000f3" name="&lt;TryGetAttribute&gt;b__0(Microsoft.CodeAnalysis.CSharp.Syntax.AttributeSyntax)" namespace="Firebreak" type_name="FirebreakAttributeHelpers.&lt;&gt;c__DisplayClass0_0" block_coverage="100.00" line_coverage="100.00" blocks_covered="2" blocks_not_covered="0" lines_covered="1" lines_partially_covered="0" lines_not_covered="0">
+          <ranges>
+            <range source_id="7" start_line="145" end_line="145" start_column="64" end_column="88" covered="yes" />
+          </ranges>
+        </function>
+        <function id="17792" token="0x60000f5" name="&lt;GetConstantStringArgument&gt;b__0(Microsoft.CodeAnalysis.CSharp.Syntax.AttributeArgumentSyntax)" namespace="Firebreak" type_name="FirebreakAttributeHelpers.&lt;&gt;c__DisplayClass4_0" block_coverage="100.00" line_coverage="100.00" blocks_covered="7" blocks_not_covered="0" lines_covered="8" lines_partially_covered="0" lines_not_covered="0">
+          <ranges>
+            <range source_id="7" start_line="273" end_line="280" start_column="17" end_column="69" covered="yes" />
+          </ranges>
+        </function>
+        <function id="17879" token="0x60000f7" name="&lt;Capture&gt;b__0(System.Exception)" namespace="Firebreak" type_name="FirebreakPipeline.&lt;&gt;c__DisplayClass7_0&lt;T&gt;" block_coverage="100.00" line_coverage="100.00" blocks_covered="8" blocks_not_covered="0" lines_covered="7" lines_partially_covered="0" lines_not_covered="0">
+          <ranges>
+            <range source_id="8" start_line="141" end_line="147" start_column="17" end_column="76" covered="yes" />
+          </ranges>
+        </function>
+        <function id="17944" token="0x60000f9" name="&lt;Capture&gt;b__0(System.Exception)" namespace="Firebreak" type_name="FirebreakPipeline.&lt;&gt;c__DisplayClass9_0&lt;T, TException&gt;" block_coverage="100.00" line_coverage="100.00" blocks_covered="5" blocks_not_covered="0" lines_covered="3" lines_partially_covered="0" lines_not_covered="0">
+          <ranges>
+            <range source_id="8" start_line="221" end_line="223" start_column="17" end_column="42" covered="yes" />
+          </ranges>
+        </function>
+        <function id="18028" token="0x60000fc" name="&lt;ToDiagnostic&gt;b__48_0(string)" namespace="Firebreak" type_name="GenerationError.&lt;&gt;c" block_coverage="100.00" line_coverage="100.00" blocks_covered="1" blocks_not_covered="0" lines_covered="1" lines_partially_covered="0" lines_not_covered="0">
+          <ranges>
+            <range source_id="9" start_line="366" end_line="366" start_column="39" end_column="48" covered="yes" />
+          </ranges>
+        </function>
+        <function id="18040" token="0x60000fe" name="&lt;SelectMany&gt;b__0(T)" namespace="Firebreak" type_name="Result.&lt;&gt;c__DisplayClass16_0&lt;T, TElement, TResult&gt;" block_coverage="100.00" line_coverage="100.00" blocks_covered="4" blocks_not_covered="0" lines_covered="1" lines_partially_covered="0" lines_not_covered="0">
+          <ranges>
+            <range source_id="14" start_line="192" end_line="192" start_column="17" end_column="97" covered="yes" />
+          </ranges>
+        </function>
+        <function id="18121" token="0x6000100" name="&lt;SelectMany&gt;b__1(TElement)" namespace="Firebreak" type_name="Result.&lt;&gt;c__DisplayClass16_1&lt;T, TElement, TResult&gt;" block_coverage="100.00" line_coverage="100.00" blocks_covered="2" blocks_not_covered="0" lines_covered="1" lines_partially_covered="0" lines_not_covered="0">
+          <ranges>
+            <range source_id="14" start_line="192" end_line="192" start_column="56" end_column="84" covered="yes" />
+          </ranges>
+        </function>
+        <function id="18156" token="0x6000102" name="&lt;SelectMany&gt;b__0(T)" namespace="Firebreak" type_name="Result.&lt;&gt;c__DisplayClass17_0&lt;T, TElement, TResult&gt;" block_coverage="0.00" line_coverage="0.00" blocks_covered="0" blocks_not_covered="4" lines_covered="0" lines_partially_covered="0" lines_not_covered="2">
+          <ranges>
+            <range source_id="14" start_line="235" end_line="236" start_column="17" end_column="80" covered="no" />
+          </ranges>
+        </function>
+        <function id="18237" token="0x6000104" name="&lt;SelectMany&gt;b__1(TElement)" namespace="Firebreak" type_name="Result.&lt;&gt;c__DisplayClass17_1&lt;T, TElement, TResult&gt;" block_coverage="0.00" line_coverage="0.00" blocks_covered="0" blocks_not_covered="2" lines_covered="0" lines_partially_covered="0" lines_not_covered="1">
+          <ranges>
+            <range source_id="14" start_line="236" end_line="236" start_column="39" end_column="67" covered="no" />
+          </ranges>
+        </function>
+        <function id="18270" token="0x6000106" name="&lt;Guard&gt;b__0(T)" namespace="Firebreak" type_name="Result.&lt;&gt;c__DisplayClass19_0&lt;T&gt;" block_coverage="100.00" line_coverage="100.00" blocks_covered="5" blocks_not_covered="0" lines_covered="1" lines_partially_covered="0" lines_not_covered="0">
+          <ranges>
+            <range source_id="14" start_line="276" end_line="276" start_column="25" end_column="96" covered="yes" />
+          </ranges>
+        </function>
+      </functions>
+      <source_files>
+        <source_file id="0" path="/home/bmazzarol/.t3/worktrees/Firebreak/t3-d7c37077-ba56197cfc2becda/src/Firebreak/EquatableArray.cs" checksum_type="SHA256" checksum="48AE3CD0732A0EE1E9DFD82632907159C62D214C84658B8BBF499EBB188843A8" />
+        <source_file id="1" path="/home/bmazzarol/.t3/worktrees/Firebreak/t3-d7c37077-ba56197cfc2becda/src/Firebreak/Err.cs" checksum_type="SHA256" checksum="6739701F0D8869D37472257CC6F3813CF3E329A8FBD9EB854CC8C20F54757C7C" />
+        <source_file id="2" path="/home/bmazzarol/.t3/worktrees/Firebreak/t3-d7c37077-ba56197cfc2becda/src/Firebreak/FirebreakConfigExtensions.cs" checksum_type="SHA256" checksum="31B68667189DC48CFBE5D6787B44B62C77888F4AA7969BF8F5FF67FCCD34B5FE" />
+        <source_file id="3" path="/home/bmazzarol/.t3/worktrees/Firebreak/t3-d7c37077-ba56197cfc2becda/src/Firebreak/FirebreakDescriptorExtensions.cs" checksum_type="SHA256" checksum="E87B78BE1A8B3F44995FFE1B2C14A512C42B9F8CB57435D87BBD41487B6E11A9" />
+        <source_file id="4" path="/home/bmazzarol/.t3/worktrees/Firebreak/t3-d7c37077-ba56197cfc2becda/src/Firebreak/FirebreakDescriptors.cs" checksum_type="SHA256" checksum="FD82FEA1E1000C9E2AEA0294891A5ECAD03F72F5DA5E9AD23FE3C1081FCC9B21" />
+        <source_file id="5" path="/home/bmazzarol/.t3/worktrees/Firebreak/t3-d7c37077-ba56197cfc2becda/src/Firebreak/FirebreakDiagnostics.cs" checksum_type="SHA256" checksum="F93354B1DFA6F8C8709AB7089EAE5FEF07BDAA37171B92C8B727C56B24139C45" />
+        <source_file id="6" path="/home/bmazzarol/.t3/worktrees/Firebreak/t3-d7c37077-ba56197cfc2becda/src/Firebreak/FirebreakExtensions.cs" checksum_type="SHA256" checksum="9CBEAB71E2DBC964266A8EE54229F8D19EB5B95A5E4BCEEC12339506A4038FD7" />
+        <source_file id="7" path="/home/bmazzarol/.t3/worktrees/Firebreak/t3-d7c37077-ba56197cfc2becda/src/Firebreak/FirebreakHelpers.cs" checksum_type="SHA256" checksum="06ECAC496CE2DA00204B4F5E638F78A44C752A2BFB49A8F24A187A8E73216451" />
+        <source_file id="8" path="/home/bmazzarol/.t3/worktrees/Firebreak/t3-d7c37077-ba56197cfc2becda/src/Firebreak/FirebreakPipeline.cs" checksum_type="SHA256" checksum="C34448067714AA6BE5EB82BD10389E8530586BD235EAC859640CAA9955438FB3" />
+        <source_file id="9" path="/home/bmazzarol/.t3/worktrees/Firebreak/t3-d7c37077-ba56197cfc2becda/src/Firebreak/GenerationError.cs" checksum_type="SHA256" checksum="FC84210BBC956E53D4DF74DC80C0656CBE229FB24FACAF3F9771E3C9C243DCE1" />
+        <source_file id="10" path="/home/bmazzarol/.t3/worktrees/Firebreak/t3-d7c37077-ba56197cfc2becda/src/Firebreak/HintNameRegistry.cs" checksum_type="SHA256" checksum="02942672429780022BCAD9AA75B69EE3D4D4F2FA2942FED3CF3CAFC18824CBB5" />
+        <source_file id="11" path="/home/bmazzarol/.t3/worktrees/Firebreak/t3-d7c37077-ba56197cfc2becda/src/Firebreak/LocatedFailureException.cs" checksum_type="SHA256" checksum="1ADEDF172B9FDE90B0C8C2271AB101AD1A0C5BA50304F50328D995B9599777BC" />
+        <source_file id="12" path="/home/bmazzarol/.t3/worktrees/Firebreak/t3-d7c37077-ba56197cfc2becda/src/Firebreak/Ok.cs" checksum_type="SHA256" checksum="E5292C56285253504A8F2B8D953407ACAABB2E0DB08DFE285D03D5FB1B117CFC" />
+        <source_file id="13" path="/home/bmazzarol/.t3/worktrees/Firebreak/t3-d7c37077-ba56197cfc2becda/src/Firebreak/PartitionedResult.cs" checksum_type="SHA256" checksum="01A4780B3639D87AFAA978015B60ADE74593AB2622904FFFB58CCA68507850B0" />
+        <source_file id="14" path="/home/bmazzarol/.t3/worktrees/Firebreak/t3-d7c37077-ba56197cfc2becda/src/Firebreak/Result.cs" checksum_type="SHA256" checksum="52A1DECE62B1CB109F1028361F6B5742C233C96DE21E3D0FBF1F1741D6E9FCD8" />
+      </source_files>
+      <skipped_functions>
+        <skipped_function id="8758" original_id="8758" token="0x6000016" name="get_Errors()" type_name="Err&lt;T&gt;" reason="attribute_excluded" />
+        <skipped_function id="8766" original_id="8766" token="0x6000017" name="set_Errors(Firebreak.EquatableArray&lt;Firebreak.GenerationError&gt;)" type_name="Err&lt;T&gt;" reason="attribute_excluded" />
+        <skipped_function id="9296" original_id="9296" token="0x600002d" name="Err(Firebreak.Err&lt;T&gt;)" type_name="Err&lt;T&gt;" reason="attribute_excluded" />
+        <skipped_function id="12561" original_id="12561" token="0x6000061" name="get_Descriptor()" type_name="GenerationError" reason="attribute_excluded" />
+        <skipped_function id="12569" original_id="12569" token="0x6000062" name="set_Descriptor(Microsoft.CodeAnalysis.DiagnosticDescriptor)" type_name="GenerationError" reason="attribute_excluded" />
+        <skipped_function id="12578" original_id="12578" token="0x6000063" name="get_Message()" type_name="GenerationError" reason="attribute_excluded" />
+        <skipped_function id="12586" original_id="12586" token="0x6000064" name="set_Message(string)" type_name="GenerationError" reason="attribute_excluded" />
+        <skipped_function id="12595" original_id="12595" token="0x6000065" name="get_Tree()" type_name="GenerationError" reason="attribute_excluded" />
+        <skipped_function id="12603" original_id="12603" token="0x6000066" name="set_Tree(Microsoft.CodeAnalysis.SyntaxTree)" type_name="GenerationError" reason="attribute_excluded" />
+        <skipped_function id="12612" original_id="12612" token="0x6000067" name="get_Span()" type_name="GenerationError" reason="attribute_excluded" />
+        <skipped_function id="12620" original_id="12620" token="0x6000068" name="set_Span(Microsoft.CodeAnalysis.Text.TextSpan)" type_name="GenerationError" reason="attribute_excluded" />
+        <skipped_function id="12629" original_id="12629" token="0x6000069" name="get_MessageArgs()" type_name="GenerationError" reason="attribute_excluded" />
+        <skipped_function id="12637" original_id="12637" token="0x600006a" name="set_MessageArgs(Firebreak.EquatableArray&lt;string&gt;)" type_name="GenerationError" reason="attribute_excluded" />
+        <skipped_function id="12646" original_id="12646" token="0x600006b" name="get_Path()" type_name="GenerationError" reason="attribute_excluded" />
+        <skipped_function id="12654" original_id="12654" token="0x600006c" name="set_Path(string)" type_name="GenerationError" reason="attribute_excluded" />
+        <skipped_function id="12663" original_id="12663" token="0x600006d" name="get_Positions()" type_name="GenerationError" reason="attribute_excluded" />
+        <skipped_function id="12671" original_id="12671" token="0x600006e" name="set_Positions(System.Nullable&lt;Microsoft.CodeAnalysis.Text.LinePositionSpan&gt;)" type_name="GenerationError" reason="attribute_excluded" />
+        <skipped_function id="14684" original_id="14684" token="0x600008b" name="GenerationError(Firebreak.GenerationError)" type_name="GenerationError" reason="attribute_excluded" />
+        <skipped_function id="15092" original_id="15092" token="0x6000091" name="get_Error()" type_name="LocatedFailureException" reason="attribute_excluded" />
+        <skipped_function id="15275" original_id="15275" token="0x6000099" name="get_Value()" type_name="Ok&lt;T&gt;" reason="attribute_excluded" />
+        <skipped_function id="15283" original_id="15283" token="0x600009a" name="set_Value(T)" type_name="Ok&lt;T&gt;" reason="attribute_excluded" />
+        <skipped_function id="16113" original_id="16113" token="0x60000af" name="Ok(Firebreak.Ok&lt;T&gt;)" type_name="Ok&lt;T&gt;" reason="attribute_excluded" />
+        <skipped_function id="16182" original_id="16182" token="0x60000b3" name="get_Values()" type_name="PartitionedResult&lt;T&gt;" reason="attribute_excluded" />
+        <skipped_function id="16190" original_id="16190" token="0x60000b4" name="set_Values(System.Collections.Immutable.ImmutableArray&lt;T&gt;)" type_name="PartitionedResult&lt;T&gt;" reason="attribute_excluded" />
+        <skipped_function id="16199" original_id="16199" token="0x60000b5" name="get_Errors()" type_name="PartitionedResult&lt;T&gt;" reason="attribute_excluded" />
+        <skipped_function id="16207" original_id="16207" token="0x60000b6" name="set_Errors(Firebreak.EquatableArray&lt;Firebreak.GenerationError&gt;)" type_name="PartitionedResult&lt;T&gt;" reason="attribute_excluded" />
+        <skipped_function id="16716" original_id="16716" token="0x60000c1" name="PartitionedResult(Firebreak.PartitionedResult&lt;T&gt;)" type_name="PartitionedResult&lt;T&gt;" reason="attribute_excluded" />
+        <skipped_function id="17474" original_id="17474" token="0x60000e3" name="Result(Firebreak.Result&lt;T&gt;)" type_name="Result&lt;T&gt;" reason="attribute_excluded" />
+      </skipped_functions>
+    </module>
+  </modules>
+  <skipped_modules>
+    <skipped_module name="xunit.v3.runner.utility.netcore.dll" path="xunit.v3.runner.utility.netcore.dll" reason="public_key_token_is_excluded" />
+    <skipped_module name="xunit.v3.core.dll" path="xunit.v3.core.dll" reason="public_key_token_is_excluded" />
+    <skipped_module name="xunit.v3.assert.dll" path="xunit.v3.assert.dll" reason="public_key_token_is_excluded" />
+    <skipped_module name="xunit.v3.runner.common.dll" path="xunit.v3.runner.common.dll" reason="public_key_token_is_excluded" />
+    <skipped_module name="xunit.v3.common.dll" path="xunit.v3.common.dll" reason="public_key_token_is_excluded" />
+    <skipped_module name="bunsenburner.dll" path="bunsenburner.dll" reason="no_symbols" />
+    <skipped_module name="microsoft.applicationinsights.dll" path="microsoft.applicationinsights.dll" reason="no_symbols" />
+    <skipped_module name="xunit.abstractions.dll" path="xunit.abstractions.dll" reason="public_key_token_is_excluded" />
+    <skipped_module name="xunit.v3.mtp-v2.dll" path="xunit.v3.mtp-v2.dll" reason="public_key_token_is_excluded" />
+    <skipped_module name="xunit.v3.runner.inproc.console.dll" path="xunit.v3.runner.inproc.console.dll" reason="public_key_token_is_excluded" />
+    <skipped_module name="microsoft.codeanalysis.csharp.dll" path="microsoft.codeanalysis.csharp.dll" reason="no_symbols" />
+    <skipped_module name="microsoft.codeanalysis.dll" path="microsoft.codeanalysis.dll" reason="no_symbols" />
+    <skipped_module name="microsoft.bcl.asyncinterfaces.dll" path="microsoft.bcl.asyncinterfaces.dll" reason="no_symbols" />
+    <skipped_module name="microsoft.extensions.dependencymodel.dll" path="microsoft.extensions.dependencymodel.dll" reason="no_symbols" />
+    <skipped_module name="microsoft.diasymreader.dll" path="microsoft.diasymreader.dll" reason="no_symbols" />
+    <skipped_module name="microsoft.visualstudio.codecoverage.shim.dll" path="microsoft.visualstudio.codecoverage.shim.dll" reason="no_symbols" />
+    <skipped_module name="microsoft.codeanalysis.csharp.resources.dll" path="microsoft.codeanalysis.csharp.resources.dll" reason="no_symbols" />
+    <skipped_module name="microsoft.codeanalysis.resources.dll" path="microsoft.codeanalysis.resources.dll" reason="no_symbols" />
+    <skipped_module name="system.private.corelib.dll" path="system.private.corelib.dll" reason="no_symbols" />
+    <skipped_module name="firebreak.tests.dll" path="firebreak.tests.dll" reason="path_is_excluded" />
+    <skipped_module name="system.runtime.dll" path="system.runtime.dll" reason="no_symbols" />
+    <skipped_module name="system.linq.dll" path="system.linq.dll" reason="no_symbols" />
+    <skipped_module name="microsoft.testing.platform.dll" path="microsoft.testing.platform.dll" reason="path_is_excluded" />
+    <skipped_module name="microsoft.testing.extensions.trxreport.abstractions.dll" path="microsoft.testing.extensions.trxreport.abstractions.dll" reason="path_is_excluded" />
+    <skipped_module name="system.componentmodel.dll" path="system.componentmodel.dll" reason="no_symbols" />
+    <skipped_module name="system.threading.threadpool.dll" path="system.threading.threadpool.dll" reason="no_symbols" />
+    <skipped_module name="netstandard.dll" path="netstandard.dll" reason="no_symbols" />
+    <skipped_module name="system.diagnostics.tracesource.dll" path="system.diagnostics.tracesource.dll" reason="no_symbols" />
+    <skipped_module name="system.collections.dll" path="system.collections.dll" reason="no_symbols" />
+    <skipped_module name="system.console.dll" path="system.console.dll" reason="no_symbols" />
+    <skipped_module name="system.runtime.interopservices.dll" path="system.runtime.interopservices.dll" reason="no_symbols" />
+    <skipped_module name="system.threading.dll" path="system.threading.dll" reason="no_symbols" />
+    <skipped_module name="microsoft.testing.extensions.msbuild.dll" path="microsoft.testing.extensions.msbuild.dll" reason="path_is_excluded" />
+    <skipped_module name="microsoft.testing.extensions.telemetry.dll" path="microsoft.testing.extensions.telemetry.dll" reason="path_is_excluded" />
+    <skipped_module name="microsoft.testing.extensions.codecoverage.dll" path="microsoft.testing.extensions.codecoverage.dll" reason="path_is_excluded" />
+    <skipped_module name="microsoft.codecoverage.core.dll" path="microsoft.codecoverage.core.dll" reason="path_is_excluded" />
+    <skipped_module name="microsoft.codecoverage.instrumentation.dll" path="microsoft.codecoverage.instrumentation.dll" reason="path_is_excluded" />
+    <skipped_module name="microsoft.codecoverage.instrumentation.core.dll" path="microsoft.codecoverage.instrumentation.core.dll" reason="path_is_excluded" />
+    <skipped_module name="microsoft.win32.primitives.dll" path="microsoft.win32.primitives.dll" reason="no_symbols" />
+    <skipped_module name="system.collections.concurrent.dll" path="system.collections.concurrent.dll" reason="no_symbols" />
+    <skipped_module name="system.net.http.dll" path="system.net.http.dll" reason="no_symbols" />
+    <skipped_module name="system.diagnostics.process.dll" path="system.diagnostics.process.dll" reason="no_symbols" />
+    <skipped_module name="system.componentmodel.primitives.dll" path="system.componentmodel.primitives.dll" reason="no_symbols" />
+    <skipped_module name="system.threading.channels.dll" path="system.threading.channels.dll" reason="no_symbols" />
+    <skipped_module name="system.security.cryptography.dll" path="system.security.cryptography.dll" reason="no_symbols" />
+    <skipped_module name="system.memory.dll" path="system.memory.dll" reason="no_symbols" />
+    <skipped_module name="system.diagnostics.diagnosticsource.dll" path="system.diagnostics.diagnosticsource.dll" reason="no_symbols" />
+    <skipped_module name="system.diagnostics.tracing.dll" path="system.diagnostics.tracing.dll" reason="no_symbols" />
+    <skipped_module name="system.io.memorymappedfiles.dll" path="system.io.memorymappedfiles.dll" reason="no_symbols" />
+    <skipped_module name="system.private.uri.dll" path="system.private.uri.dll" reason="no_symbols" />
+    <skipped_module name="system.io.pipes.dll" path="system.io.pipes.dll" reason="no_symbols" />
+    <skipped_module name="system.net.primitives.dll" path="system.net.primitives.dll" reason="no_symbols" />
+    <skipped_module name="system.net.sockets.dll" path="system.net.sockets.dll" reason="no_symbols" />
+    <skipped_module name="system.threading.thread.dll" path="system.threading.thread.dll" reason="no_symbols" />
+    <skipped_module name="system.xml.xdocument.dll" path="system.xml.xdocument.dll" reason="no_symbols" />
+    <skipped_module name="system.private.xml.linq.dll" path="system.private.xml.linq.dll" reason="no_symbols" />
+    <skipped_module name="system.private.xml.dll" path="system.private.xml.dll" reason="no_symbols" />
+    <skipped_module name="system.xml.readerwriter.dll" path="system.xml.readerwriter.dll" reason="no_symbols" />
+    <skipped_module name="system.text.regularexpressions.dll" path="system.text.regularexpressions.dll" reason="no_symbols" />
+    <skipped_module name="system.numerics.vectors.dll" path="system.numerics.vectors.dll" reason="no_symbols" />
+    <skipped_module name="system.net.networkinformation.dll" path="system.net.networkinformation.dll" reason="no_symbols" />
+    <skipped_module name="system.net.nameresolution.dll" path="system.net.nameresolution.dll" reason="no_symbols" />
+    <skipped_module name="system.text.encoding.extensions.dll" path="system.text.encoding.extensions.dll" reason="no_symbols" />
+    <skipped_module name="system.io.compression.dll" path="system.io.compression.dll" reason="no_symbols" />
+    <skipped_module name="system.net.security.dll" path="system.net.security.dll" reason="no_symbols" />
+    <skipped_module name="system.runtime.numerics.dll" path="system.runtime.numerics.dll" reason="no_symbols" />
+    <skipped_module name="microsoft.codecoverage.interprocess.dll" path="microsoft.codecoverage.interprocess.dll" reason="path_is_excluded" />
+    <skipped_module name="system.threading.tasks.extensions.dll" path="system.threading.tasks.extensions.dll" reason="no_symbols" />
+    <skipped_module name="system.runtime.intrinsics.dll" path="system.runtime.intrinsics.dll" reason="no_symbols" />
+    <skipped_module name="system.collections.immutable.dll" path="system.collections.immutable.dll" reason="no_symbols" />
+    <skipped_module name="system.linq.expressions.dll" path="system.linq.expressions.dll" reason="no_symbols" />
+    <skipped_module name="system.reflection.metadata.dll" path="system.reflection.metadata.dll" reason="no_symbols" />
+    <skipped_module name="system.reflection.emit.ilgeneration.dll" path="system.reflection.emit.ilgeneration.dll" reason="no_symbols" />
+    <skipped_module name="system.reflection.emit.lightweight.dll" path="system.reflection.emit.lightweight.dll" reason="no_symbols" />
+    <skipped_module name="system.reflection.primitives.dll" path="system.reflection.primitives.dll" reason="no_symbols" />
+    <skipped_module name="system.collections.nongeneric.dll" path="system.collections.nongeneric.dll" reason="no_symbols" />
+    <skipped_module name="system.formats.asn1.dll" path="system.formats.asn1.dll" reason="no_symbols" />
+  </skipped_modules>
+</results>

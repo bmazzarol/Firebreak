@@ -233,9 +233,8 @@ public class FailurePathTests
     [Fact(DisplayName = "a guard that declines is reported")]
     public Task AGuardThatDeclinesIsReported() =>
         Arrange(() =>
-                FirebreakPipeline.Validate(
-                    Root("class Target { void Method() {} }"),
-                    _ => GenerationError.Unlocated(PlainDescriptor, "the node is not allowed")
+                FirebreakPipeline.Validate(Root("class Target { void Method() {} }"), _ =>
+                    GenerationError.Unlocated(PlainDescriptor, "the node is not allowed")
                 )
             )
             .Act(result => (result.IsErr, FirstMessage(result)))
@@ -270,15 +269,10 @@ public class FailurePathTests
 
     [Fact(DisplayName = "a guard that throws becomes a located failure")]
     public Task GuardThatThrowsBecomesAFailure() =>
-        Arrange(() =>
-                FirebreakPipeline.Validate(
-                    Root("class Target {}"),
-                    node =>
-                    {
-                        throw new InvalidOperationException("the guard declined");
-                    }
-                )
-            )
+        Arrange(() => FirebreakPipeline.Validate(Root("class Target {}"), node =>
+                {
+                    throw new InvalidOperationException("the guard declined");
+                }))
             .Act(result => (result.IsErr, FirstMessage(result)))
             .Assert(outcome =>
             {
@@ -296,15 +290,10 @@ public class FailurePathTests
     [Fact(DisplayName = "a guard that is cancelled rethrows instead of reporting")]
     public Task AGuardThatIsCancelledRethrows() =>
         Arrange(() => Root("class Target {}"))
-            .Act(node =>
-                FirebreakPipeline.Validate(
-                    node,
-                    _ =>
-                    {
-                        throw new OperationCanceledException();
-                    }
-                )
-            )
+            .Act(node => FirebreakPipeline.Validate(node, _ =>
+                {
+                    throw new OperationCanceledException();
+                }))
             .Throw<OperationCanceledException>()
             .Assert(exception => Assert.NotNull(exception));
 

@@ -141,19 +141,5 @@ public sealed record Ok<T>(T Value) : Result<T>
     }
 
     /// <inheritdoc />
-    public override TResult Match<TResult>(
-        Func<T, TResult> onOk,
-        Func<EquatableArray<GenerationError>, TResult> onErr
-    )
-    {
-        if (onOk is null)
-        {
-            throw new ArgumentNullException(nameof(onOk));
-        }
-
-        return onOk(Value);
-    }
-
-    /// <inheritdoc />
     public override ImmutableArray<Diagnostic> ToDiagnostics() => ImmutableArray<Diagnostic>.Empty;
 }
