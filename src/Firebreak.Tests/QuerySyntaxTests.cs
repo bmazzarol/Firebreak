@@ -1,0 +1,194 @@
+using System.Globalization;
+using Firebreak;
+using Microsoft.CodeAnalysis;
+#region Example
+
+using static BunsenBurner.ArrangeActAssert;
+
+#endregion
+
+namespace Firebreak.Tests;
+
+public class QuerySyntaxTests
+{
+    private static readonly string[] FirstStageTrace = new[] { "a" };
+
+    private static readonly string[] FirstTwoStageTrace = new[] { "a", "b" };
+
+    private static readonly DiagnosticDescriptor StageDescriptor = new DiagnosticDescriptor(
+        "STAGE001",
+        "Stage error",
+        "Stage failure: {0}",
+        "Tests",
+        DiagnosticSeverity.Error,
+        isEnabledByDefault: true
+    );
+
+    private static Result<int> StageA() => FirebreakPipeline.Ok(42);
+
+    private static Result<string> StageB(int value) =>
+        FirebreakPipeline.Ok(value.ToString(CultureInfo.InvariantCulture));
+
+    private static Result<int> StageC(string text) => FirebreakPipeline.Ok(text.Length);
+
+    [Fact(DisplayName = "a three-stage query-syntax pipeline runs and selects")]
+    public Task QuerySyntaxPipelineRuns() =>
+        Arrange(() => StageA())
+            .Act(source =>
+            {
+                var pipeline =
+                    from a in source
+                    from b in StageB(a)
+                    from c in StageC(b)
+                    select c * 2;
+                return pipeline;
+            })
+            .Assert(result => result.IsOk && result.Unwrap() == 4);
+
+    [Fact(DisplayName = "a failure at the first stage short-circuits the rest")]
+    public Task FailureAtFirstStageShortCircuits() =>
+        Arrange(() => new List<string>())
+            .Act(trace =>
+            {
+                Result<int> A()
+                {
+                    trace.Add("a");
+                    return FirebreakPipeline.Fail<int>(StageDescriptor, "nope");
+                }
+
+                Result<string> B(int value)
+                {
+                    trace.Add("b");
+                    return FirebreakPipeline.Ok(value.ToString(CultureInfo.InvariantCulture));
+                }
+
+                Result<int> C(string text)
+                {
+                    trace.Add("c");
+                    return FirebreakPipeline.Ok(text.Length);
+                }
+
+                var pipeline = from a in A() from b in B(a) from c in C(b) select c * 2;
+                return (Pipeline: pipeline, Trace: trace);
+            })
+            .Assert(pair =>
+                pair.Pipeline.IsErr
+                && pair.Pipeline.ErrorCount == 1
+                && pair.Trace.SequenceEqual(FirstStageTrace)
+            );
+
+    [Fact(DisplayName = "a failure at a middle stage short-circuits the rest")]
+    public Task FailureAtMiddleStageShortCircuits() =>
+        Arrange(() => new List<string>())
+            .Act(trace =>
+            {
+                Result<int> A()
+                {
+                    trace.Add("a");
+                    return FirebreakPipeline.Ok(42);
+                }
+
+                Result<string> B(int value)
+                {
+                    trace.Add("b");
+                    return FirebreakPipeline.Fail<string>(
+                        StageDescriptor,
+                        $"the second stage failed for {value}"
+                    );
+                }
+
+                Result<int> C(string text)
+                {
+                    trace.Add("c");
+                    return FirebreakPipeline.Ok(text.Length);
+                }
+
+                var pipeline = from a in A() from b in B(a) from c in C(b) select c * 2;
+                return (Pipeline: pipeline, Trace: trace);
+            })
+            .Assert(pair =>
+                pair.Pipeline.IsErr
+                && pair.Pipeline.ErrorCount == 1
+                && pair.Trace.SequenceEqual(FirstTwoStageTrace)
+            );
+
+    [Fact(DisplayName = "a query whose select is a plain value still compiles")]
+    public Task QuerySyntaxSelectsPlainValue() =>
+        Arrange(() => StageA())
+            .Act(source =>
+            {
+                var pipeline = from a in source from b in StageB(a) select b.Length;
+                return pipeline;
+            })
+            .Assert(result => result.IsOk && result.Unwrap() == 2);
+
+    [Fact(DisplayName = "Select delegates to Map and transforms the value")]
+    public Task SelectDelegatesToMap() =>
+        Arrange(() => FirebreakPipeline.Ok(21))
+            .Act(result => result.Select(value => value * 2))
+            .Assert(result => result.IsOk && result.Unwrap() == 42);
+
+    [Fact(DisplayName = "SelectMany delegates to FlatMap and flattens the stage")]
+    public Task SelectManyDelegatesToFlatMap() =>
+        Arrange(() => FirebreakPipeline.Ok(1))
+            .Act(result => result.SelectMany(value => FirebreakPipeline.Ok(value + 41)))
+            .Assert(result => result.IsOk && result.Unwrap() == 42);
+
+    [Fact(DisplayName = "a throwing SelectMany selector with a descriptor is a located failure")]
+    public Task SelectManyCapturesThrowingSelectorWithDescriptor() =>
+        Arrange(() => FirebreakPipeline.Ok(1))
+            .Act(result =>
+                result.SelectMany<int>(
+                    value => throw new InvalidOperationException("boom"),
+                    StageDescriptor
+                )
+            )
+            .Assert(result =>
+            {
+                Assert.True(result.IsErr);
+                Assert.Equal("STAGE001", result.ToDiagnostics()[0].Id);
+            });
+
+    [Fact(DisplayName = "a throwing Select selector with a descriptor is a located failure")]
+    public Task SelectCapturesThrowingSelectorWithDescriptor() =>
+        Arrange(() => FirebreakPipeline.Ok(1))
+            .Act(result =>
+                result.Select<int>(
+                    value => throw new InvalidOperationException("boom"),
+                    StageDescriptor
+                )
+            )
+            .Assert(result =>
+            {
+                Assert.True(result.IsErr);
+                Assert.Equal("STAGE001", result.ToDiagnostics()[0].Id);
+            });
+
+    [Fact(
+        DisplayName = "a throwing FlatMap selector without a descriptor keeps the internal error"
+    )]
+    public Task FlatMapWithoutDescriptorKeepsInternalError() =>
+        Arrange(() => FirebreakPipeline.Ok(1))
+            .Act(result =>
+                result.FlatMap<int>(value => throw new InvalidOperationException("boom"))
+            )
+            .Assert(result =>
+            {
+                Assert.True(result.IsErr);
+                Assert.Equal("FB0001", result.ToDiagnostics()[0].Id);
+            });
+
+    [Fact(
+        DisplayName = "a throwing SelectMany selector without a descriptor keeps the internal error"
+    )]
+    public Task SelectManyWithoutDescriptorKeepsInternalError() =>
+        Arrange(() => FirebreakPipeline.Ok(1))
+            .Act(result =>
+                result.SelectMany<int>(value => throw new InvalidOperationException("boom"))
+            )
+            .Assert(result =>
+            {
+                Assert.True(result.IsErr);
+                Assert.Equal("FB0001", result.ToDiagnostics()[0].Id);
+            });
+}

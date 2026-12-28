@@ -52,6 +52,32 @@ else
 }
 ```
 
+## Query syntax: Select and SelectMany
+
+`Map` and `FlatMap` are the Rust names. The LINQ names for the same shapes are
+`Select` and `SelectMany`, and `Result<T>` carries both: they delegate to
+`Map`/`FlatMap`, which stay the single implementation, so every rule above -
+short-circuiting, exception capture, the optional descriptor - applies to both
+names.
+
+The reason to keep both is the C# query syntax. It lowers each chained `from`
+clause to a `SelectMany` call and each `select` clause to a `Select`, so a whole
+pipeline can be written declaratively:
+
+```csharp
+var pipeline =
+    from method in candidates
+    from symbol in GetDeclaredSymbol(method, model, token)
+    from parts in Parse(symbol, token)
+    select Render(parts);
+```
+
+The compiler fuses the last `from` with the `select` into a single call, which
+is why the three-argument `SelectMany(collectionSelector, resultSelector)`
+overload exists: the two-argument form alone does not compile a multi-stage
+query. An error at any stage short-circuits the rest, exactly as the chained
+`FlatMap` calls would.
+
 ## Guards
 
 `FlatMap` replaces the value with whatever the next stage produces. A guard keeps
