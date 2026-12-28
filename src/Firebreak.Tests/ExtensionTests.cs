@@ -136,7 +136,7 @@ public class ExtensionTests
                 (_, outcome) =>
                 {
                     Assert.All(outcome.diagnostics, diagnostic =>
-                        Assert.NotEqual("AD0001", diagnostic.Id)
+                        Assert.NotEqual("AD0001", diagnostic.Id, StringComparer.Ordinal)
                     );
                     Assert.Contains(outcome.diagnostics, diagnostic =>
                         string.Equals(diagnostic.Id, "TEST007", StringComparison.Ordinal)

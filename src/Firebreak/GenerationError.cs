@@ -387,17 +387,10 @@ public sealed record GenerationError(
             }
 
             // the caller asked for the format but had nothing to put in it, so
-            // the descriptor's own text is the message the author should see
-            var descriptorFormat = descriptor.MessageFormat.ToString(CultureInfo.InvariantCulture);
-
-            try
-            {
-                return string.Format(CultureInfo.InvariantCulture, descriptorFormat);
-            }
-            catch (FormatException)
-            {
-                return descriptorFormat;
-            }
+            // the descriptor's own text is the message the author should see;
+            // formatting it with no arguments could only throw or return the
+            // same text, so the text is the message
+            return descriptor.MessageFormat.ToString(CultureInfo.InvariantCulture);
         }
 
         var format = descriptor.MessageFormat.ToString(CultureInfo.InvariantCulture);

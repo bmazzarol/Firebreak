@@ -309,11 +309,13 @@ public class SourceOutputTests
                 Assert.Equal(2, duplicates.Count);
                 Assert.Contains(
                     "unique.g.cs would be generated more than once, so the second one was skipped",
-                    duplicates.Select(diagnostic => diagnostic.GetMessage()).ToList()
+                    duplicates.Select(diagnostic => diagnostic.GetMessage()).ToList(),
+                    StringComparer.Ordinal
                 );
                 Assert.Contains(
                     "text-and-source.g.cs would be generated more than once, so the second one was skipped",
-                    duplicates.Select(diagnostic => diagnostic.GetMessage()).ToList()
+                    duplicates.Select(diagnostic => diagnostic.GetMessage()).ToList(),
+                    StringComparer.Ordinal
                 );
                 Assert.NotEqual(Location.None, duplicates[0].Location);
                 Assert.Equal(1, duplicates[0].Location.GetLineSpan().StartLinePosition.Line);

@@ -66,7 +66,10 @@ public sealed record Err<T>(EquatableArray<GenerationError> Errors) : Result<T>
     }
 
     /// <inheritdoc />
-    public override Result<U> FlatMap<U>(Func<T, Result<U>> selector)
+    public override Result<U> FlatMap<U>(
+        Func<T, Result<U>> selector,
+        DiagnosticDescriptor? descriptor = null
+    )
     {
         return new Err<U>(Errors);
     }
