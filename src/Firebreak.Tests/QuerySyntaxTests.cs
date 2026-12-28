@@ -191,4 +191,64 @@ public class QuerySyntaxTests
                 Assert.True(result.IsErr);
                 Assert.Equal("FB0001", result.ToDiagnostics()[0].Id);
             });
+
+    [Fact(DisplayName = "a query whose select returns a Result uses the Result-returning overload")]
+    public Task QuerySyntaxSelectResultUsesResultReturningOverload() =>
+        Arrange(() => StageA())
+            .Act(source =>
+            {
+                var pipeline = from a in source from b in StageB(a) select StageC(b);
+                return pipeline;
+            })
+            .Assert(result => result.IsOk && result.Unwrap() == 2);
+
+    [Fact(DisplayName = "the plain SelectMany overload refuses a null collection selector")]
+    public Task PlainSelectManyRefusesNullCollectionSelector() =>
+        Arrange(() => FirebreakPipeline.Ok(1))
+            .Act(result =>
+                result.SelectMany<int, int>(
+                    (Func<int, Result<int>>)null!,
+                    (Func<int, int, int>)((value, element) => element)
+                )
+            )
+            .Throw<ArgumentNullException>()
+            .Assert(exception => Assert.Equal("collectionSelector", exception.ParamName));
+
+    [Fact(DisplayName = "the plain SelectMany overload refuses a null result selector")]
+    public Task PlainSelectManyRefusesNullResultSelector() =>
+        Arrange(() => FirebreakPipeline.Ok(1))
+            .Act(result =>
+                result.SelectMany<int, int>(
+                    (Func<int, Result<int>>)(value => FirebreakPipeline.Ok(value)),
+                    (Func<int, int, int>)null!
+                )
+            )
+            .Throw<ArgumentNullException>()
+            .Assert(exception => Assert.Equal("resultSelector", exception.ParamName));
+
+    [Fact(
+        DisplayName = "the Result-returning SelectMany overload refuses a null collection selector"
+    )]
+    public Task ResultSelectManyRefusesNullCollectionSelector() =>
+        Arrange(() => FirebreakPipeline.Ok(1))
+            .Act(result =>
+                result.SelectMany<int, int>(
+                    (Func<int, Result<int>>)null!,
+                    (Func<int, int, Result<int>>)((value, element) => FirebreakPipeline.Ok(element))
+                )
+            )
+            .Throw<ArgumentNullException>()
+            .Assert(exception => Assert.Equal("collectionSelector", exception.ParamName));
+
+    [Fact(DisplayName = "the Result-returning SelectMany overload refuses a null result selector")]
+    public Task ResultSelectManyRefusesNullResultSelector() =>
+        Arrange(() => FirebreakPipeline.Ok(1))
+            .Act(result =>
+                result.SelectMany<int, int>(
+                    (Func<int, Result<int>>)(value => FirebreakPipeline.Ok(value)),
+                    (Func<int, int, Result<int>>)null!
+                )
+            )
+            .Throw<ArgumentNullException>()
+            .Assert(exception => Assert.Equal("resultSelector", exception.ParamName));
 }
