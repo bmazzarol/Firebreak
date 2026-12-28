@@ -33,6 +33,7 @@ public class SourceOutputTests
         "no text to emit",
         "the stage declined",
         "loose collection failure",
+        "a single failure",
         "a partition failed",
         "source text declined",
         "guard: result",
@@ -178,6 +179,11 @@ public class SourceOutputTests
                             GenerationError.At(OutputDescriptor, "source text declined", origin)
                         ),
                         origin
+                    );
+
+                    // a single failure, reported without wrapping it in a collection
+                    sourceContext.ReportDiagnostics(
+                        GenerationError.At(OutputDescriptor, "a single failure", origin)
                     );
 
                     // failures handed over as a collection, and as a partition
