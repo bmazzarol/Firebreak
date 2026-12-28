@@ -140,44 +140,6 @@ public class PipelineTests
                 }
             );
 
-    [Fact(DisplayName = "CombineMany merges every failure it can find")]
-    public Task CombineManyMergesFailures() =>
-        Arrange(() =>
-                new Result<string>[]
-                {
-                    FirebreakPipeline.Fail<string>(TestDescriptor, "one"),
-                    FirebreakPipeline.Ok("two"),
-                    FirebreakPipeline.Fail<string>(TestDescriptor, "three"),
-                }
-            )
-            .Act(results => FirebreakPipeline.CombineMany(results))
-            .Assert(result => result.ErrorCount == 2);
-
-    [Fact(DisplayName = "Zip pairs two successful lanes")]
-    public Task ZipPairsLanes() =>
-        Arrange(() => (FirebreakPipeline.Ok(1), FirebreakPipeline.Ok("two")))
-            .Act(pair => FirebreakPipeline.Zip(pair.Item1, pair.Item2))
-            .Assert(zipped =>
-                zipped.IsOk && zipped.Unwrap().Item1 == 1 && zipped.Unwrap().Item2 == "two"
-            );
-
-    [Fact(DisplayName = "Zip collapses a failing lane into diagnostics")]
-    public Task ZipFailsWhenEitherLaneFails() =>
-        Arrange(() =>
-                (
-                    FirebreakPipeline.Ok(1),
-                    FirebreakPipeline.Fail<string>(TestDescriptor, "two is bad")
-                )
-            )
-            .Act(pair => FirebreakPipeline.Zip(pair.Item1, pair.Item2))
-            .Assert(zipped => zipped.IsErr && zipped.ErrorCount == 1);
-
-    [Fact(DisplayName = "Combine keeps the left value when both succeed")]
-    public Task CombinePrefersLeft() =>
-        Arrange(() => (FirebreakPipeline.Ok("left"), FirebreakPipeline.Ok("right")))
-            .Act(pair => FirebreakPipeline.Combine(pair.Item1, pair.Item2))
-            .Assert(combined => combined.IsOk && combined.Unwrap() == "left");
-
     [Fact(DisplayName = "Generation errors are value equal across passes")]
     public Task GenerationErrorsCompareByValue() =>
         Arrange(() =>
@@ -355,7 +317,7 @@ public class PipelineTests
                 Assert.True(result.IsErr);
                 Assert.Contains(
                     "the template is unbalanced",
-                    result.Match(_ => string.Empty, errors => errors[0].Message),
+                    result.ToDiagnostics()[0].GetMessage(),
                     StringComparison.Ordinal
                 );
             });

@@ -5,7 +5,6 @@ using Firebreak;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
-using Microsoft.CodeAnalysis.Diagnostics;
 using Microsoft.CodeAnalysis.Text;
 #region Example
 
@@ -54,14 +53,20 @@ public class ExtensionTests
             );
 
             var rendered = names
-                .MapResult(name => "class " + name + "Generated {}", TestDescriptor)
-                .FlatMapResult(text =>
-                    text.Contains("Bad", StringComparison.Ordinal)
-                        ? FirebreakPipeline.Fail<string>(
-                            TestDescriptor,
-                            text + " cannot be emitted"
+                .Select(
+                    (result, _) =>
+                        result.Map(name => "class " + name + "Generated {}", TestDescriptor)
+                )
+                .Select(
+                    (result, _) =>
+                        result.FlatMap(text =>
+                            text.Contains("Bad", StringComparison.Ordinal)
+                                ? FirebreakPipeline.Fail<string>(
+                                    TestDescriptor,
+                                    text + " cannot be emitted"
+                                )
+                                : FirebreakPipeline.Ok(text)
                         )
-                        : FirebreakPipeline.Ok(text)
                 );
 
             var partition = rendered.PartitionResults();
@@ -113,46 +118,6 @@ public class ExtensionTests
         }
     }
 
-#pragma warning disable RS1036 // test only analyzer, not shipped to the compiler
-#pragma warning disable RS1041 // test only analyzer, not shipped to the compiler
-    [DiagnosticAnalyzer(LanguageNames.CSharp)]
-    private sealed class ReportingAnalyzer : DiagnosticAnalyzer
-    {
-        public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics =>
-            ImmutableArray.Create(TestDescriptor);
-
-        public override void Initialize(AnalysisContext context)
-        {
-            context.ConfigureGeneratedCodeAnalysis(GeneratedCodeAnalysisFlags.None);
-            context.EnableConcurrentExecution();
-
-            context.RegisterSyntaxNodeAction(
-                syntaxContext =>
-                    syntaxContext.Report(
-                        FirebreakPipeline.Fail<int>(
-                            TestDescriptor,
-                            "the declaration is unusable",
-                            syntaxContext.Node
-                        )
-                    ),
-                SyntaxKind.ClassDeclaration
-            );
-
-            context.RegisterOperationAction(
-                operationContext => operationContext.Report(FirebreakPipeline.Ok(1)),
-                OperationKind.Invocation
-            );
-
-            context.RegisterCompilationAction(compilationContext =>
-                compilationContext.Report(
-                    FirebreakPipeline.Fail<int>(TestDescriptor, "the compilation is unusable")
-                )
-            );
-        }
-    }
-#pragma warning restore RS1041
-#pragma warning restore RS1036
-
     [Fact(DisplayName = "the provider extensions map, flatten and partition without throwing")]
     public Task ProviderExtensionsComposeThePipeline() =>
         Arrange(() => Compile("class Bad {}\nclass Good {}"))
@@ -184,27 +149,6 @@ public class ExtensionTests
                     );
                 }
             );
-
-    [Fact(DisplayName = "reporting a result through an analysis context locates the diagnostic")]
-    public Task AnalysisContextsReportLocatedDiagnostics() =>
-        Arrange(() => Compile("class Bad { void M() { M(); } }"))
-            .Act(async compilation =>
-                await compilation
-                    .WithAnalyzers(
-                        ImmutableArray.Create<DiagnosticAnalyzer>(new ReportingAnalyzer())
-                    )
-                    .GetAllDiagnosticsAsync(TestContext.Current.CancellationToken)
-            )
-            .Assert(diagnostics =>
-            {
-                var reported = diagnostics
-                    .Where(diagnostic =>
-                        string.Equals(diagnostic.Id, "TEST007", StringComparison.Ordinal)
-                    )
-                    .ToList();
-                Assert.Equal(2, reported.Count);
-                Assert.Contains(reported, diagnostic => diagnostic.Location != Location.None);
-            });
 
     [Fact(DisplayName = "AddSourceOrReport emits a success and reports the failure beside it")]
     public Task AddSourceOrReportEmitsSuccessAndReportsFailure() =>

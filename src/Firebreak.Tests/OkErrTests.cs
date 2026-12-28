@@ -109,8 +109,8 @@ public class OkErrTests
                 {
                     Assert.True(result.IsErr);
                     Assert.Equal(
-                        "rendering is impossible",
-                        result.Match(_ => string.Empty, errors => errors[0].Message)
+                        "Stage failure: rendering is impossible",
+                        result.ToDiagnostics()[0].GetMessage()
                     );
                 }
             );
@@ -174,8 +174,8 @@ public class OkErrTests
                 {
                     Assert.True(result.IsErr);
                     Assert.Equal(
-                        "the next stage declined",
-                        result.Match(_ => string.Empty, errors => errors[0].Message)
+                        "Stage failure: the next stage declined",
+                        result.ToDiagnostics()[0].GetMessage()
                     );
                 }
             );
@@ -191,23 +191,6 @@ public class OkErrTests
                 var diagnostic = result.ToDiagnostics()[0];
                 Assert.Equal("FB0001", diagnostic.Id);
             });
-
-    [Fact(DisplayName = "a success reports nothing when its branch is missing")]
-    public Task SuccessMatchRequiresTheSuccessBranch() =>
-        Arrange(() => FirebreakPipeline.Ok(1))
-            .Act(result =>
-            {
-                try
-                {
-                    result.Match<int>(null!, errors => 0);
-                    return "no exception";
-                }
-                catch (ArgumentNullException exception)
-                {
-                    return exception.ParamName;
-                }
-            })
-            .Assert(parameter => parameter == "onOk");
 
     [Fact(DisplayName = "a failure cannot be read with Try")]
     public Task FailureCannotBeReadWithTry() =>
