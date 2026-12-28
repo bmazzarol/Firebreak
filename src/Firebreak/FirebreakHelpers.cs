@@ -107,10 +107,7 @@ public static class FirebreakSemanticHelpers
         DiagnosticDescriptor descriptor,
         string message,
         SyntaxNode node
-    ) =>
-        new Err<T>(
-            EquatableArray<GenerationError>.Create(GenerationError.At(descriptor, message, node))
-        );
+    ) => ErrFactory.Create<T>(GenerationError.At(descriptor, message, node));
 }
 
 /// <summary>
@@ -148,13 +145,11 @@ public static class FirebreakAttributeHelpers
             return new Ok<AttributeSyntax>(attribute);
         }
 
-        return new Err<AttributeSyntax>(
-            EquatableArray<GenerationError>.Create(
-                GenerationError.At(
-                    descriptor ?? FirebreakDescriptors.InternalError,
-                    $"Missing attribute: {attributeName}.",
-                    node
-                )
+        return ErrFactory.Create<AttributeSyntax>(
+            GenerationError.At(
+                descriptor ?? FirebreakDescriptors.InternalError,
+                $"Missing attribute: {attributeName}.",
+                node
             )
         );
     }
@@ -219,27 +214,19 @@ public static class FirebreakAttributeHelpers
 
         if (attribute.ArgumentList is null)
         {
-            return new Err<AttributeArgumentSyntax>(
-                EquatableArray<GenerationError>.Create(
-                    GenerationError.At(
-                        descriptorToUse,
-                        "The attribute has no arguments.",
-                        attribute
-                    )
-                )
+            return ErrFactory.Create<AttributeArgumentSyntax>(
+                GenerationError.At(descriptorToUse, "The attribute has no arguments.", attribute)
             );
         }
 
         var arguments = attribute.ArgumentList.Arguments;
         if (index < 0 || index >= arguments.Count)
         {
-            return new Err<AttributeArgumentSyntax>(
-                EquatableArray<GenerationError>.Create(
-                    GenerationError.At(
-                        descriptorToUse,
-                        $"Attribute argument {index} is missing.",
-                        attribute
-                    )
+            return ErrFactory.Create<AttributeArgumentSyntax>(
+                GenerationError.At(
+                    descriptorToUse,
+                    $"Attribute argument {index} is missing.",
+                    attribute
                 )
             );
         }

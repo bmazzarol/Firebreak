@@ -23,8 +23,7 @@ public static class FirebreakPipeline
     /// </summary>
     /// <param name="error">The failure to report.</param>
     /// <typeparam name="T">The value type the stage would have produced.</typeparam>
-    public static Result<T> Err<T>(GenerationError error) =>
-        new Err<T>(EquatableArray<GenerationError>.Create(error));
+    public static Result<T> Err<T>(GenerationError error) => ErrFactory.Create<T>(error);
 
     /// <summary>
     /// A failed result with several located errors.
@@ -32,7 +31,7 @@ public static class FirebreakPipeline
     /// <param name="errors">The failures to report.</param>
     /// <typeparam name="T">The value type the stage would have produced.</typeparam>
     public static Result<T> Err<T>(IEnumerable<GenerationError> errors) =>
-        new Err<T>(EquatableArray<GenerationError>.Create(errors));
+        ErrFactory.Create<T>(errors);
 
     /// <summary>
     /// A failure located at <paramref name="node" />.
@@ -45,10 +44,7 @@ public static class FirebreakPipeline
         DiagnosticDescriptor descriptor,
         string message,
         SyntaxNode node
-    ) =>
-        new Err<T>(
-            EquatableArray<GenerationError>.Create(GenerationError.At(descriptor, message, node))
-        );
+    ) => ErrFactory.Create<T>(GenerationError.At(descriptor, message, node));
 
     /// <summary>
     /// A failure located at <paramref name="node" /> with message arguments for
@@ -64,12 +60,7 @@ public static class FirebreakPipeline
         string message,
         SyntaxNode node,
         ImmutableArray<string> messageArgs
-    ) =>
-        new Err<T>(
-            EquatableArray<GenerationError>.Create(
-                GenerationError.At(descriptor, message, node, messageArgs)
-            )
-        );
+    ) => ErrFactory.Create<T>(GenerationError.At(descriptor, message, node, messageArgs));
 
     /// <summary>
     /// A failure with no syntax node to point at.
@@ -78,9 +69,7 @@ public static class FirebreakPipeline
     /// <param name="message">The human readable failure message.</param>
     /// <typeparam name="T">The value type the stage would have produced.</typeparam>
     public static Result<T> Fail<T>(DiagnosticDescriptor descriptor, string message) =>
-        new Err<T>(
-            EquatableArray<GenerationError>.Create(GenerationError.Unlocated(descriptor, message))
-        );
+        ErrFactory.Create<T>(GenerationError.Unlocated(descriptor, message));
 
     /// <summary>
     /// Runs <paramref name="action" /> and captures whatever it produces.
@@ -273,8 +262,7 @@ public static class FirebreakPipeline
         }
     }
 
-    private static Result<T> FailWith<T>(GenerationError error) =>
-        new Err<T>(EquatableArray<GenerationError>.Create(error));
+    private static Result<T> FailWith<T>(GenerationError error) => ErrFactory.Create<T>(error);
 
     private static GenerationError InternalFailure(
         Exception exception,
@@ -343,9 +331,7 @@ public static class FirebreakPipeline
             }
         }
 
-        return failures.Count == 0
-            ? new Ok<T>(value)
-            : new Err<T>(EquatableArray<GenerationError>.Create(failures));
+        return failures.Count == 0 ? new Ok<T>(value) : ErrFactory.Create<T>(failures);
     }
 
     /// <summary>
@@ -403,17 +389,15 @@ public static class FirebreakPipeline
         if (errors.Count == 0)
         {
             return firstOk
-                ?? new Err<T>(
-                    EquatableArray<GenerationError>.Create(
-                        GenerationError.Unlocated(
-                            FirebreakDescriptors.InternalError,
-                            "No result was supplied to CombineMany."
-                        )
+                ?? ErrFactory.Create<T>(
+                    GenerationError.Unlocated(
+                        FirebreakDescriptors.InternalError,
+                        "No result was supplied to CombineMany."
                     )
                 );
         }
 
-        return new Err<T>(EquatableArray<GenerationError>.Create(errors));
+        return ErrFactory.Create<T>(errors);
     }
 
     /// <summary>
@@ -442,7 +426,7 @@ public static class FirebreakPipeline
             errors.AddRange(rightError.Errors);
         }
 
-        return new Err<(A, B)>(EquatableArray<GenerationError>.Create(errors));
+        return ErrFactory.Create<(A, B)>(errors);
     }
 
     /// <summary>
@@ -470,6 +454,6 @@ public static class FirebreakPipeline
             errors.AddRange(rightError.Errors);
         }
 
-        return new Err<T>(EquatableArray<GenerationError>.Create(errors));
+        return ErrFactory.Create<T>(errors);
     }
 }
