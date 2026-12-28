@@ -88,14 +88,154 @@ public abstract record Result<T>
 
     /// <summary>
     /// Applies a stage that itself returns a <see cref="Result{T}" />,
-    /// flattening the two layers into one.
+    /// flattening the two layers into one. An exception thrown by the selector
+    /// is captured as a located error rather than escaping into the compiler.
     /// </summary>
     /// <param name="selector">The next stage in the pipeline.</param>
+    /// <param name="descriptor">
+    /// The descriptor used when the selector throws. Defaults to
+    /// <see cref="FirebreakDescriptors.InternalError" />.
+    /// </param>
     /// <typeparam name="U">The value produced by the next stage.</typeparam>
     /// <returns>
     /// The failure from either stage, or the value from the second stage.
     /// </returns>
-    public abstract Result<U> FlatMap<U>(Func<T, Result<U>> selector);
+    public abstract Result<U> FlatMap<U>(
+        Func<T, Result<U>> selector,
+        DiagnosticDescriptor? descriptor = null
+    );
+
+    /// <summary>
+    /// The LINQ name for <see cref="Map{U}" />: applies
+    /// <paramref name="selector" /> to the value when the stage succeeded, and
+    /// captures an escaping exception as a located error. Delegates to
+    /// <see cref="Map{U}" />, which stays the single implementation.
+    /// </summary>
+    /// <param name="selector">The transformation to apply.</param>
+    /// <param name="descriptor">
+    /// The descriptor used when the selector throws. Defaults to
+    /// <see cref="FirebreakDescriptors.InternalError" />.
+    /// </param>
+    /// <typeparam name="U">The value produced by the transformation.</typeparam>
+    /// <returns>The transformed result, or the original failure.</returns>
+    /// <remarks>
+    /// The C# query syntax lowers a <c>select</c> clause to <c>Select</c>, so
+    /// this alias exists so a whole pipeline can be written declaratively.
+    /// </remarks>
+    public Result<U> Select<U>(Func<T, U> selector, DiagnosticDescriptor? descriptor = null) =>
+        Map(selector, descriptor);
+
+    /// <summary>
+    /// The LINQ name for <see cref="FlatMap{U}" />: applies the next stage and
+    /// flattens the two layers into one, capturing an escaping selector
+    /// exception as a located error. Delegates to <see cref="FlatMap{U}" />,
+    /// which stays the single implementation.
+    /// </summary>
+    /// <param name="selector">The next stage in the pipeline.</param>
+    /// <param name="descriptor">
+    /// The descriptor used when the selector throws. Defaults to
+    /// <see cref="FirebreakDescriptors.InternalError" />.
+    /// </param>
+    /// <typeparam name="U">The value produced by the next stage.</typeparam>
+    /// <returns>
+    /// The failure from either stage, or the value from the second stage.
+    /// </returns>
+    /// <remarks>
+    /// The C# query syntax lowers each chained <c>from</c> clause to
+    /// <c>SelectMany</c>, so this alias exists so a whole pipeline can be
+    /// written declaratively.
+    /// </remarks>
+    public Result<U> SelectMany<U>(
+        Func<T, Result<U>> selector,
+        DiagnosticDescriptor? descriptor = null
+    ) => FlatMap(selector, descriptor);
+
+    /// <summary>
+    /// Binds a second stage to the value and combines the two values into the
+    /// result of <paramref name="resultSelector" />. The three-argument form
+    /// the C# query syntax needs: the compiler fuses the last <c>from</c>
+    /// clause with the <c>select</c> clause into one <c>SelectMany</c> call.
+    /// </summary>
+    /// <param name="collectionSelector">The second stage in the pipeline.</param>
+    /// <param name="resultSelector">
+    /// Combines the value from this stage with the value from
+    /// <paramref name="collectionSelector" />.
+    /// </param>
+    /// <param name="descriptor">
+    /// The descriptor used when either selector throws. Defaults to
+    /// <see cref="FirebreakDescriptors.InternalError" />.
+    /// </param>
+    /// <typeparam name="TElement">The value produced by the second stage.</typeparam>
+    /// <typeparam name="TResult">The value produced by the combination.</typeparam>
+    /// <returns>
+    /// The failure from either stage, or the combined value.
+    /// </returns>
+    public Result<TResult> SelectMany<TElement, TResult>(
+        Func<T, Result<TElement>> collectionSelector,
+        Func<T, TElement, TResult> resultSelector,
+        DiagnosticDescriptor? descriptor = null
+    )
+    {
+        if (collectionSelector is null)
+        {
+            throw new ArgumentNullException(nameof(collectionSelector));
+        }
+
+        if (resultSelector is null)
+        {
+            throw new ArgumentNullException(nameof(resultSelector));
+        }
+
+        return FlatMap(
+            value =>
+                collectionSelector(value).Map(inner => resultSelector(value, inner), descriptor),
+            descriptor
+        );
+    }
+
+    /// <summary>
+    /// Binds a second stage that itself returns a <see cref="Result{T}" /> to
+    /// the value, and combines the two values into the result of
+    /// <paramref name="resultSelector" />. Flattens both layers, so the query
+    /// syntax can chain any number of <c>from</c> clauses.
+    /// </summary>
+    /// <param name="collectionSelector">The second stage in the pipeline.</param>
+    /// <param name="resultSelector">
+    /// Combines the value from this stage with the value from
+    /// <paramref name="collectionSelector" />.
+    /// </param>
+    /// <param name="descriptor">
+    /// The descriptor used when either selector throws. Defaults to
+    /// <see cref="FirebreakDescriptors.InternalError" />.
+    /// </param>
+    /// <typeparam name="TElement">The value produced by the second stage.</typeparam>
+    /// <typeparam name="TResult">The value produced by the combination.</typeparam>
+    /// <returns>
+    /// The failure from either stage, or the combined value.
+    /// </returns>
+    public Result<TResult> SelectMany<TElement, TResult>(
+        Func<T, Result<TElement>> collectionSelector,
+        Func<T, TElement, Result<TResult>> resultSelector,
+        DiagnosticDescriptor? descriptor = null
+    )
+    {
+        if (collectionSelector is null)
+        {
+            throw new ArgumentNullException(nameof(collectionSelector));
+        }
+
+        if (resultSelector is null)
+        {
+            throw new ArgumentNullException(nameof(resultSelector));
+        }
+
+        return FlatMap(
+            value =>
+                collectionSelector(value)
+                    .FlatMap(inner => resultSelector(value, inner), descriptor),
+            descriptor
+        );
+    }
 
     /// <summary>
     /// Runs a validation stage over the value without transforming it. The

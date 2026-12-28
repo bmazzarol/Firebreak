@@ -71,7 +71,10 @@ public sealed record Ok<T>(T Value) : Result<T>
     }
 
     /// <inheritdoc />
-    public override Result<U> FlatMap<U>(Func<T, Result<U>> selector)
+    public override Result<U> FlatMap<U>(
+        Func<T, Result<U>> selector,
+        DiagnosticDescriptor? descriptor = null
+    )
     {
         if (selector is null)
         {
@@ -93,7 +96,11 @@ public sealed record Ok<T>(T Value) : Result<T>
         catch (Exception ex)
         {
             return ErrFactory.Create<U>(
-                GenerationError.FromException(FirebreakDescriptors.InternalError, ex, null)
+                GenerationError.FromException(
+                    descriptor ?? FirebreakDescriptors.InternalError,
+                    ex,
+                    null
+                )
             );
         }
     }

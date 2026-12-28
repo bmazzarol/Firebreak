@@ -64,6 +64,12 @@ next major announces.
 - The analyzer-context `Report` extensions - an analyzer reports with
   `ReportDiagnostic` over `result.ToDiagnostics()`, which is what the
   [diagnostic analyzers article](articles/diagnostic-analyzers.md) shows.
+- `Result<T>.FlatMap` gains an optional `DiagnosticDescriptor` parameter, so a
+  throwing selector can name the diagnostic it becomes. The parameter is
+  source-compatible - every existing `FlatMap(selector)` call keeps compiling -
+  but it changes the compiled signature, so a consumer compiled against 1.0.x
+  and linked against the new assembly needs a recompile. That recompile rides
+  the same next release as the removals above.
 
 `Guard`, `Validate`, `OrElse`, `UnwrapOr` and `UnwrapOrElse` stay: the first two
 have wave-3 adopters, and the last three are the standard Result primitives,

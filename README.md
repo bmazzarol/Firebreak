@@ -73,11 +73,32 @@ A cancelled compilation is the one exception allowed to propagate. It is not a
 failure of the code being generated, and reporting it as one hides the reason the
 compilation stopped.
 
+## Query syntax
+
+`Result<T>` also carries the LINQ names: `Select` is `Map`, and `SelectMany` is
+`FlatMap`. They delegate to the same implementation, so a pipeline can be written
+with the C# query syntax instead of chained calls - each `from` clause lowers to
+a `SelectMany` and each `select` to a `Select`:
+
+```csharp
+var pipeline =
+    from method in candidates
+    from symbol in GetDeclaredSymbol(method, model, token)
+    from parts in Parse(symbol, token)
+    select Render(parts);
+```
+
+The compiler fuses the last `from` with the `select`, so the three-argument
+`SelectMany(collectionSelector, resultSelector)` overload is what makes a
+multi-stage query compile. Like `Map` and `FlatMap`, a selector that throws
+becomes a located diagnostic instead of `AD0001`; the optional descriptor says
+which one to report, defaulting to `FirebreakDescriptors.InternalError` (FB0001).
+
 ## API
 
 | Type | What it gives you |
 | --- | --- |
-| `Result<T>` | `Ok<T>` or `Err<T>`, with `Map`, `FlatMap`, `Guard`, `ToDiagnostics`, and the Result primitives (`OrElse`, `UnwrapOr`, `UnwrapOrElse`) - see the [pipeline pattern article](https://bmazzarol.github.io/Firebreak/articles/pipeline-pattern.html) |
+| `Result<T>` | `Ok<T>` or `Err<T>`, with `Map`, `FlatMap`, `Guard`, `ToDiagnostics`, the LINQ aliases `Select`/`SelectMany`, and the Result primitives (`OrElse`, `UnwrapOr`, `UnwrapOrElse`) - see the [pipeline pattern article](https://bmazzarol.github.io/Firebreak/articles/pipeline-pattern.html) |
 | `GenerationError` | descriptor, message, syntax tree and span, materialised with `ToDiagnostic()` |
 | `EquatableArray<T>` | an `ImmutableArray<T>` that compares by value |
 | `PartitionedResult<T>` | the values that succeeded and the failures that did not |
