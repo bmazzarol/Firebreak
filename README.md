@@ -77,7 +77,7 @@ compilation stopped.
 
 | Type | What it gives you |
 | --- | --- |
-| `Result<T>` | `Ok<T>` or `Err<T>`, with `Map`, `FlatMap`, `Guard`, `UnwrapOr`, `ToDiagnostics` |
+| `Result<T>` | `Ok<T>` or `Err<T>`, with `Map`, `FlatMap`, `Guard`, `ToDiagnostics`, and the Result primitives (`OrElse`, `UnwrapOr`, `UnwrapOrElse`) - see the [pipeline pattern article](https://bmazzarol.github.io/Firebreak/articles/pipeline-pattern.html) |
 | `GenerationError` | descriptor, message, syntax tree and span, materialised with `ToDiagnostic()` |
 | `EquatableArray<T>` | an `ImmutableArray<T>` that compares by value |
 | `PartitionedResult<T>` | the values that succeeded and the failures that did not |

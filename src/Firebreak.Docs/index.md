@@ -35,7 +35,7 @@ Result<T> = Ok<T>(value) | Err<T>(EquatableArray<GenerationError>)
 
 | Type | Purpose |
 | --- | --- |
-| `Result<T>` | The pipeline type. `Map`, `FlatMap`, `Guard`, `ToDiagnostics` |
+| `Result<T>` | The pipeline type. `Map`, `FlatMap`, `Guard`, `ToDiagnostics`, and the Result primitives (`OrElse`, `UnwrapOr`, `UnwrapOrElse`) - see the [pipeline pattern article](articles/pipeline-pattern.md) |
 | `GenerationError` | Descriptor, message, syntax tree, span |
 | `EquatableArray<T>` | `ImmutableArray` that compares by value |
 | `PartitionedResult<T>` | Values that succeeded, failures that did not |
@@ -47,10 +47,13 @@ Result<T> = Ok<T>(value) | Err<T>(EquatableArray<GenerationError>)
 - [Incremental generators](articles/incremental-generators.md)
 - [Diagnostic analyzers](articles/diagnostic-analyzers.md)
 
-## Breaking changes in the next major
+## Breaking changes carried by the next release
 
-The 1.x surface carried members with no call site across the monorepo. They are
-removed in the next major (2.0); the 1.x line keeps them until then.
+The 1.0 surface carried members with no call site across the monorepo's on-main
+repos. This change removes them, and the next release off main - the tag after
+1.0.5 - ships without them. A consumer still calling one of them pins 1.0.5
+until it migrates; for that consumer the removal is the breaking change the
+next major announces.
 
 - `Result<T>.Match` - the fold is covered by `IsOk`, `Try`, `UnwrapOr` and
   `UnwrapOrElse`, and the boundary helpers consume a result for you.
