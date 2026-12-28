@@ -9,10 +9,8 @@ namespace Firebreak.Benchmarks;
 
 public static class Program
 {
-    public static void Main()
-    {
-        BenchmarkRunner.Run<FirebreakPipelineBenchmarks>();
-    }
+    public static void Main(string[] args) =>
+        BenchmarkSwitcher.FromAssembly(typeof(Program).Assembly).RunAll(args: args);
 }
 
 [DotTraceDiagnoser]

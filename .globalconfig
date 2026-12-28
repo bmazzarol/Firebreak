@@ -25,3 +25,7 @@ dotnet_diagnostic.CA1848.severity = none
 
 # Add at least one assertion to this test case.
 dotnet_diagnostic.S2699.severity = suggestion
+
+# GetHashCode may reference a mutable field when the field is a cache of a
+# pure function of immutable state (EquatableArray's lazily-computed hash)
+dotnet_diagnostic.S2328.severity = none
