@@ -70,6 +70,14 @@ next major announces.
   but it changes the compiled signature, so a consumer compiled against 1.0.x
   and linked against the new assembly needs a recompile. That recompile rides
   the same next release as the removals above.
+- `EquatableArray<T>.GetEnumerator` returns the immutable array's struct
+  enumerator (`ImmutableArray<T>.Enumerator`) instead of `IEnumerator<T>`,
+  dropping the per-element bounds check and the iterator allocation.
+  `foreach` binds statically to the method it finds, so code compiled against
+  1.0.5 that iterates an `EquatableArray<T>` throws `MissingMethodException`
+  against the new assembly until it recompiles - stronger than the `FlatMap`
+  note above, where only the compiled signature changes and the call site
+  keeps working.
 
 `Guard`, `Validate`, `OrElse`, `UnwrapOr` and `UnwrapOrElse` stay: the first two
 have wave-3 adopters, and the last three are the standard Result primitives,

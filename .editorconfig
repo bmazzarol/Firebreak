@@ -8,3 +8,9 @@ charset = utf-8
 
 [*.{cs,csproj,props,json,yml,yaml,nix}]
 indent_size = 4
+
+# The cached hash in EquatableArray is a mutable field by design - a cache of
+# a pure function of immutable state - so S2328 stays alive everywhere else
+# and is silenced here, the one place the cache is the point.
+[src/Firebreak/EquatableArray.cs]
+dotnet_diagnostic.S2328.severity = none
