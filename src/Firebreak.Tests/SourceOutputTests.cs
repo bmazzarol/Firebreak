@@ -46,31 +46,32 @@ public class SourceOutputTests
     {
         // Runs a helper that is meant to refuse a missing argument, and turns
         // the refusal into a reportable failure naming the argument.
-        private static GenerationError GuardFailure(Action action) =>
-            FirebreakPipeline
-                .Capture(
-                    () =>
-                    {
-                        action();
-                        return true;
-                    },
-                    exception =>
-                        GenerationError.AtFormat(
-                            OutputDescriptor,
-                            null,
-                            "guard: "
-                                + (
-                                    exception is ArgumentNullException argumentException
-                                        ? argumentException.ParamName
-                                        : exception.GetType().Name
-                                )
-                        ),
-                    null
-                )
-                .Match<GenerationError>(
-                    _ => GenerationError.Unlocated(OutputDescriptor, "the guard did not fire"),
-                    errors => errors.First()
-                );
+        private static GenerationError GuardFailure(Action action)
+        {
+            var guarded = FirebreakPipeline.Capture(
+                () =>
+                {
+                    action();
+                    return true;
+                },
+                exception =>
+                    GenerationError.AtFormat(
+                        OutputDescriptor,
+                        null,
+                        "guard: "
+                            + (
+                                exception is ArgumentNullException argumentException
+                                    ? argumentException.ParamName
+                                    : exception.GetType().Name
+                            )
+                    ),
+                null
+            );
+
+            return guarded.IsErr
+                ? ((Err<bool>)guarded).Errors.First()
+                : GenerationError.Unlocated(OutputDescriptor, "the guard did not fire");
+        }
 
         public void Initialize(IncrementalGeneratorInitializationContext context)
         {
