@@ -66,21 +66,18 @@ public class ExtensionTests
 
             var partition = rendered.PartitionResults();
 
-            context.RegisterSourceOutput(
-                partition,
-                (sourceContext, outcome) =>
-                {
-                    sourceContext.ReportDiagnostics(outcome);
+            context.RegisterSourceOutput(partition, (sourceContext, outcome) =>
+            {
+                sourceContext.ReportDiagnostics(outcome);
 
-                    foreach (var value in outcome.Values)
-                    {
-                        sourceContext.AddSourceOrReport(
-                            "generated.g.cs",
-                            FirebreakPipeline.Ok(SourceText.From(value, Encoding.UTF8))
-                        );
-                    }
+                foreach (var value in outcome.Values)
+                {
+                    sourceContext.AddSourceOrReport(
+                        "generated.g.cs",
+                        FirebreakPipeline.Ok(SourceText.From(value, Encoding.UTF8))
+                    );
                 }
-            );
+            });
         }
     }
 
@@ -104,18 +101,15 @@ public class ExtensionTests
                     result.Map(value => SourceText.From(value, Encoding.UTF8), TestDescriptor)
             );
 
-            context.RegisterSourceOutput(
-                text,
-                (sourceContext, result) =>
-                {
-                    sourceContext.AddSourceOrReport("emitted.g.cs", result);
-                    sourceContext.AddSourceOrReport(
-                        "failed.g.cs",
-                        FirebreakPipeline.Fail<SourceText>(TestDescriptor, "the stage declined")
-                    );
-                    sourceContext.ReportDiagnostics(result);
-                }
-            );
+            context.RegisterSourceOutput(text, (sourceContext, result) =>
+            {
+                sourceContext.AddSourceOrReport("emitted.g.cs", result);
+                sourceContext.AddSourceOrReport(
+                    "failed.g.cs",
+                    FirebreakPipeline.Fail<SourceText>(TestDescriptor, "the stage declined")
+                );
+                sourceContext.ReportDiagnostics(result);
+            });
         }
     }
 
@@ -176,24 +170,17 @@ public class ExtensionTests
             .Assert(
                 (_, outcome) =>
                 {
-                    Assert.All(
-                        outcome.diagnostics,
-                        diagnostic => Assert.NotEqual("AD0001", diagnostic.Id)
+                    Assert.All(outcome.diagnostics, diagnostic =>
+                        Assert.NotEqual("AD0001", diagnostic.Id)
                     );
-                    Assert.Contains(
-                        outcome.diagnostics,
-                        diagnostic =>
-                            string.Equals(diagnostic.Id, "TEST007", StringComparison.Ordinal)
+                    Assert.Contains(outcome.diagnostics, diagnostic =>
+                        string.Equals(diagnostic.Id, "TEST007", StringComparison.Ordinal)
                     );
-                    Assert.Contains(
-                        outcome.generated,
-                        tree =>
-                            tree.ToString()
-                                .Contains("class GoodGenerated {}", StringComparison.Ordinal)
+                    Assert.Contains(outcome.generated, tree =>
+                        tree.ToString().Contains("class GoodGenerated {}", StringComparison.Ordinal)
                     );
-                    Assert.DoesNotContain(
-                        outcome.generated,
-                        tree => tree.ToString().Contains("Bad", StringComparison.Ordinal)
+                    Assert.DoesNotContain(outcome.generated, tree =>
+                        tree.ToString().Contains("Bad", StringComparison.Ordinal)
                     );
                 }
             );
@@ -240,10 +227,8 @@ public class ExtensionTests
                 (_, outcome) =>
                 {
                     Assert.Contains("// Good", outcome.generated, StringComparison.Ordinal);
-                    Assert.Contains(
-                        outcome.diagnostics,
-                        diagnostic =>
-                            string.Equals(diagnostic.Id, "TEST007", StringComparison.Ordinal)
+                    Assert.Contains(outcome.diagnostics, diagnostic =>
+                        string.Equals(diagnostic.Id, "TEST007", StringComparison.Ordinal)
                     );
                 }
             );
