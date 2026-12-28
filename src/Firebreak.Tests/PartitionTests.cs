@@ -123,50 +123,6 @@ public class PartitionTests
             .Act(partitions => partitions.first.Equals(partitions.second))
             .Assert(equal => !equal);
 
-    [Fact(DisplayName = "CombineMany on an empty collection is a failure, not a crash")]
-    public Task CombineManyWithoutInputFails() =>
-        Arrange(() => ImmutableArray<Result<string>>.Empty)
-            .Act(results => FirebreakPipeline.CombineMany(results))
-            .Assert(result =>
-            {
-                Assert.True(result.IsErr);
-                Assert.Equal("FB0001", result.ToDiagnostics()[0].Id);
-            });
-
-    [Fact(DisplayName = "CombineMany keeps the first value when nothing failed")]
-    public Task CombineManyWithAllSuccesses() =>
-        Arrange(() =>
-                new Result<string>[]
-                {
-                    FirebreakPipeline.Ok("first"),
-                    FirebreakPipeline.Ok("second"),
-                }
-            )
-            .Act(results => FirebreakPipeline.CombineMany(results))
-            .Assert(result => result.IsOk && result.Unwrap() == "first");
-
-    [Fact(DisplayName = "Zip merges the failures of both lanes")]
-    public Task ZipKeepsEveryFailure() =>
-        Arrange(() =>
-                (
-                    left: FirebreakPipeline.Fail<int>(TestDescriptor, "left"),
-                    right: FirebreakPipeline.Fail<string>(TestDescriptor, "right")
-                )
-            )
-            .Act(lanes => FirebreakPipeline.Zip(lanes.left, lanes.right))
-            .Assert(zipped => zipped.IsErr && zipped.ErrorCount == 2);
-
-    [Fact(DisplayName = "Combine merges two failures of the same type")]
-    public Task CombineMergesFailures() =>
-        Arrange(() =>
-                (
-                    left: FirebreakPipeline.Fail<string>(TestDescriptor, "left"),
-                    right: FirebreakPipeline.Fail<string>(TestDescriptor, "right")
-                )
-            )
-            .Act(lanes => FirebreakPipeline.Combine(lanes.left, lanes.right))
-            .Assert(combined => combined.IsErr && combined.ErrorCount == 2);
-
     [Fact(DisplayName = "an Err reports each located error in input order")]
     public Task ErrReportsEveryError() =>
         Arrange(() =>
@@ -186,7 +142,7 @@ public class PartitionTests
             .Assert(result =>
             {
                 Assert.Equal(2, result.ErrorCount);
-                Assert.Equal("first", result.Match(_ => string.Empty, errors => errors[0].Message));
+                Assert.Equal("Partition failure: first", result.ToDiagnostics()[0].GetMessage());
             });
 
     [Fact(DisplayName = "the Result factories build the same shapes as the pipeline")]
@@ -249,23 +205,6 @@ public class PartitionTests
             .Assert(outcome =>
                 outcome.Item1 == 0 && outcome.Item2 == "FB0001" && outcome.Item3 == "FB0001"
             );
-
-    [Fact(DisplayName = "Match insists on the failure branch")]
-    public Task MatchRequiresTheFailureBranch() =>
-        Arrange(() => FirebreakPipeline.Fail<int>(TestDescriptor, "bad"))
-            .Act(result =>
-            {
-                try
-                {
-                    result.Match(_ => 0, null!);
-                    return "no exception";
-                }
-                catch (ArgumentNullException exception)
-                {
-                    return exception.ParamName;
-                }
-            })
-            .Assert(parameter => parameter == "onErr");
 
     [Fact(DisplayName = "an equatable array compares by content, not by reference")]
     public Task EquatableArraysCompareByContent() =>

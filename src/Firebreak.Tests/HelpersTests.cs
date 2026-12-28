@@ -249,7 +249,7 @@ public class HelpersTests
                 Assert.True(result.IsErr);
                 Assert.Equal(
                     "Expected a compile time constant value.",
-                    result.Match(_ => string.Empty, errors => errors[0].Message)
+                    result.UnwrapOrElse(errors => errors[0].Message)
                 );
             });
 
@@ -271,8 +271,8 @@ public class HelpersTests
             {
                 Assert.True(result.IsErr);
                 Assert.Equal(
-                    "Attribute argument 5 is missing.",
-                    result.Match(_ => string.Empty, errors => errors[0].Message)
+                    "Helper failure: Attribute argument 5 is missing.",
+                    result.ToDiagnostics()[0].GetMessage()
                 );
             });
 
@@ -294,10 +294,7 @@ public class HelpersTests
             .Assert(result =>
             {
                 Assert.True(result.IsOk);
-                Assert.Equal(
-                    "global::Marker",
-                    result.Match(attribute => attribute.Name.ToString(), _ => string.Empty)
-                );
+                Assert.Equal("global::Marker", result.Unwrap().Name.ToString());
             });
 
     [Fact(DisplayName = "a qualified attribute name is matched on its right most part")]

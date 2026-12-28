@@ -56,14 +56,12 @@ dotnet add package Firebreak
 and a syntax node location.
 
 ```csharp
-var result = FirebreakPipeline
+var rendered = FirebreakPipeline
     .Capture(() => GetAttribute(node))
     .Map(attribute => Parse(attribute))
-    .Map(model => Render(model))
-    .Match(
-        value => context.AddSource("Generated.cs", value),
-        errors => context.ReportDiagnostic(errors.Select(e => e.ToDiagnostic()))
-    );
+    .Map(model => Render(model));
+
+context.AddSourceOrReport("Generated.cs", rendered);
 ```
 
 A stage that throws does not take the generator down with it. `Capture` turns an
@@ -79,17 +77,17 @@ compilation stopped.
 
 | Type | What it gives you |
 | --- | --- |
-| `Result<T>` | `Ok<T>` or `Err<T>`, with `Map`, `FlatMap`, `Guard`, `Match`, `ToDiagnostics` |
+| `Result<T>` | `Ok<T>` or `Err<T>`, with `Map`, `FlatMap`, `Guard`, `UnwrapOr`, `ToDiagnostics` |
 | `GenerationError` | descriptor, message, syntax tree and span, materialised with `ToDiagnostic()` |
 | `EquatableArray<T>` | an `ImmutableArray<T>` that compares by value |
 | `PartitionedResult<T>` | the values that succeeded and the failures that did not |
 | `LocatedFailureException` | an exception that already carries its located error |
-| `FirebreakPipeline` | `Capture`, `Partition`, `Combine`, `CombineMany`, `Zip` |
+| `FirebreakPipeline` | `Capture`, `Partition`, `Validate` |
 | `FirebreakDescriptorExtensions` | `descriptor.Fail(message, node)` for a located failure |
 | `FirebreakSemanticHelpers` | null-safe `GetDeclaredSymbol`, `GetTypeInfo`, `GetConstantValue` |
 | `FirebreakAttributeHelpers` | attribute and argument access that fails with a location |
 | `FirebreakSourceOutputExtensions` | `AddSourceOrReport`, `ReportDiagnostics` |
-| `IncrementalValuesProviderExtensions` | `MapResult`, `FlatMapResult`, `PartitionResults` |
+| `IncrementalValuesProviderExtensions` | `PartitionResults` |
 
 ## Using it in a generator
 

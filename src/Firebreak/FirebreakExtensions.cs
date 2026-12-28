@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Text;
 using Microsoft.CodeAnalysis;
-using Microsoft.CodeAnalysis.Diagnostics;
 using Microsoft.CodeAnalysis.Text;
 
 namespace Firebreak;
@@ -277,44 +276,6 @@ public static class FirebreakSourceOutputExtensions
 public static class IncrementalValuesProviderExtensions
 {
     /// <summary>
-    /// Runs <paramref name="selector" /> over the value of each result, keeping
-    /// the failures as they are.
-    /// </summary>
-    /// <param name="source">The upstream provider of results.</param>
-    /// <param name="selector">The transformation to apply to each value.</param>
-    /// <param name="descriptor">
-    /// The descriptor used when the selector throws.
-    /// </param>
-    /// <typeparam name="TIn">The value type of the upstream results.</typeparam>
-    /// <typeparam name="TOut">The value type of the mapped results.</typeparam>
-    /// <returns>A provider of mapped results.</returns>
-    public static IncrementalValuesProvider<Result<TOut>> MapResult<TIn, TOut>(
-        this IncrementalValuesProvider<Result<TIn>> source,
-        Func<TIn, TOut> selector,
-        DiagnosticDescriptor? descriptor = null
-    )
-    {
-        return source.Select((result, _) => result.Map(selector, descriptor));
-    }
-
-    /// <summary>
-    /// Runs a stage that itself returns a <see cref="Result{T}" /> over the
-    /// value of each result.
-    /// </summary>
-    /// <param name="source">The upstream provider of results.</param>
-    /// <param name="selector">The next stage in the pipeline.</param>
-    /// <typeparam name="TIn">The value type of the upstream results.</typeparam>
-    /// <typeparam name="TOut">The value type of the mapped results.</typeparam>
-    /// <returns>A provider of mapped results.</returns>
-    public static IncrementalValuesProvider<Result<TOut>> FlatMapResult<TIn, TOut>(
-        this IncrementalValuesProvider<Result<TIn>> source,
-        Func<TIn, Result<TOut>> selector
-    )
-    {
-        return source.Select((result, _) => result.FlatMap(selector));
-    }
-
-    /// <summary>
     /// Collects the provider's results into the values that succeeded and the
     /// failures that did not.
     /// </summary>
@@ -326,51 +287,5 @@ public static class IncrementalValuesProviderExtensions
     )
     {
         return source.Collect().Select((results, _) => FirebreakPipeline.Partition(results));
-    }
-}
-
-/// <summary>
-/// Reporting helpers for diagnostic analyzers.
-/// </summary>
-public static class FirebreakAnalysisContextExtensions
-{
-    /// <summary>
-    /// Reports every located diagnostic the result carries.
-    /// </summary>
-    /// <param name="context">The syntax node analysis context.</param>
-    /// <param name="result">The result to report.</param>
-    /// <typeparam name="T">The value type of the result.</typeparam>
-    public static void Report<T>(this SyntaxNodeAnalysisContext context, Result<T> result) =>
-        ReportDiagnostics(result, context.ReportDiagnostic);
-
-    /// <summary>
-    /// Reports every located diagnostic the result carries.
-    /// </summary>
-    /// <param name="context">The operation analysis context.</param>
-    /// <param name="result">The result to report.</param>
-    /// <typeparam name="T">The value type of the result.</typeparam>
-    public static void Report<T>(this OperationAnalysisContext context, Result<T> result) =>
-        ReportDiagnostics(result, context.ReportDiagnostic);
-
-    /// <summary>
-    /// Reports every located diagnostic the result carries.
-    /// </summary>
-    /// <param name="context">The compilation analysis context.</param>
-    /// <param name="result">The result to report.</param>
-    /// <typeparam name="T">The value type of the result.</typeparam>
-    public static void Report<T>(this CompilationAnalysisContext context, Result<T> result) =>
-        ReportDiagnostics(result, context.ReportDiagnostic);
-
-    private static void ReportDiagnostics<T>(Result<T> result, Action<Diagnostic> report)
-    {
-        if (result.IsOk)
-        {
-            return;
-        }
-
-        foreach (var diagnostic in result.ToDiagnostics())
-        {
-            report(diagnostic);
-        }
     }
 }

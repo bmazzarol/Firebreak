@@ -15,17 +15,23 @@ public class MissingFailureMessageAnalyzer : DiagnosticAnalyzer
         context.RegisterSyntaxNodeAction(ctx =>
         {
             var result = CheckTarget(ctx.Node, ctx.SemanticModel, ctx.CancellationToken);
-            ctx.Report(result);
+            if (result.IsErr)
+            {
+                foreach (var diagnostic in result.ToDiagnostics())
+                {
+                    ctx.ReportDiagnostic(diagnostic);
+                }
+            }
         }, SyntaxKind.IfStatement);
     }
 }
 ```
 
-`Report` is defined for `SyntaxNodeAnalysisContext`, `OperationAnalysisContext`
-and `CompilationAnalysisContext`. Each one walks the `Err` payload and calls
-`ReportDiagnostic` with the diagnostic materialised from the stored descriptor
-and span. For an `Ok` it does nothing, which is what makes it safe to call at
-the end of a stage.
+An analyzer reports through Roslyn's own `ReportDiagnostic`, over the diagnostics
+`ToDiagnostics` materialises from the stored descriptor and span. For an `Ok` the
+array is empty, so the loop does nothing, which is what makes it safe to run at
+the end of a stage. A single located failure does not need the loop: a
+`GenerationError` converts straight to a diagnostic with `ToDiagnostic()`.
 
 ## Rules that must carry a message
 
