@@ -108,7 +108,7 @@ rejects, it keeps the value and turns the rejection into the result's failure.
 | `EquatableArray<T>` | an `ImmutableArray<T>` that compares by value |
 | `PartitionedResult<T>` | the values that succeeded and the failures that did not |
 | `LocatedFailureException` | an exception that already carries its located error |
-| `FirebreakPipeline` | `Capture`, `Partition`, `Validate` |
+| `FirebreakPipeline` | `Capture`, `Partition`, `Validate`, and the value-or-fail constructors `From`, `Cast`, `Collect` |
 | `FirebreakDescriptorExtensions` | `descriptor.Fail(message, node)` for a located failure |
 | `FirebreakSemanticHelpers` | null-safe `GetDeclaredSymbol`, `GetTypeInfo`, `GetConstantValue` |
 | `FirebreakAttributeHelpers` | attribute and argument access that fails with a location |

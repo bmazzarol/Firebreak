@@ -34,6 +34,74 @@ public static class FirebreakPipeline
         ErrFactory.Create<T>(errors);
 
     /// <summary>
+    /// A result from a value that may not exist: the value when it is present,
+    /// the failure when it is null. Roslyn hands generators symbols, nodes and
+    /// parsed types that may be null, and this is the shape that check takes
+    /// over and over - the <c>ok_or</c> of the Result world. A reference type
+    /// fails on null, a nullable value type fails without a value, and a plain
+    /// value type always succeeds.
+    /// </summary>
+    /// <param name="value">The value the stage produced, or null.</param>
+    /// <param name="error">The failure to report when the value is null.</param>
+    /// <typeparam name="T">The value type the stage would have produced.</typeparam>
+    /// <returns>Ok with the value, or Err with the failure.</returns>
+    public static Result<T> From<T>(T? value, GenerationError error) =>
+        value is null ? Err<T>(error) : Ok(value);
+
+    /// <summary>
+    /// A result from a value that may not be the type the stage needs: the
+    /// narrowed value when it is of the type, the failure when it is not. A
+    /// generator is handed <see cref="SyntaxNode" />s and <see cref="ISymbol" />s
+    /// and asked to narrow them; this is the narrowing as a value, so a stage
+    /// that cannot narrow reports instead of casting blind.
+    /// </summary>
+    /// <param name="value">The value to narrow.</param>
+    /// <param name="error">The failure to report when the value is not of the type.</param>
+    /// <typeparam name="TSyntax">The type the stage needs.</typeparam>
+    /// <returns>Ok with the narrowed value, or Err with the failure.</returns>
+    public static Result<TSyntax> Cast<TSyntax>(object? value, GenerationError error)
+        where TSyntax : class
+        => value is TSyntax narrowed ? Ok(narrowed) : Err<TSyntax>(error);
+
+    /// <summary>
+    /// A result from a sequence of results: Ok with every value when every stage
+    /// succeeded, Err with every failure when any did not. Where
+    /// <see cref="Partition{T}(IEnumerable{Result{T}})" /> keeps the values and
+    /// the failures together, <c>Collect</c> keeps the values only when there are
+    /// no failures - the shape a fold over per-item results takes when partial
+    /// work is not worth keeping.
+    /// </summary>
+    /// <param name="results">The results to fold.</param>
+    /// <typeparam name="T">The value type of the stages.</typeparam>
+    /// <returns>Ok with every value, or Err with every failure.</returns>
+    public static Result<ImmutableArray<T>> Collect<T>(IEnumerable<Result<T>> results)
+    {
+        if (results is null)
+        {
+            throw new ArgumentNullException(nameof(results));
+        }
+
+        var values = new List<T>();
+        var errors = new List<GenerationError>();
+
+        foreach (var result in results)
+        {
+            if (result is Ok<T> ok)
+            {
+                values.Add(ok.Value);
+            }
+            else if (result is Err<T> err)
+            {
+                errors.AddRange(err.Errors);
+            }
+        }
+
+        return errors.Count == 0
+            ? Ok(values.ToImmutableArray())
+            : Err<ImmutableArray<T>>(errors);
+    }
+
+    /// <summary>
     /// A failure located at <paramref name="node" />.
     /// </summary>
     /// <param name="descriptor">The descriptor to report the failure with.</param>

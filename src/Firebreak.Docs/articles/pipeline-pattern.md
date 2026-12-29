@@ -139,6 +139,36 @@ var checked = FirebreakPipeline.Validate(
 The author gets both diagnostics. Reporting only the first one makes them fix one
 problem, recompile, and find the second.
 
+## Value or fail
+
+Generators keep meeting the same three shapes: a symbol or node that may not
+exist, a node that may not be the type the stage needs, and a sequence of
+per-item results that must all succeed. `From`, `Cast` and `Collect` are the
+constructors for them, so the check is a value instead of an early return:
+
+```csharp
+var wrapper = FirebreakPipeline.From(
+    wrapperType,
+    LoadFailure.Fail(attributeNode, target.MethodName)
+);
+
+var body = FirebreakPipeline.Cast<MethodDeclarationSyntax>(
+    declaration,
+    ShapeFailure.Fail("not a method", declaration)
+);
+
+var frozen = FirebreakPipeline.Collect(groups.Select(Freeze));
+```
+
+`From` is the `ok_or` of the Result world: a reference type fails on null, a
+nullable value type fails without a value, and a plain value type always
+succeeds. `Cast` narrows a value to the type the stage needs, and fails with
+the located error when it is not. `Collect` folds a sequence of results into
+one: Ok with every value when every stage succeeded, Err with every failure
+when any did not. Where `Partition` keeps the values and the failures together,
+`Collect` keeps the values only when there are no failures - partial work is
+not worth keeping.
+
 ## Result primitives
 
 `OrElse`, `UnwrapOr` and `UnwrapOrElse` are the standard Result primitives. They

@@ -4,6 +4,7 @@ using System.Globalization;
 using Firebreak;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
 #region Example
 
 using static BunsenBurner.ArrangeActAssert;
@@ -448,6 +449,108 @@ public class PipelineTests
                 )
             )
             .Assert(exceptionName => exceptionName == "OperationCanceledException");
+
+    [Fact(DisplayName = "From keeps the value when it exists")]
+    public Task FromKeepsTheValueWhenItExists() =>
+        Arrange(() => GenerationError.Unlocated(TestDescriptor, "missing"))
+            .Act(error => FirebreakPipeline.From("template", error))
+            .Assert(result => result.IsOk && result.Unwrap() == "template");
+
+    [Fact(DisplayName = "From fails with the given failure when the value is null")]
+    public Task FromFailsWhenTheValueIsNull() =>
+        Arrange(() => GenerationError.Unlocated(TestDescriptor, "no symbol"))
+            .Act(error => FirebreakPipeline.From<string>(null, error))
+            .Assert(result =>
+            {
+                Assert.True(result.IsErr);
+                Assert.Equal("TEST002", result.ToDiagnostics()[0].Id);
+                Assert.Equal(
+                    "Pipeline failure: no symbol",
+                    result.ToDiagnostics()[0].GetMessage(CultureInfo.InvariantCulture)
+                );
+            });
+
+    [Fact(DisplayName = "From keeps a nullable struct value and fails without one")]
+    public Task FromHandlesANullableStructValue() =>
+        Arrange(() => (Some: 5, None: (int?)null))
+            .Act(pair =>
+                (
+                    Some: FirebreakPipeline.From(pair.Some, GenerationError.Unlocated(TestDescriptor, "none")),
+                    None: FirebreakPipeline.From(pair.None, GenerationError.Unlocated(TestDescriptor, "none"))
+                )
+            )
+            .Assert(pair => pair.Some.IsOk && pair.Some.Unwrap() == 5 && pair.None.IsErr);
+
+    [Fact(DisplayName = "Cast narrows a value of the type the stage needs")]
+    public Task CastNarrowsAValueOfTheType() =>
+        Arrange(() =>
+                Root("class Saver { void Save() { } }")
+                    .DescendantNodes()
+                    .OfType<MethodDeclarationSyntax>()
+                    .First()
+            )
+            .Act(node =>
+                FirebreakPipeline.Cast<MethodDeclarationSyntax>(
+                    node,
+                    GenerationError.Unlocated(TestDescriptor, "not a method")
+                )
+            )
+            .Assert(result => result.IsOk && result.Unwrap().Identifier.Text == "Save");
+
+    [Fact(DisplayName = "Cast fails with the given failure when the value is not of the type")]
+    public Task CastFailsWhenTheValueIsNotOfTheType() =>
+        Arrange(() => Root("class Saver { }"))
+            .Act(root =>
+                FirebreakPipeline.Cast<MethodDeclarationSyntax>(
+                    root,
+                    GenerationError.Unlocated(TestDescriptor, "not a method")
+                )
+            )
+            .Assert(result =>
+            {
+                Assert.True(result.IsErr);
+                Assert.Equal("Pipeline failure: not a method", result.ToDiagnostics()[0].GetMessage(CultureInfo.InvariantCulture));
+            });
+
+    [Fact(DisplayName = "Collect keeps every value when every stage succeeded")]
+    public Task CollectKeepsEveryValueWhenEveryStageSucceeds() =>
+        Arrange(() =>
+                new Result<string>[]
+                {
+                    FirebreakPipeline.Ok("first"),
+                    FirebreakPipeline.Ok("second"),
+                }
+            )
+            .Act(results => FirebreakPipeline.Collect(results))
+            .Assert(result =>
+                result.IsOk
+                && result.Unwrap().Length == 2
+                && result.Unwrap()[0] == "first"
+                && result.Unwrap()[1] == "second"
+            );
+
+    [Fact(DisplayName = "Collect keeps every failure and drops the values when any stage failed")]
+    public Task CollectKeepsEveryFailureWhenAnyStageFails() =>
+        Arrange(() =>
+                new Result<string>[]
+                {
+                    FirebreakPipeline.Ok("first"),
+                    FirebreakPipeline.Fail<string>(TestDescriptor, "second is bad"),
+                    FirebreakPipeline.Fail<string>(TestDescriptor, "third is bad"),
+                }
+            )
+            .Act(results => FirebreakPipeline.Collect(results))
+            .Assert(result =>
+            {
+                Assert.True(result.IsErr);
+                Assert.Equal(2, result.ErrorCount);
+            });
+
+    [Fact(DisplayName = "Collect of nothing is an empty success")]
+    public Task CollectOfNothingIsAnEmptySuccess() =>
+        Arrange(() => Array.Empty<Result<string>>())
+            .Act(results => FirebreakPipeline.Collect(results))
+            .Assert(result => result.IsOk && result.Unwrap().IsEmpty);
 
     private static string Catch(Action action)
     {
