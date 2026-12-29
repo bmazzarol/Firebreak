@@ -275,6 +275,30 @@ public abstract record Result<T>
     ) => Guard(value => predicate(value) ? null : GenerationError.At(descriptor, message, node));
 
     /// <summary>
+    /// The query syntax name for <see cref="Guard(Func{T, GenerationError?})" />:
+    /// the C# compiler lowers each <c>where</c> clause to a <c>Where</c> call, so
+    /// this alias exists so a guard can sit inside a query expression. It delegates
+    /// to <see cref="Guard(Func{T, GenerationError?})" />, which stays the single
+    /// implementation, so every rule above - the value is kept, the failure is the
+    /// guard's, and an existing failure passes through untouched - applies to both
+    /// names.
+    /// </summary>
+    /// <param name="guard">
+    /// The validation to apply to the value. It returns the located failure that
+    /// makes the value unacceptable, or <c>null</c> when the value is acceptable.
+    /// </param>
+    /// <remarks>
+    /// Unlike <c>Where</c> over a sequence, which drops what the predicate
+    /// rejects, this keeps the value and turns the rejection into the result's
+    /// failure, carrying its descriptor, message and location.
+    /// </remarks>
+    /// <returns>
+    /// The same result when the guard is happy with the value, or the located
+    /// failure the guard produced.
+    /// </returns>
+    public Result<T> Where(Func<T, GenerationError?> guard) => Guard(guard);
+
+    /// <summary>
     /// The located diagnostics carried by this result. Empty for a success.
     /// </summary>
     /// <returns>An immutable array of diagnostics, materialised lazily.</returns>

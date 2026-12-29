@@ -35,7 +35,7 @@ Result<T> = Ok<T>(value) | Err<T>(EquatableArray<GenerationError>)
 
 | Type | Purpose |
 | --- | --- |
-| `Result<T>` | The pipeline type. `Map`, `FlatMap`, `Guard`, `ToDiagnostics`, and the Result primitives (`OrElse`, `UnwrapOr`, `UnwrapOrElse`) - see the [pipeline pattern article](articles/pipeline-pattern.md) |
+| `Result<T>` | The pipeline type. `Map`, `FlatMap`, `Guard`, `Where`, `ToDiagnostics`, and the Result primitives (`OrElse`, `UnwrapOr`, `UnwrapOrElse`) - see the [pipeline pattern article](articles/pipeline-pattern.md) |
 | `GenerationError` | Descriptor, message, syntax tree, span |
 | `EquatableArray<T>` | `ImmutableArray` that compares by value |
 | `PartitionedResult<T>` | Values that succeeded, failures that did not |

@@ -275,6 +275,113 @@ public class QuerySyntaxTests
             })
             .Assert(result => result.IsOk && result.Unwrap() == 2);
 
+    [Fact(DisplayName = "Where delegates to Guard and keeps the value")]
+    public Task WhereDelegatesToGuard() =>
+        Arrange(() => FirebreakPipeline.Ok(42))
+            .Act(result =>
+                result.Where(
+                    value =>
+                        value > 0
+                            ? null
+                            : GenerationError.At(StageDescriptor, "the value is negative", null)
+                )
+            )
+            .Assert(result => result.IsOk && result.Unwrap() == 42);
+
+    [Fact(DisplayName = "a Where on a failure passes the failure through untouched")]
+    public Task WhereOnFailurePassesThrough() =>
+        Arrange(() => new List<string>())
+            .Act(trace =>
+            {
+                var result = FirebreakPipeline
+                    .Fail<int>(StageDescriptor, "nope")
+                    .Where(value =>
+                    {
+                        trace.Add("guard");
+                        return GenerationError.At(StageDescriptor, "should not run", null);
+                    });
+                return (Result: result, Trace: trace);
+            })
+            .Assert(pair =>
+                pair.Result.IsErr
+                && pair.Result.ErrorCount == 1
+                && pair.Trace.Count == 0
+                && string.Equals(
+                    pair.Result.ToDiagnostics()[0].GetMessage(CultureInfo.InvariantCulture),
+                    "Stage failure: nope",
+                    StringComparison.Ordinal
+                )
+            );
+
+    [Fact(DisplayName = "a where clause inside a query guards the value")]
+    public Task QuerySyntaxWhereGuardsTheValue() =>
+        Arrange(() => StageA())
+            .Act(source =>
+            {
+                var pipeline =
+                    from a in source
+                    where a > 0
+                        ? null
+                        : GenerationError.At(StageDescriptor, "the value is not positive", null)
+                    from b in StageB(a)
+                    select b.Length;
+                return pipeline;
+            })
+            .Assert(result => result.IsOk && result.Unwrap() == 2);
+
+    [Fact(DisplayName = "a failing where clause inside a query is a located failure")]
+    public Task QuerySyntaxWhereFails() =>
+        Arrange(() => StageA())
+            .Act(source =>
+            {
+                var pipeline =
+                    from a in source
+                    where a > 100
+                        ? null
+                        : GenerationError.At(StageDescriptor, $"the value {a} is too small", null)
+                    from b in StageB(a)
+                    select b.Length;
+                return pipeline;
+            })
+            .Assert(result =>
+            {
+                Assert.True(result.IsErr);
+                Assert.Equal("STAGE001", result.ToDiagnostics()[0].Id);
+            });
+
+    [Fact(DisplayName = "a failing where clause short-circuits the rest of the query")]
+    public Task FailingWhereShortCircuits() =>
+        Arrange(() => new List<string>())
+            .Act(trace =>
+            {
+                Result<int> A()
+                {
+                    trace.Add("a");
+                    return FirebreakPipeline.Ok(42);
+                }
+
+                Result<string> B(int value)
+                {
+                    trace.Add("b");
+                    return FirebreakPipeline.Ok(value.ToString(CultureInfo.InvariantCulture));
+                }
+
+                var pipeline =
+                    from a in A()
+                    where a > 100
+                        ? null
+                        : GenerationError.At(StageDescriptor, $"the value {a} is too small", null)
+                    from b in B(a)
+                    select b;
+
+                return (Pipeline: pipeline, Trace: trace);
+            })
+            .Assert(pair =>
+                pair.Pipeline.IsErr
+                && pair.Pipeline.ErrorCount == 1
+                && pair.Trace.SequenceEqual(FirstStageTrace)
+            );
+
     [Fact(DisplayName = "the plain SelectMany overload refuses a null collection selector")]
     public Task PlainSelectManyRefusesNullCollectionSelector() =>
         Arrange(() => FirebreakPipeline.Ok(1))

@@ -94,11 +94,16 @@ multi-stage query compile. Like `Map` and `FlatMap`, a selector that throws
 becomes a located diagnostic instead of `AD0001`; the optional descriptor says
 which one to report, defaulting to `FirebreakDescriptors.InternalError` (FB0001).
 
+A `where` clause lowers to `Where`, the query name for `Guard`: the predicate
+returns the located failure that rejects the value, or `null` when the value is
+acceptable. Unlike `Where` over a sequence, which drops what the predicate
+rejects, it keeps the value and turns the rejection into the result's failure.
+
 ## API
 
 | Type | What it gives you |
 | --- | --- |
-| `Result<T>` | `Ok<T>` or `Err<T>`, with `Map`, `FlatMap`, `Guard`, `ToDiagnostics`, the LINQ aliases `Select`/`SelectMany`, and the Result primitives (`OrElse`, `UnwrapOr`, `UnwrapOrElse`) - see the [pipeline pattern article](https://bmazzarol.github.io/Firebreak/articles/pipeline-pattern.html) |
+| `Result<T>` | `Ok<T>` or `Err<T>`, with `Map`, `FlatMap`, `Guard`, `ToDiagnostics`, the LINQ aliases `Select`/`SelectMany`/`Where`, and the Result primitives (`OrElse`, `UnwrapOr`, `UnwrapOrElse`) - see the [pipeline pattern article](https://bmazzarol.github.io/Firebreak/articles/pipeline-pattern.html) |
 | `GenerationError` | descriptor, message, syntax tree and span, materialised with `ToDiagnostic()` |
 | `EquatableArray<T>` | an `ImmutableArray<T>` that compares by value |
 | `PartitionedResult<T>` | the values that succeeded and the failures that did not |

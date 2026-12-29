@@ -55,13 +55,14 @@ else
 }
 ```
 
-## Query syntax: Select and SelectMany
+## Query syntax: Select, SelectMany and Where
 
 `Map` and `FlatMap` are the Rust names. The LINQ names for the same shapes are
 `Select` and `SelectMany`, and `Result<T>` carries both: they delegate to
 `Map`/`FlatMap`, which stay the single implementation, so every rule above -
 short-circuiting, exception capture, and the optional descriptor, which defaults
-to `FirebreakDescriptors.InternalError` (FB0001) - applies to both names.
+to `FirebreakDescriptors.InternalError` (FB0001) - applies to both names. It
+carries `Where` too, as the query name for `Guard`.
 
 The reason to keep both is the C# query syntax. It lowers each chained `from`
 clause to a `SelectMany` call and each `select` clause to a `Select`, so a whole
@@ -80,6 +81,23 @@ is why the three-argument `SelectMany(collectionSelector, resultSelector)`
 overload exists: the two-argument form alone does not compile a multi-stage
 query. An error at any stage short-circuits the rest, exactly as the chained
 `FlatMap` calls would.
+
+A `where` clause lowers to `Where`, and `Result<T>` carries it as the query name
+for `Guard`: the predicate returns the located failure that rejects the value,
+or `null` when the value is acceptable. Unlike `Where` over a sequence, which
+drops what the predicate rejects, it keeps the value and turns the rejection
+into the result's failure, so the squiggle still points at the code:
+
+```csharp
+var pipeline =
+    from method in candidates
+    where method.IsLocal ? null : LocalSymbol.Fail("cannot generate a local", method)
+    from symbol in GetDeclaredSymbol(method, model, token)
+    select Render(symbol);
+```
+
+A guard that rejects the value stops the query there, exactly as the chained
+`Guard` calls would; a failure already in the pipeline passes through untouched.
 
 ## Guards
 
@@ -100,8 +118,10 @@ is enough on its own:
 resolved.Guard(symbol => symbol.Name.Length > 0, EmptyName, "the symbol has no name", node)
 ```
 
-A guard never runs on an `Err`: there is no value to validate, so the existing
-errors pass through untouched.
+Inside a query expression the same check is a `where` clause, written with the
+`Guard` shape so the rejection keeps its located failure. A guard never runs on
+an `Err`: there is no value to validate, so the existing errors pass through
+untouched.
 
 ## Several questions at once
 
