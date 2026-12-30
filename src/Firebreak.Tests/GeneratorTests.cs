@@ -32,7 +32,7 @@ public class GeneratorTests
                 {
                     var classDeclaration = (ClassDeclarationSyntax)semanticContext.Node;
 
-                    return FirebreakPipeline.Capture(
+                    return Result.Capture(
                         () =>
                         {
                             if (
@@ -98,7 +98,7 @@ public class GeneratorTests
                     sourceContext.AddSourceOrReport(
                         claimed,
                         "generated.g.cs",
-                        FirebreakPipeline.Ok("class " + name + "Generated {}")
+                        Result.Ok("class " + name + "Generated {}")
                     );
                 }
             });
@@ -116,7 +116,7 @@ public class GeneratorTests
             );
 
             context.RegisterSourceOutput(declarations, (sourceContext, name) =>
-                sourceContext.AddSourceOrReport("empty.g.cs", FirebreakPipeline.Ok(string.Empty))
+                sourceContext.AddSourceOrReport("empty.g.cs", Result.Ok(string.Empty))
             );
         }
     }

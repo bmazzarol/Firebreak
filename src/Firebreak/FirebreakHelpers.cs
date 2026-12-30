@@ -107,7 +107,7 @@ public static class FirebreakSemanticHelpers
         DiagnosticDescriptor descriptor,
         string message,
         SyntaxNode node
-    ) => ErrFactory.Create<T>(GenerationError.At(descriptor, message, node));
+    ) => Result.Err<T>(GenerationError.At(descriptor, message, node));
 }
 
 /// <summary>
@@ -145,7 +145,7 @@ public static class FirebreakAttributeHelpers
             return new Ok<AttributeSyntax>(attribute);
         }
 
-        return ErrFactory.Create<AttributeSyntax>(
+        return Result.Err<AttributeSyntax>(
             GenerationError.At(
                 descriptor ?? FirebreakDescriptors.InternalError,
                 $"Missing attribute: {attributeName}.",
@@ -214,7 +214,7 @@ public static class FirebreakAttributeHelpers
 
         if (attribute.ArgumentList is null)
         {
-            return ErrFactory.Create<AttributeArgumentSyntax>(
+            return Result.Err<AttributeArgumentSyntax>(
                 GenerationError.At(descriptorToUse, "The attribute has no arguments.", attribute)
             );
         }
@@ -222,7 +222,7 @@ public static class FirebreakAttributeHelpers
         var arguments = attribute.ArgumentList.Arguments;
         if (index < 0 || index >= arguments.Count)
         {
-            return ErrFactory.Create<AttributeArgumentSyntax>(
+            return Result.Err<AttributeArgumentSyntax>(
                 GenerationError.At(
                     descriptorToUse,
                     $"Attribute argument {index} is missing.",

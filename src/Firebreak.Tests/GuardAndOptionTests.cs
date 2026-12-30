@@ -59,10 +59,10 @@ public class GuardAndOptionTests
     [Fact(DisplayName = "a guard that rejects its input is reported, not swallowed")]
     public Task GuardFailuresAreReportedWhereTheyWereCaught() =>
         Arrange(() =>
-                FirebreakPipeline.Capture(
+                Result.Capture(
                     () =>
                     {
-                        FirebreakPipeline.Validate(1, null!);
+                        Result.Validate(1, null!);
                         return (object)"never reached";
                     },
                     CSharpSyntaxTree

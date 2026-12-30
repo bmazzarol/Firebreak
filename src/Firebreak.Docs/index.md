@@ -57,7 +57,7 @@ next major announces.
 
 - `Result<T>.Match` - the fold is covered by `IsOk`, `Try`, `UnwrapOr` and
   `UnwrapOrElse`, and the boundary helpers consume a result for you.
-- `FirebreakPipeline.Zip`, `Combine`, `CombineMany` - genuinely dead; `Partition`
+- `Result.Zip`, `Combine`, `CombineMany` - genuinely dead; `Partition`
   already keeps every value and every failure from a collection.
 - `MapResult`, `FlatMapResult` - superseded by `Select` over `Result.Map` and
   `Result.FlatMap`, and by the query syntax planned for the provider extensions.
@@ -78,6 +78,16 @@ next major announces.
   against the new assembly until it recompiles - stronger than the `FlatMap`
   note above, where only the compiled signature changes and the call site
   keeps working.
+- `FirebreakPipeline` is gone, and with it `Result<T>.Ok` and `Result<T>.Err`.
+  `Result` is now a non-generic companion class beside `Result<T>`, and it is
+  the single way to build a result: `Result.Ok(value)`, `Result.Err<T>(error)`,
+  `Result.Capture(...)`, `Result.Partition(...)`. It is not generic, so
+  `Result.Ok(value)` still infers `T` from the value - which is the one thing
+  `FirebreakPipeline` was for. `Result<T>` keeps its implicit conversions from
+  a value, a `GenerationError` and an `EquatableArray<GenerationError>`, which
+  is what a `return` inside a method whose signature already names `T` uses.
+  Migration is mechanical: `FirebreakPipeline.X(...)` becomes `Result.X(...)`,
+  and `Result<T>.Ok(x)` becomes `Result.Ok(x)`.
 
 `Guard`, `Validate`, `OrElse`, `UnwrapOr` and `UnwrapOrElse` stay: the first two
 have wave-3 adopters, and the last three are the standard Result primitives,

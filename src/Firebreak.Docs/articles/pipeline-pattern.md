@@ -41,7 +41,7 @@ away work: the declarations that succeeded still produce source, the ones that
 did not produce diagnostics.
 
 ```csharp
-var partition = FirebreakPipeline.Partition(
+var partition = Result.Partition(
     root.DescendantNodes().OfType<ClassDeclarationSyntax>().Select(Generate)
 );
 
@@ -129,7 +129,7 @@ A guard answers one question and stops at the first problem. When a value has to
 pass several checks, `Validate` runs all of them and collects every failure:
 
 ```csharp
-var checked = FirebreakPipeline.Validate(
+var checked = Result.Validate(
     template,
     value => value.Length == 0 ? EmptyTemplate.Fail("the template is empty", node) : null,
     value => value.Contains("{{") ? UnbalancedBraces.Fail("the braces are not balanced", node) : null
@@ -147,17 +147,17 @@ per-item results that must all succeed. `From`, `Cast` and `Collect` are the
 constructors for them, so the check is a value instead of an early return:
 
 ```csharp
-var wrapper = FirebreakPipeline.From(
+var wrapper = Result.From(
     wrapperType,
     LoadFailure.Fail(attributeNode, target.MethodName)
 );
 
-var body = FirebreakPipeline.Cast<MethodDeclarationSyntax>(
+var body = Result.Cast<MethodDeclarationSyntax>(
     declaration,
     ShapeFailure.Fail("not a method", declaration)
 );
 
-var frozen = FirebreakPipeline.Collect(groups.Select(Freeze));
+var frozen = Result.Collect(groups.Select(Freeze));
 ```
 
 `From` is the `ok_or` of the Result world: a reference type fails on null, a
@@ -217,7 +217,7 @@ private static Result<TemplateParts> ReadParts(AttributeSyntax attribute)
         return TemplateFailure.Fail("the template argument is missing", attribute);
     }
 
-    return FirebreakPipeline.Ok(Parse(attribute));
+    return Result.Ok(Parse(attribute));
 }
 ```
 
@@ -285,7 +285,7 @@ file, a value - is worth handling explicitly. `Capture` takes an `onFailure` tha
 builds the error from the exception:
 
 ```csharp
-FirebreakPipeline.Capture<Model, InvalidOperationException>(
+Result.Capture<Model, InvalidOperationException>(
     () => Resolve(model),
     exception => ResolveFailure.AtFormat(node, model.Name, exception.Message),
     node
@@ -296,7 +296,7 @@ When every exception from the stage is expected, leave the type argument out. Th
 handler still comes second, so the two forms read the same way:
 
 ```csharp
-FirebreakPipeline.Capture(
+Result.Capture(
     () => Resolve(model),
     exception => ResolveFailure.AtFormat(node, model.Name, exception.Message),
     node
@@ -318,7 +318,7 @@ appended as the last one. A single argument does not need the `ImmutableArray`
 wrapping - hand over the argument itself, or `null` when there is nothing to add:
 
 ```csharp
-FirebreakPipeline.Capture(
+Result.Capture(
     () => Resolve(model),
     node,
     ResolveFailure,

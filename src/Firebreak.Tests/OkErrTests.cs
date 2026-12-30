@@ -24,7 +24,7 @@ public class OkErrTests
 
     [Fact(DisplayName = "a success ignores its fallbacks")]
     public Task SuccessIgnoresFallbacks() =>
-        Arrange(() => FirebreakPipeline.Ok(1))
+        Arrange(() => Result.Ok(1))
             .Act(result =>
                 (
                     result.UnwrapOr(9),
@@ -44,7 +44,7 @@ public class OkErrTests
 
     [Fact(DisplayName = "Map refuses a missing selector instead of failing silently")]
     public Task MapRequiresASelector() =>
-        Arrange(() => FirebreakPipeline.Ok(1))
+        Arrange(() => Result.Ok(1))
             .Act(result =>
             {
                 try
@@ -61,7 +61,7 @@ public class OkErrTests
 
     [Fact(DisplayName = "a stage cancelled by the driver is not reported as a failure")]
     public Task ACancelledStageIsNotAFailure() =>
-        Arrange(() => FirebreakPipeline.Ok(1))
+        Arrange(() => Result.Ok(1))
             .Act(result =>
                 result.Map<int>(_ =>
                 {
@@ -73,7 +73,7 @@ public class OkErrTests
 
     [Fact(DisplayName = "a guard cancelled by the driver is not reported as a failure")]
     public Task ACancelledGuardIsNotAFailure() =>
-        Arrange(() => FirebreakPipeline.Ok(1))
+        Arrange(() => Result.Ok(1))
             .Act(result =>
                 result.Guard(_ =>
                 {
@@ -92,7 +92,7 @@ public class OkErrTests
                 )
             )
             .Act(tree =>
-                FirebreakPipeline
+                Result
                     .Ok(1)
                     .Map<int>(value =>
                         throw new LocatedFailureException(
@@ -117,7 +117,7 @@ public class OkErrTests
 
     [Fact(DisplayName = "Map reports an unexpected exception with the supplied descriptor")]
     public Task MapReportsUnexpectedException() =>
-        Arrange(() => FirebreakPipeline.Ok(1))
+        Arrange(() => Result.Ok(1))
             .Act(result =>
                 result.Map<int>(
                     value => throw new InvalidOperationException("unexpected"),
@@ -133,7 +133,7 @@ public class OkErrTests
 
     [Fact(DisplayName = "FlatMap refuses a missing selector")]
     public Task FlatMapRequiresASelector() =>
-        Arrange(() => FirebreakPipeline.Ok(1))
+        Arrange(() => Result.Ok(1))
             .Act(result =>
             {
                 try
@@ -157,7 +157,7 @@ public class OkErrTests
                 )
             )
             .Act(tree =>
-                FirebreakPipeline
+                Result
                     .Ok(1)
                     .FlatMap<int>(value =>
                         throw new LocatedFailureException(
@@ -182,7 +182,7 @@ public class OkErrTests
 
     [Fact(DisplayName = "FlatMap turns an unexpected exception into an internal error")]
     public Task FlatMapCapturesUnexpectedException() =>
-        Arrange(() => FirebreakPipeline.Ok(1))
+        Arrange(() => Result.Ok(1))
             .Act(result =>
                 result.FlatMap<int>(value => throw new InvalidOperationException("boom"))
             )
@@ -194,7 +194,7 @@ public class OkErrTests
 
     [Fact(DisplayName = "FlatMap reports a throwing selector with the supplied descriptor")]
     public Task FlatMapCapturesAThrowingSelectorWithItsDescriptor() =>
-        Arrange(() => FirebreakPipeline.Ok(1))
+        Arrange(() => Result.Ok(1))
             .Act(result =>
                 result.FlatMap<int>(
                     value => throw new InvalidOperationException("boom"),
@@ -212,7 +212,7 @@ public class OkErrTests
 
     [Fact(DisplayName = "a failure cannot be read with Try")]
     public Task FailureCannotBeReadWithTry() =>
-        Arrange(() => FirebreakPipeline.Fail<int>(TestDescriptor, "bad"))
+        Arrange(() => Result.Fail<int>(TestDescriptor, "bad"))
             .Act(result =>
             {
                 var succeeded = result.Try(out int value);
@@ -222,12 +222,12 @@ public class OkErrTests
 
     [Fact(DisplayName = "a failure stays a failure through FlatMap")]
     public Task FailureShortCircuitsFlatMap() =>
-        Arrange(() => FirebreakPipeline.Fail<int>(TestDescriptor, "bad"))
-            .Act(result => result.FlatMap(value => FirebreakPipeline.Ok(value + 1)))
+        Arrange(() => Result.Fail<int>(TestDescriptor, "bad"))
+            .Act(result => result.FlatMap(value => Result.Ok(value + 1)))
             .Assert(result => result.IsErr && result.ErrorCount == 1);
 
     [Fact(DisplayName = "the Err factory accepts a single located error")]
-    public Task ErrFactoryWithASingleError() =>
+    public Task ErrAcceptsASingleLocatedError() =>
         Arrange(() =>
                 CSharpSyntaxTree.ParseText(
                     "class Bad {}",
@@ -235,9 +235,7 @@ public class OkErrTests
                 )
             )
             .Act(tree =>
-                FirebreakPipeline.Err<int>(
-                    GenerationError.At(TestDescriptor, "single error", tree.GetRoot())
-                )
+                Result.Err<int>(GenerationError.At(TestDescriptor, "single error", tree.GetRoot()))
             )
             .Assert(
                 (_, result) =>
@@ -256,7 +254,7 @@ public class OkErrTests
                 )
             )
             .Act(tree =>
-                FirebreakPipeline.Fail<int>(
+                Result.Fail<int>(
                     TestDescriptor,
                     "ignored",
                     tree.GetRoot(),

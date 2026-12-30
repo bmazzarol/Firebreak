@@ -306,6 +306,6 @@ public static class IncrementalValuesProviderExtensions
         this IncrementalValuesProvider<Result<T>> source
     )
     {
-        return source.Collect().Select((results, _) => FirebreakPipeline.Partition(results));
+        return source.Collect().Select((results, _) => Result.Partition(results));
     }
 }

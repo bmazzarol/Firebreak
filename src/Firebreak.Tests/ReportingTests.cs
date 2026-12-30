@@ -142,7 +142,7 @@ public class ReportingTests
         Arrange(() => RootOf("class Target {}"))
             .Act(node =>
                 FirstMessage(
-                    FirebreakPipeline.Capture(
+                    Result.Capture(
                         () => ((AnalyzerConfigOptions)null!).IsEnabled("emit", false),
                         node,
                         ReportDescriptor
@@ -309,7 +309,7 @@ public class ReportingTests
 
     [Fact(DisplayName = "a validation guard that throws a located failure is kept")]
     public Task AValidationGuardThrowingALocatedFailureIsKept() =>
-        Arrange(() => FirebreakPipeline.Validate(RootOf("class Target {}"), node =>
+        Arrange(() => Result.Validate(RootOf("class Target {}"), node =>
                 {
                     throw new LocatedFailureException(
                         ReportDescriptor.Fail("the guard rejected the node", node)
@@ -325,22 +325,20 @@ public class ReportingTests
     [Fact(DisplayName = "a guard list holding nothing is refused")]
     public Task AGuardListHoldingNothingIsRefused() =>
         Arrange(() => RootOf("class Target {}"))
-            .Act(node =>
-                FirebreakPipeline.Validate(node, (Func<SyntaxNode, GenerationError?>)null!)
-            )
+            .Act(node => Result.Validate(node, (Func<SyntaxNode, GenerationError?>)null!))
             .Throw<ArgumentNullException>()
             .Assert(exception => Assert.Equal("guards", exception.ParamName));
 
     [Fact(DisplayName = "a value guarded by nothing is refused")]
     public Task AValueGuardedByNothingIsRefused() =>
-        Arrange(() => FirebreakPipeline.Ok("class Target {}"))
+        Arrange(() => Result.Ok("class Target {}"))
             .Act(result => result.Guard(null!))
             .Throw<ArgumentNullException>()
             .Assert(exception => Assert.Equal("guard", exception.ParamName));
 
     [Fact(DisplayName = "a value that fails a guard becomes an error")]
     public Task AValueThatFailsAGuardBecomesAnError() =>
-        Arrange(() => FirebreakPipeline.Ok("class Target {}"))
+        Arrange(() => Result.Ok("class Target {}"))
             .Act(result =>
             {
                 var guarded = result.Guard(value =>
@@ -357,7 +355,7 @@ public class ReportingTests
 
     [Fact(DisplayName = "a guard that throws a located failure is captured as an error")]
     public Task AGuardThrowingALocatedFailureIsCaptured() =>
-        Arrange(() => FirebreakPipeline.Ok("class Target {}"))
+        Arrange(() => Result.Ok("class Target {}"))
             .Act(result =>
             {
                 var guarded = result.Guard(value =>
@@ -375,7 +373,7 @@ public class ReportingTests
 
     [Fact(DisplayName = "a guard that throws anything else is still reported")]
     public Task AGuardThrowingAnythingElseIsReported() =>
-        Arrange(() => FirebreakPipeline.Ok("class Target {}"))
+        Arrange(() => Result.Ok("class Target {}"))
             .Act(result =>
             {
                 var guarded = result.Guard(value =>
@@ -393,7 +391,7 @@ public class ReportingTests
 
     [Fact(DisplayName = "an error keeps its own failure when guarded again")]
     public Task AnErrorKeepsItsFailureWhenGuardedAgain() =>
-        Arrange(() => FirebreakPipeline.Err<string>(ReportDescriptor.Fail("the stage declined")))
+        Arrange(() => Result.Err<string>(ReportDescriptor.Fail("the stage declined")))
             .Act(error =>
                 error.Guard(value => ReportDescriptor.Fail("the second guard")).ErrorCount
             )

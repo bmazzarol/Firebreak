@@ -28,7 +28,7 @@ public class MyGenerator : ISourceGenerator
     {
         var root = context.Compilation.SyntaxTrees.First().Root;
 
-        var partition = FirebreakPipeline.Partition(
+        var partition = Result.Partition(
             root.DescendantNodes()
                 .OfType<ClassDeclarationSyntax>()
                 .Select(node => Inspect(node))          // Result<DeclarationInfo>
@@ -56,7 +56,7 @@ dotnet add package Firebreak
 and a syntax node location.
 
 ```csharp
-var rendered = FirebreakPipeline
+var rendered = Result
     .Capture(() => GetAttribute(node))
     .Map(attribute => Parse(attribute))
     .Map(model => Render(model));
@@ -103,12 +103,12 @@ rejects, it keeps the value and turns the rejection into the result's failure.
 
 | Type | What it gives you |
 | --- | --- |
+| `Result` | the non-generic companion that builds a `Result<T>`: `Ok`, `Err`, `From`, `Cast`, `Collect`, `Partition`, `Validate`, `Capture`, `Fail`. It is not generic, so `Result.Ok(value)` infers the type the value carries |
 | `Result<T>` | `Ok<T>` or `Err<T>`, with `Map`, `FlatMap`, `Guard`, `ToDiagnostics`, the LINQ aliases `Select`/`SelectMany`/`Where`, and the Result primitives (`OrElse`, `UnwrapOr`, `UnwrapOrElse`) - see the [pipeline pattern article](https://bmazzarol.github.io/Firebreak/articles/pipeline-pattern.html) |
 | `GenerationError` | descriptor, message, syntax tree and span, materialised with `ToDiagnostic()` |
 | `EquatableArray<T>` | an `ImmutableArray<T>` that compares by value |
 | `PartitionedResult<T>` | the values that succeeded and the failures that did not |
 | `LocatedFailureException` | an exception that already carries its located error |
-| `FirebreakPipeline` | `Capture`, `Partition`, `Validate`, and the value-or-fail constructors `From`, `Cast`, `Collect` |
 | `FirebreakDescriptorExtensions` | `descriptor.Fail(message, node)` for a located failure |
 | `FirebreakSemanticHelpers` | null-safe `GetDeclaredSymbol`, `GetTypeInfo`, `GetConstantValue` |
 | `FirebreakAttributeHelpers` | attribute and argument access that fails with a location |

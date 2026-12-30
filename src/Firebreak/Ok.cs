@@ -50,7 +50,7 @@ public sealed record Ok<T>(T Value) : Result<T>
         }
         catch (LocatedFailureException located)
         {
-            return ErrFactory.Create<U>(located.Error);
+            return Result.Err<U>(located.Error);
         }
         catch (OperationCanceledException)
         {
@@ -60,7 +60,7 @@ public sealed record Ok<T>(T Value) : Result<T>
         }
         catch (Exception ex)
         {
-            return ErrFactory.Create<U>(
+            return Result.Err<U>(
                 GenerationError.FromException(
                     descriptor ?? FirebreakDescriptors.InternalError,
                     ex,
@@ -87,7 +87,7 @@ public sealed record Ok<T>(T Value) : Result<T>
         }
         catch (LocatedFailureException located)
         {
-            return ErrFactory.Create<U>(located.Error);
+            return Result.Err<U>(located.Error);
         }
         catch (OperationCanceledException)
         {
@@ -95,7 +95,7 @@ public sealed record Ok<T>(T Value) : Result<T>
         }
         catch (Exception ex)
         {
-            return ErrFactory.Create<U>(
+            return Result.Err<U>(
                 GenerationError.FromException(
                     descriptor ?? FirebreakDescriptors.InternalError,
                     ex,
@@ -116,11 +116,11 @@ public sealed record Ok<T>(T Value) : Result<T>
         try
         {
             var error = guard(Value);
-            return error is null ? this : ErrFactory.Create<T>(error);
+            return error is null ? this : Result.Err<T>(error);
         }
         catch (LocatedFailureException located)
         {
-            return ErrFactory.Create<T>(located.Error);
+            return Result.Err<T>(located.Error);
         }
         catch (OperationCanceledException)
         {
@@ -128,7 +128,7 @@ public sealed record Ok<T>(T Value) : Result<T>
         }
         catch (Exception ex)
         {
-            return ErrFactory.Create<T>(
+            return Result.Err<T>(
                 GenerationError.FromException(FirebreakDescriptors.InternalError, ex, null)
             );
         }

@@ -42,19 +42,19 @@ public class ResultTests
 
     [Fact(DisplayName = "Map transforms the value of an Ok result")]
     public Task MapTransformsOk() =>
-        Arrange(() => FirebreakPipeline.Ok(21))
+        Arrange(() => Result.Ok(21))
             .Act(result => result.Map(value => value * 2))
             .Assert(result => result.IsOk && result.Unwrap() == 42);
 
     [Fact(DisplayName = "Map is a no-op for an Err result")]
     public Task MapShortCircuitsOnErr() =>
-        Arrange(() => FirebreakPipeline.Fail<int>(TestDescriptor, "boom"))
+        Arrange(() => Result.Fail<int>(TestDescriptor, "boom"))
             .Act(result => result.Map(value => value + 1))
             .Assert(result => result.IsErr && result.ErrorCount == 1);
 
     [Fact(DisplayName = "Map captures an escaping exception as a located failure")]
     public Task MapCapturesException() =>
-        Arrange(() => FirebreakPipeline.Ok(1))
+        Arrange(() => Result.Ok(1))
             .Act(result => result.Map<int>(value => throw new InvalidOperationException("kaboom")))
             .Assert(result =>
             {
@@ -64,21 +64,19 @@ public class ResultTests
 
     [Fact(DisplayName = "FlatMap flattens a stage that already returns a result")]
     public Task FlatMapComposesStages() =>
-        Arrange(() => FirebreakPipeline.Ok(1))
-            .Act(result => result.FlatMap(value => FirebreakPipeline.Ok(value + 41)))
+        Arrange(() => Result.Ok(1))
+            .Act(result => result.FlatMap(value => Result.Ok(value + 41)))
             .Assert(result => result.IsOk && result.Unwrap() == 42);
 
     [Fact(DisplayName = "FlatMap keeps the first failure")]
     public Task FlatMapKeepsFailure() =>
-        Arrange(() => FirebreakPipeline.Ok(1))
-            .Act(result =>
-                result.FlatMap<int>(value => FirebreakPipeline.Fail<int>(TestDescriptor, "nope"))
-            )
+        Arrange(() => Result.Ok(1))
+            .Act(result => result.FlatMap<int>(value => Result.Fail<int>(TestDescriptor, "nope")))
             .Assert(result => result.IsErr && result.ErrorCount == 1);
 
     [Fact(DisplayName = "Unwrap throws a LocatedFailureException for a failure")]
     public Task UnwrapThrowsForFailure() =>
-        Arrange(() => FirebreakPipeline.Fail<int>(TestDescriptor, "bad"))
+        Arrange(() => Result.Fail<int>(TestDescriptor, "bad"))
             .Act(result =>
             {
                 try
@@ -95,13 +93,13 @@ public class ResultTests
 
     [Fact(DisplayName = "UnwrapOr and UnwrapOrElse supply fallbacks")]
     public Task UnwrapFallbacks() =>
-        Arrange(() => (FirebreakPipeline.Ok(1), FirebreakPipeline.Fail<int>(TestDescriptor, "bad")))
+        Arrange(() => (Result.Ok(1), Result.Fail<int>(TestDescriptor, "bad")))
             .Act(pair => (pair.Item2.UnwrapOr(9), pair.Item2.UnwrapOrElse(errors => errors.Count)))
             .Assert((_, fallbacks) => fallbacks.Item1 == 9 && fallbacks.Item2 == 1);
 
     [Fact(DisplayName = "Try reads a success without throwing")]
     public Task TryReadsSuccess() =>
-        Arrange(() => FirebreakPipeline.Ok("source"))
+        Arrange(() => Result.Ok("source"))
             .Act(result =>
             {
                 var succeeded = result.Try(out string value);
@@ -111,7 +109,7 @@ public class ResultTests
 
     [Fact(DisplayName = "OrElse turns a failure into a success")]
     public Task OrElseRecovers() =>
-        Arrange(() => FirebreakPipeline.Fail<string>(TestDescriptor, "bad"))
+        Arrange(() => Result.Fail<string>(TestDescriptor, "bad"))
             .Act(result => result.OrElse("fallback"))
             .Assert(result => result.IsOk && result.Unwrap() == "fallback");
 

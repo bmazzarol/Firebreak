@@ -44,7 +44,7 @@ public class PipelineTests
 
     [Fact(DisplayName = "Capture returns the value of a stage that succeeds")]
     public Task CaptureReturnsValue() =>
-        Arrange(() => FirebreakPipeline.Capture(() => "generated", null, TestDescriptor))
+        Arrange(() => Result.Capture(() => "generated", null, TestDescriptor))
             .Act(result => result.Unwrap())
             .Assert(value => value == "generated");
 
@@ -57,7 +57,7 @@ public class PipelineTests
                 )
             )
             .Act(tree =>
-                FirebreakPipeline.Capture<int>(
+                Result.Capture<int>(
                     () => throw new InvalidOperationException("bad declaration"),
                     tree.GetRoot(),
                     TestDescriptor
@@ -79,7 +79,7 @@ public class PipelineTests
                 )
             )
             .Act(tree =>
-                FirebreakPipeline.Capture<int>(
+                Result.Capture<int>(
                     () =>
                         throw new LocatedFailureException(
                             GenerationError.At(TestDescriptor, "explicit failure", tree.GetRoot())
@@ -107,7 +107,7 @@ public class PipelineTests
                 )
             )
             .Act(tree =>
-                FirebreakPipeline.Capture<int>(
+                Result.Capture<int>(
                     () => throw new InvalidOperationException("stage exploded"),
                     tree.GetRoot(),
                     ContextDescriptor,
@@ -126,12 +126,12 @@ public class PipelineTests
         Arrange(() =>
                 new Result<string>[]
                 {
-                    FirebreakPipeline.Ok("first"),
-                    FirebreakPipeline.Fail<string>(TestDescriptor, "second is bad"),
-                    FirebreakPipeline.Ok("third"),
+                    Result.Ok("first"),
+                    Result.Fail<string>(TestDescriptor, "second is bad"),
+                    Result.Ok("third"),
                 }
             )
-            .Act(results => FirebreakPipeline.Partition(results))
+            .Act(results => Result.Partition(results))
             .Assert(
                 (_, partition) =>
                 {
@@ -168,7 +168,7 @@ public class PipelineTests
 
     [Fact(DisplayName = "a guard that is happy leaves the value alone")]
     public Task GuardPassesTheValueThrough() =>
-        Arrange(() => FirebreakPipeline.Ok("template"))
+        Arrange(() => Result.Ok("template"))
             .Act(result => result.Guard(value => value.Length > 0, TestDescriptor, "empty"))
             .Assert(result => result.IsOk && result.Unwrap() == "template");
 
@@ -181,7 +181,7 @@ public class PipelineTests
                 )
             )
             .Act(tree =>
-                FirebreakPipeline
+                Result
                     .Ok(string.Empty)
                     .Guard(value => value.Length > 0, TestDescriptor, "the template is empty")
             )
@@ -196,10 +196,7 @@ public class PipelineTests
     [Fact(DisplayName = "a guard never runs against a value that was never produced")]
     public Task GuardIsSkippedForAFailure() =>
         Arrange(() =>
-                (
-                    FirebreakPipeline.Fail<string>(TestDescriptor, "already failed"),
-                    new GuardRunCounter()
-                )
+                (Result.Fail<string>(TestDescriptor, "already failed"), new GuardRunCounter())
             )
             .Act(pair =>
                 (
@@ -228,7 +225,7 @@ public class PipelineTests
 
                 try
                 {
-                    FirebreakPipeline.Capture<int>(() => throw exception, null, TestDescriptor);
+                    Result.Capture<int>(() => throw exception, null, TestDescriptor);
                 }
                 catch (OperationCanceledException)
                 {
@@ -248,7 +245,7 @@ public class PipelineTests
                 )
             )
             .Act(tree =>
-                FirebreakPipeline.Capture<int, InvalidOperationException>(
+                Result.Capture<int, InvalidOperationException>(
                     () => throw new InvalidOperationException("no template named Greet"),
                     exception =>
                         GenerationError.AtFormat(
@@ -275,7 +272,7 @@ public class PipelineTests
     public Task ValidationCollectsEveryGuardFailure() =>
         Arrange(() => "xyz")
             .Act(value =>
-                FirebreakPipeline.Validate(
+                Result.Validate(
                     value,
                     text => text.Length < 4 ? TestDescriptor.Fail("the name is too short") : null,
                     text =>
@@ -306,7 +303,7 @@ public class PipelineTests
                     .GetRoot()
             )
             .Act(node =>
-                FirebreakPipeline.Capture<int>(
+                Result.Capture<int>(
                     () => throw new InvalidOperationException("the template is unbalanced"),
                     node,
                     TestDescriptor,
@@ -327,7 +324,7 @@ public class PipelineTests
     public Task CaptureAcceptsASingleFallbackMessage() =>
         Arrange(() => Root("class Widget { void Render() {} }"))
             .Act(node =>
-                FirebreakPipeline.Capture<int>(
+                Result.Capture<int>(
                     () => throw new InvalidOperationException("stage exploded"),
                     node,
                     TestDescriptor,
@@ -348,19 +345,19 @@ public class PipelineTests
                 (
                     // the bare null literal only converts to the string overload,
                     // so the call stays unambiguous next to the array overload
-                    FirebreakPipeline.Capture<int>(
+                    Result.Capture<int>(
                         () => throw new InvalidOperationException("stage exploded"),
                         node,
                         TestDescriptor,
                         null
                     ),
-                    FirebreakPipeline.Capture<int>(
+                    Result.Capture<int>(
                         () => throw new InvalidOperationException("stage exploded"),
                         node,
                         TestDescriptor,
                         ImmutableArray<string>.Empty
                     ),
-                    FirebreakPipeline.Capture<int>(
+                    Result.Capture<int>(
                         () => throw new InvalidOperationException("stage exploded"),
                         node,
                         TestDescriptor
@@ -383,7 +380,7 @@ public class PipelineTests
         Arrange(() => Root("class Bad {}"))
             .Act(node =>
                 (
-                    FirebreakPipeline.Capture<int, FormatException>(
+                    Result.Capture<int, FormatException>(
                         () => throw new FormatException("the template was malformed"),
                         exception =>
                             GenerationError.AtFormat(
@@ -393,7 +390,7 @@ public class PipelineTests
                             ),
                         node
                     ),
-                    FirebreakPipeline.Capture<int, FormatException>(
+                    Result.Capture<int, FormatException>(
                         () =>
                             throw new LocatedFailureException(
                                 GenerationError.AtFormat(TypedDescriptor, node, "already located")
@@ -419,7 +416,7 @@ public class PipelineTests
     public Task TypedCaptureReportsUnexpectedExceptions() =>
         Arrange(() => Root("class Bad {}"))
             .Act(node =>
-                FirebreakPipeline.Capture<int, LocatedFailureException>(
+                Result.Capture<int, LocatedFailureException>(
                     () => throw new InvalidOperationException("unexpected failure"),
                     exception => GenerationError.AtFormat(TypedDescriptor, node, "handled"),
                     node,
@@ -441,7 +438,7 @@ public class PipelineTests
         Arrange(() => Root("class Bad {}"))
             .Act(node =>
                 Catch(() =>
-                    FirebreakPipeline.Capture<int, LocatedFailureException>(
+                    Result.Capture<int, LocatedFailureException>(
                         () => throw new OperationCanceledException("cancelled"),
                         exception => GenerationError.AtFormat(TypedDescriptor, node, "handled"),
                         node
@@ -453,13 +450,13 @@ public class PipelineTests
     [Fact(DisplayName = "From keeps the value when it exists")]
     public Task FromKeepsTheValueWhenItExists() =>
         Arrange(() => GenerationError.Unlocated(TestDescriptor, "missing"))
-            .Act(error => FirebreakPipeline.From("template", error))
+            .Act(error => Result.From("template", error))
             .Assert(result => result.IsOk && result.Unwrap() == "template");
 
     [Fact(DisplayName = "From fails with the given failure when the value is null")]
     public Task FromFailsWhenTheValueIsNull() =>
         Arrange(() => GenerationError.Unlocated(TestDescriptor, "no symbol"))
-            .Act(error => FirebreakPipeline.From<string>(null, error))
+            .Act(error => Result.From<string>(null, error))
             .Assert(result =>
             {
                 Assert.True(result.IsErr);
@@ -475,8 +472,8 @@ public class PipelineTests
         Arrange(() => (Some: 5, None: (int?)null))
             .Act(pair =>
                 (
-                    Some: FirebreakPipeline.From(pair.Some, GenerationError.Unlocated(TestDescriptor, "none")),
-                    None: FirebreakPipeline.From(pair.None, GenerationError.Unlocated(TestDescriptor, "none"))
+                    Some: Result.From(pair.Some, GenerationError.Unlocated(TestDescriptor, "none")),
+                    None: Result.From(pair.None, GenerationError.Unlocated(TestDescriptor, "none"))
                 )
             )
             .Assert(pair => pair.Some.IsOk && pair.Some.Unwrap() == 5 && pair.None.IsErr);
@@ -490,7 +487,7 @@ public class PipelineTests
                     .First()
             )
             .Act(node =>
-                FirebreakPipeline.Cast<MethodDeclarationSyntax>(
+                Result.Cast<MethodDeclarationSyntax>(
                     node,
                     GenerationError.Unlocated(TestDescriptor, "not a method")
                 )
@@ -501,7 +498,7 @@ public class PipelineTests
     public Task CastFailsWhenTheValueIsNotOfTheType() =>
         Arrange(() => Root("class Saver { }"))
             .Act(root =>
-                FirebreakPipeline.Cast<MethodDeclarationSyntax>(
+                Result.Cast<MethodDeclarationSyntax>(
                     root,
                     GenerationError.Unlocated(TestDescriptor, "not a method")
                 )
@@ -509,19 +506,16 @@ public class PipelineTests
             .Assert(result =>
             {
                 Assert.True(result.IsErr);
-                Assert.Equal("Pipeline failure: not a method", result.ToDiagnostics()[0].GetMessage(CultureInfo.InvariantCulture));
+                Assert.Equal(
+                    "Pipeline failure: not a method",
+                    result.ToDiagnostics()[0].GetMessage(CultureInfo.InvariantCulture)
+                );
             });
 
     [Fact(DisplayName = "Collect keeps every value when every stage succeeded")]
     public Task CollectKeepsEveryValueWhenEveryStageSucceeds() =>
-        Arrange(() =>
-                new Result<string>[]
-                {
-                    FirebreakPipeline.Ok("first"),
-                    FirebreakPipeline.Ok("second"),
-                }
-            )
-            .Act(results => FirebreakPipeline.Collect(results))
+        Arrange(() => new Result<string>[] { Result.Ok("first"), Result.Ok("second") })
+            .Act(results => Result.Collect(results))
             .Assert(result =>
                 result.IsOk
                 && result.Unwrap().Length == 2
@@ -534,12 +528,12 @@ public class PipelineTests
         Arrange(() =>
                 new Result<string>[]
                 {
-                    FirebreakPipeline.Ok("first"),
-                    FirebreakPipeline.Fail<string>(TestDescriptor, "second is bad"),
-                    FirebreakPipeline.Fail<string>(TestDescriptor, "third is bad"),
+                    Result.Ok("first"),
+                    Result.Fail<string>(TestDescriptor, "second is bad"),
+                    Result.Fail<string>(TestDescriptor, "third is bad"),
                 }
             )
-            .Act(results => FirebreakPipeline.Collect(results))
+            .Act(results => Result.Collect(results))
             .Assert(result =>
             {
                 Assert.True(result.IsErr);
@@ -549,7 +543,7 @@ public class PipelineTests
     [Fact(DisplayName = "Collect of nothing is an empty success")]
     public Task CollectOfNothingIsAnEmptySuccess() =>
         Arrange(() => Array.Empty<Result<string>>())
-            .Act(results => FirebreakPipeline.Collect(results))
+            .Act(results => Result.Collect(results))
             .Assert(result => result.IsOk && result.Unwrap().IsEmpty);
 
     private static string Catch(Action action)

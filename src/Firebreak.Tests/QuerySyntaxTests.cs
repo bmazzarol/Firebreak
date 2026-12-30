@@ -26,12 +26,12 @@ public class QuerySyntaxTests
         isEnabledByDefault: true
     );
 
-    private static Result<int> StageA() => FirebreakPipeline.Ok(42);
+    private static Result<int> StageA() => Result.Ok(42);
 
     private static Result<string> StageB(int value) =>
-        FirebreakPipeline.Ok(value.ToString(CultureInfo.InvariantCulture));
+        Result.Ok(value.ToString(CultureInfo.InvariantCulture));
 
-    private static Result<int> StageC(string text) => FirebreakPipeline.Ok(text.Length);
+    private static Result<int> StageC(string text) => Result.Ok(text.Length);
 
     [Fact(DisplayName = "a three-stage query-syntax pipeline runs and selects")]
     public Task QuerySyntaxPipelineRuns() =>
@@ -55,19 +55,19 @@ public class QuerySyntaxTests
                 Result<int> A()
                 {
                     trace.Add("a");
-                    return FirebreakPipeline.Fail<int>(StageDescriptor, "nope");
+                    return Result.Fail<int>(StageDescriptor, "nope");
                 }
 
                 Result<string> B(int value)
                 {
                     trace.Add("b");
-                    return FirebreakPipeline.Ok(value.ToString(CultureInfo.InvariantCulture));
+                    return Result.Ok(value.ToString(CultureInfo.InvariantCulture));
                 }
 
                 Result<int> C(string text)
                 {
                     trace.Add("c");
-                    return FirebreakPipeline.Ok(text.Length);
+                    return Result.Ok(text.Length);
                 }
 
                 var pipeline = from a in A() from b in B(a) from c in C(b) select c * 2;
@@ -87,13 +87,13 @@ public class QuerySyntaxTests
                 Result<int> A()
                 {
                     trace.Add("a");
-                    return FirebreakPipeline.Ok(42);
+                    return Result.Ok(42);
                 }
 
                 Result<string> B(int value)
                 {
                     trace.Add("b");
-                    return FirebreakPipeline.Fail<string>(
+                    return Result.Fail<string>(
                         StageDescriptor,
                         $"the second stage failed for {value}"
                     );
@@ -102,7 +102,7 @@ public class QuerySyntaxTests
                 Result<int> C(string text)
                 {
                     trace.Add("c");
-                    return FirebreakPipeline.Ok(text.Length);
+                    return Result.Ok(text.Length);
                 }
 
                 var pipeline = from a in A() from b in B(a) from c in C(b) select c * 2;
@@ -122,22 +122,19 @@ public class QuerySyntaxTests
                 Result<int> A()
                 {
                     trace.Add("a");
-                    return FirebreakPipeline.Ok(42);
+                    return Result.Ok(42);
                 }
 
                 Result<string> B(int value)
                 {
                     trace.Add("b");
-                    return FirebreakPipeline.Ok(value.ToString(CultureInfo.InvariantCulture));
+                    return Result.Ok(value.ToString(CultureInfo.InvariantCulture));
                 }
 
                 Result<int> C(string text)
                 {
                     trace.Add("c");
-                    return FirebreakPipeline.Fail<int>(
-                        StageDescriptor,
-                        $"the third stage rejected {text}"
-                    );
+                    return Result.Fail<int>(StageDescriptor, $"the third stage rejected {text}");
                 }
 
                 var pipeline = from a in A() from b in B(a) from c in C(b) select c * 2;
@@ -161,19 +158,19 @@ public class QuerySyntaxTests
 
     [Fact(DisplayName = "Select delegates to Map and transforms the value")]
     public Task SelectDelegatesToMap() =>
-        Arrange(() => FirebreakPipeline.Ok(21))
+        Arrange(() => Result.Ok(21))
             .Act(result => result.Select(value => value * 2))
             .Assert(result => result.IsOk && result.Unwrap() == 42);
 
     [Fact(DisplayName = "SelectMany delegates to FlatMap and flattens the stage")]
     public Task SelectManyDelegatesToFlatMap() =>
-        Arrange(() => FirebreakPipeline.Ok(1))
-            .Act(result => result.SelectMany(value => FirebreakPipeline.Ok(value + 41)))
+        Arrange(() => Result.Ok(1))
+            .Act(result => result.SelectMany(value => Result.Ok(value + 41)))
             .Assert(result => result.IsOk && result.Unwrap() == 42);
 
     [Fact(DisplayName = "a throwing SelectMany selector with a descriptor is a located failure")]
     public Task SelectManyCapturesThrowingSelectorWithDescriptor() =>
-        Arrange(() => FirebreakPipeline.Ok(1))
+        Arrange(() => Result.Ok(1))
             .Act(result =>
                 result.SelectMany<int>(
                     value => throw new InvalidOperationException("boom"),
@@ -188,7 +185,7 @@ public class QuerySyntaxTests
 
     [Fact(DisplayName = "a throwing Select selector with a descriptor is a located failure")]
     public Task SelectCapturesThrowingSelectorWithDescriptor() =>
-        Arrange(() => FirebreakPipeline.Ok(1))
+        Arrange(() => Result.Ok(1))
             .Act(result =>
                 result.Select<int>(
                     value => throw new InvalidOperationException("boom"),
@@ -205,7 +202,7 @@ public class QuerySyntaxTests
         DisplayName = "a throwing collection selector in a three-argument SelectMany is a located failure"
     )]
     public Task SelectManyCapturesThrowingCollectionSelector() =>
-        Arrange(() => FirebreakPipeline.Ok(1))
+        Arrange(() => Result.Ok(1))
             .Act(result =>
                 result.SelectMany<string, int>(
                     value => throw new InvalidOperationException("boom"),
@@ -223,10 +220,10 @@ public class QuerySyntaxTests
         DisplayName = "a throwing result selector in a three-argument SelectMany is a located failure"
     )]
     public Task SelectManyCapturesThrowingResultSelector() =>
-        Arrange(() => FirebreakPipeline.Ok(1))
+        Arrange(() => Result.Ok(1))
             .Act(result =>
                 result.SelectMany<string, int>(
-                    value => FirebreakPipeline.Ok(value.ToString(CultureInfo.InvariantCulture)),
+                    value => Result.Ok(value.ToString(CultureInfo.InvariantCulture)),
                     (value, element) => throw new InvalidOperationException("boom"),
                     StageDescriptor
                 )
@@ -241,7 +238,7 @@ public class QuerySyntaxTests
         DisplayName = "a throwing FlatMap selector without a descriptor keeps the internal error"
     )]
     public Task FlatMapWithoutDescriptorKeepsInternalError() =>
-        Arrange(() => FirebreakPipeline.Ok(1))
+        Arrange(() => Result.Ok(1))
             .Act(result =>
                 result.FlatMap<int>(value => throw new InvalidOperationException("boom"))
             )
@@ -255,7 +252,7 @@ public class QuerySyntaxTests
         DisplayName = "a throwing SelectMany selector without a descriptor keeps the internal error"
     )]
     public Task SelectManyWithoutDescriptorKeepsInternalError() =>
-        Arrange(() => FirebreakPipeline.Ok(1))
+        Arrange(() => Result.Ok(1))
             .Act(result =>
                 result.SelectMany<int>(value => throw new InvalidOperationException("boom"))
             )
@@ -277,13 +274,12 @@ public class QuerySyntaxTests
 
     [Fact(DisplayName = "Where delegates to Guard and keeps the value")]
     public Task WhereDelegatesToGuard() =>
-        Arrange(() => FirebreakPipeline.Ok(42))
+        Arrange(() => Result.Ok(42))
             .Act(result =>
-                result.Where(
-                    value =>
-                        value > 0
-                            ? null
-                            : GenerationError.At(StageDescriptor, "the value is negative", null)
+                result.Where(value =>
+                    value > 0
+                        ? null
+                        : GenerationError.At(StageDescriptor, "the value is negative", null)
                 )
             )
             .Assert(result => result.IsOk && result.Unwrap() == 42);
@@ -293,7 +289,7 @@ public class QuerySyntaxTests
         Arrange(() => new List<string>())
             .Act(trace =>
             {
-                var result = FirebreakPipeline
+                var result = Result
                     .Fail<int>(StageDescriptor, "nope")
                     .Where(value =>
                     {
@@ -320,9 +316,10 @@ public class QuerySyntaxTests
             {
                 var pipeline =
                     from a in source
-                    where a > 0
-                        ? null
-                        : GenerationError.At(StageDescriptor, "the value is not positive", null)
+                    where
+                        a > 0
+                            ? null
+                            : GenerationError.At(StageDescriptor, "the value is not positive", null)
                     from b in StageB(a)
                     select b.Length;
                 return pipeline;
@@ -336,9 +333,14 @@ public class QuerySyntaxTests
             {
                 var pipeline =
                     from a in source
-                    where a > 100
-                        ? null
-                        : GenerationError.At(StageDescriptor, $"the value {a} is too small", null)
+                    where
+                        a > 100
+                            ? null
+                            : GenerationError.At(
+                                StageDescriptor,
+                                $"the value {a} is too small",
+                                null
+                            )
                     from b in StageB(a)
                     select b.Length;
                 return pipeline;
@@ -357,20 +359,25 @@ public class QuerySyntaxTests
                 Result<int> A()
                 {
                     trace.Add("a");
-                    return FirebreakPipeline.Ok(42);
+                    return Result.Ok(42);
                 }
 
                 Result<string> B(int value)
                 {
                     trace.Add("b");
-                    return FirebreakPipeline.Ok(value.ToString(CultureInfo.InvariantCulture));
+                    return Result.Ok(value.ToString(CultureInfo.InvariantCulture));
                 }
 
                 var pipeline =
                     from a in A()
-                    where a > 100
-                        ? null
-                        : GenerationError.At(StageDescriptor, $"the value {a} is too small", null)
+                    where
+                        a > 100
+                            ? null
+                            : GenerationError.At(
+                                StageDescriptor,
+                                $"the value {a} is too small",
+                                null
+                            )
                     from b in B(a)
                     select b;
 
@@ -384,7 +391,7 @@ public class QuerySyntaxTests
 
     [Fact(DisplayName = "the plain SelectMany overload refuses a null collection selector")]
     public Task PlainSelectManyRefusesNullCollectionSelector() =>
-        Arrange(() => FirebreakPipeline.Ok(1))
+        Arrange(() => Result.Ok(1))
             .Act(result =>
                 result.SelectMany<int, int>(
                     (Func<int, Result<int>>)null!,
@@ -396,10 +403,10 @@ public class QuerySyntaxTests
 
     [Fact(DisplayName = "the plain SelectMany overload refuses a null result selector")]
     public Task PlainSelectManyRefusesNullResultSelector() =>
-        Arrange(() => FirebreakPipeline.Ok(1))
+        Arrange(() => Result.Ok(1))
             .Act(result =>
                 result.SelectMany<int, int>(
-                    (Func<int, Result<int>>)(value => FirebreakPipeline.Ok(value)),
+                    (Func<int, Result<int>>)(value => Result.Ok(value)),
                     (Func<int, int, int>)null!
                 )
             )
@@ -410,11 +417,11 @@ public class QuerySyntaxTests
         DisplayName = "the Result-returning SelectMany overload refuses a null collection selector"
     )]
     public Task ResultSelectManyRefusesNullCollectionSelector() =>
-        Arrange(() => FirebreakPipeline.Ok(1))
+        Arrange(() => Result.Ok(1))
             .Act(result =>
                 result.SelectMany<int, int>(
                     (Func<int, Result<int>>)null!,
-                    (Func<int, int, Result<int>>)((value, element) => FirebreakPipeline.Ok(element))
+                    (Func<int, int, Result<int>>)((value, element) => Result.Ok(element))
                 )
             )
             .Throw<ArgumentNullException>()
@@ -422,10 +429,10 @@ public class QuerySyntaxTests
 
     [Fact(DisplayName = "the Result-returning SelectMany overload refuses a null result selector")]
     public Task ResultSelectManyRefusesNullResultSelector() =>
-        Arrange(() => FirebreakPipeline.Ok(1))
+        Arrange(() => Result.Ok(1))
             .Act(result =>
                 result.SelectMany<int, int>(
-                    (Func<int, Result<int>>)(value => FirebreakPipeline.Ok(value)),
+                    (Func<int, Result<int>>)(value => Result.Ok(value)),
                     (Func<int, int, Result<int>>)null!
                 )
             )
