@@ -26,14 +26,6 @@
         />
     </ItemGroup>
     <ItemGroup>
-        <!--
-      The benchmarks measure the legacy implementation against the current
-      one compiled into the same netstandard2.0 target, so the legacy copy
-      lives here as an internal type and is exposed to the benchmark project.
-    -->
-        <InternalsVisibleTo Include="Firebreak.Benchmarks" />
-    </ItemGroup>
-    <ItemGroup>
         <None Include="..\..\firebreak-icon.png" Pack="true" PackagePath="\" />
     </ItemGroup>
     <ItemGroup>
