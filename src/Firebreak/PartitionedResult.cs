@@ -27,7 +27,7 @@ public sealed record PartitionedResult<T>(
     /// <summary>
     /// The diagnostics for the failures.
     /// </summary>
-    public ImmutableArray<Diagnostic> ToDiagnostics() => FirebreakDiagnostics.Distinct(Errors);
+    public ImmutableArray<Diagnostic> ToDiagnostics() => Diagnostics.Distinct(Errors);
 
     /// <summary>
     /// Value equality, so the partition can be cached by the incremental driver.

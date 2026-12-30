@@ -21,7 +21,7 @@ namespace Firebreak;
 /// the caller supply the values. Never pass both.
 /// </para>
 /// </remarks>
-public static class FirebreakDescriptorExtensions
+public static class DescriptorExtensions
 {
     /// <summary>
     /// A failure described by this descriptor, located at

@@ -124,7 +124,7 @@ same thing written out, and it is still the right tool where the compiler cannot
 infer the type, for example a ternary that mixes an `Ok` with an `Err`, or a
 collection literal of results.
 
-`FirebreakDescriptors.InternalError` (`FB0001`) is the fallback used when no
+`Descriptors.InternalError` (`FB0001`) is the fallback used when no
 descriptor is supplied.
 
 ## Implicit or explicit?

@@ -98,12 +98,12 @@ public class EquatableArrayTests
                 (
                     new Err<string>(
                         EquatableArray<GenerationError>.Create(
-                            GenerationError.Unlocated(FirebreakDescriptors.InternalError, "same")
+                            GenerationError.Unlocated(Descriptors.InternalError, "same")
                         )
                     ),
                     new Err<string>(
                         EquatableArray<GenerationError>.Create(
-                            GenerationError.Unlocated(FirebreakDescriptors.InternalError, "same")
+                            GenerationError.Unlocated(Descriptors.InternalError, "same")
                         )
                     )
                 )

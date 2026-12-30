@@ -49,7 +49,7 @@ public sealed class LocatedFailureException : Exception
     public LocatedFailureException(string message)
         : base(message)
     {
-        Error = GenerationError.Unlocated(FirebreakDescriptors.InternalError, message);
+        Error = GenerationError.Unlocated(Descriptors.InternalError, message);
     }
 
     /// <summary>
@@ -73,7 +73,7 @@ public sealed class LocatedFailureException : Exception
     public LocatedFailureException(string message, Exception cause)
         : base(message, cause)
     {
-        Error = GenerationError.Unlocated(FirebreakDescriptors.InternalError, message);
+        Error = GenerationError.Unlocated(Descriptors.InternalError, message);
     }
 }
 

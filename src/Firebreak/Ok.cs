@@ -61,11 +61,7 @@ public sealed record Ok<T>(T Value) : Result<T>
         catch (Exception ex)
         {
             return Result.Err<U>(
-                GenerationError.FromException(
-                    descriptor ?? FirebreakDescriptors.InternalError,
-                    ex,
-                    null
-                )
+                GenerationError.FromException(descriptor ?? Descriptors.InternalError, ex, null)
             );
         }
     }
@@ -96,11 +92,7 @@ public sealed record Ok<T>(T Value) : Result<T>
         catch (Exception ex)
         {
             return Result.Err<U>(
-                GenerationError.FromException(
-                    descriptor ?? FirebreakDescriptors.InternalError,
-                    ex,
-                    null
-                )
+                GenerationError.FromException(descriptor ?? Descriptors.InternalError, ex, null)
             );
         }
     }
@@ -129,7 +121,7 @@ public sealed record Ok<T>(T Value) : Result<T>
         catch (Exception ex)
         {
             return Result.Err<T>(
-                GenerationError.FromException(FirebreakDescriptors.InternalError, ex, null)
+                GenerationError.FromException(Descriptors.InternalError, ex, null)
             );
         }
     }

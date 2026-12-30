@@ -92,7 +92,7 @@ The compiler fuses the last `from` with the `select`, so the three-argument
 `SelectMany(collectionSelector, resultSelector)` overload is what makes a
 multi-stage query compile. Like `Map` and `FlatMap`, a selector that throws
 becomes a located diagnostic instead of `AD0001`; the optional descriptor says
-which one to report, defaulting to `FirebreakDescriptors.InternalError` (FB0001).
+which one to report, defaulting to `Descriptors.InternalError` (FB0001).
 
 A `where` clause lowers to `Where`, the query name for `Guard`: the predicate
 returns the located failure that rejects the value, or `null` when the value is
@@ -109,10 +109,10 @@ rejects, it keeps the value and turns the rejection into the result's failure.
 | `EquatableArray<T>` | an `ImmutableArray<T>` that compares by value |
 | `PartitionedResult<T>` | the values that succeeded and the failures that did not |
 | `LocatedFailureException` | an exception that already carries its located error |
-| `FirebreakDescriptorExtensions` | `descriptor.Fail(message, node)` for a located failure |
-| `FirebreakSemanticHelpers` | null-safe `GetDeclaredSymbol`, `GetTypeInfo`, `GetConstantValue` |
-| `FirebreakAttributeHelpers` | attribute and argument access that fails with a location |
-| `FirebreakSourceOutputExtensions` | `AddSourceOrReport`, `ReportDiagnostics` |
+| `DescriptorExtensions` | `descriptor.Fail(message, node)` for a located failure |
+| `SemanticHelpers` | null-safe `GetDeclaredSymbol`, `GetTypeInfo`, `GetConstantValue` |
+| `AttributeHelpers` | attribute and argument access that fails with a location |
+| `SourceOutputExtensions` | `AddSourceOrReport`, `ReportDiagnostics` |
 | `IncrementalValuesProviderExtensions` | `PartitionResults` |
 
 ## Using it in a generator

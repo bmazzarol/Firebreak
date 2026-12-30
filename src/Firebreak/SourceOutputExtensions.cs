@@ -10,7 +10,7 @@ namespace Firebreak;
 /// <summary>
 /// Source output helpers for <see cref="SourceProductionContext" />.
 /// </summary>
-public static class FirebreakSourceOutputExtensions
+public static class SourceOutputExtensions
 {
     /// <summary>
     /// Adds the generated source when the stage succeeded, otherwise reports
@@ -106,7 +106,7 @@ public static class FirebreakSourceOutputExtensions
     /// <remarks>
     /// Roslyn throws on a duplicate hint name, which the compiler reports as
     /// <c>AD0001</c>. Claiming the name first turns that crash into a
-    /// <see cref="FirebreakDescriptors.DuplicateHintName" /> diagnostic.
+    /// <see cref="Descriptors.DuplicateHintName" /> diagnostic.
     /// <para>
     /// The registry is scoped to a single source output pass, so create it where
     /// the pass is collected rather than in the generator's constructor. A
@@ -148,7 +148,7 @@ public static class FirebreakSourceOutputExtensions
         {
             context.ReportDiagnostic(
                 GenerationError
-                    .AtFormat(FirebreakDescriptors.DuplicateHintName, origin, hintName)
+                    .AtFormat(Descriptors.DuplicateHintName, origin, hintName)
                     .ToDiagnostic()
             );
             return;
@@ -205,7 +205,7 @@ public static class FirebreakSourceOutputExtensions
         {
             context.ReportDiagnostic(
                 GenerationError
-                    .AtFormat(FirebreakDescriptors.DuplicateHintName, origin, hintName)
+                    .AtFormat(Descriptors.DuplicateHintName, origin, hintName)
                     .ToDiagnostic()
             );
             return;
@@ -287,25 +287,5 @@ public static class FirebreakSourceOutputExtensions
         {
             context.ReportDiagnostic(diagnostic);
         }
-    }
-}
-
-/// <summary>
-/// Helpers for the provider half of an incremental generator.
-/// </summary>
-public static class IncrementalValuesProviderExtensions
-{
-    /// <summary>
-    /// Collects the provider's results into the values that succeeded and the
-    /// failures that did not.
-    /// </summary>
-    /// <param name="source">The provider of results.</param>
-    /// <typeparam name="T">The value type.</typeparam>
-    /// <returns>A provider of the partitioned outcome.</returns>
-    public static IncrementalValueProvider<PartitionedResult<T>> PartitionResults<T>(
-        this IncrementalValuesProvider<Result<T>> source
-    )
-    {
-        return source.Collect().Select((results, _) => Result.Partition(results));
     }
 }

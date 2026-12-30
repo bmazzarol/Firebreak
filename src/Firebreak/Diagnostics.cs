@@ -15,7 +15,7 @@ namespace Firebreak;
 /// reads like a compiler bug. Reporting is deduplicated so a failure is only
 /// ever seen once.
 /// </remarks>
-internal static class FirebreakDiagnostics
+internal static class Diagnostics
 {
     internal static ImmutableArray<Diagnostic> Distinct(IEnumerable<GenerationError> errors)
     {

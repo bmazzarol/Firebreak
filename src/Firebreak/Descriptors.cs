@@ -10,7 +10,7 @@ namespace Firebreak;
 /// These exist so an unexpected exception still produces a readable diagnostic
 /// instead of <c>AD0001</c>.
 /// </remarks>
-public static class FirebreakDescriptors
+public static class Descriptors
 {
     /// <summary>
     /// Reported when a pipeline stage threw something the generator did not

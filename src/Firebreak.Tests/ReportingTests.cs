@@ -402,20 +402,20 @@ public class ReportingTests
         Arrange(() => MethodOf("class Target { [Marker] void Method() {} }"))
             .Act(method =>
                 (
-                    plain: FirebreakAttributeHelpers.TryGetAttribute(method, "Marker").IsOk,
-                    qualified: FirebreakAttributeHelpers
+                    plain: AttributeHelpers.TryGetAttribute(method, "Marker").IsOk,
+                    qualified: AttributeHelpers
                         .TryGetAttribute(
                             MethodOf("class Target { [System.Marker] void Method() {} }"),
                             "Marker"
                         )
                         .IsOk,
-                    aliased: FirebreakAttributeHelpers
+                    aliased: AttributeHelpers
                         .TryGetAttribute(
                             MethodOf("class Target { [global::Marker] void Method() {} }"),
                             "Marker"
                         )
                         .IsOk,
-                    wrong: FirebreakAttributeHelpers.TryGetAttribute(method, "Other").IsOk
+                    wrong: AttributeHelpers.TryGetAttribute(method, "Other").IsOk
                 )
             )
             .Assert(outcome =>
@@ -429,6 +429,6 @@ public class ReportingTests
     [Fact(DisplayName = "an attribute with no name is never a match")]
     public Task AnAttributeWithNoNameIsNeverAMatch() =>
         Arrange(() => MethodOf("class Target { [Marker] void Method() {} }"))
-            .Act(method => FirebreakAttributeHelpers.AttributesOf(method).First().IsNamed(null!))
+            .Act(method => AttributeHelpers.AttributesOf(method).First().IsNamed(null!))
             .Assert(isNamed => Assert.False(isNamed));
 }

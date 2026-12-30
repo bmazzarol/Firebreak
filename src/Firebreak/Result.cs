@@ -171,7 +171,7 @@ public static class Result
     /// <param name="origin">The node the stage was working on, if known.</param>
     /// <param name="fallbackDescriptor">
     /// The descriptor used for unexpected exceptions. Defaults to
-    /// <see cref="FirebreakDescriptors.InternalError" />.
+    /// <see cref="Descriptors.InternalError" />.
     /// </param>
     /// <typeparam name="T">The value the stage produces.</typeparam>
     public static Result<T> Capture<T>(
@@ -192,7 +192,7 @@ public static class Result
     /// <param name="origin">The node the stage was working on, if known.</param>
     /// <param name="fallbackDescriptor">
     /// The descriptor used for unexpected exceptions. Defaults to
-    /// <see cref="FirebreakDescriptors.InternalError" />.
+    /// <see cref="Descriptors.InternalError" />.
     /// </param>
     /// <param name="fallbackMessageArgs">
     /// Arguments for the fallback descriptor's message format. The exception
@@ -216,11 +216,7 @@ public static class Result
             action,
             ex =>
                 GenerationError
-                    .FromException(
-                        fallbackDescriptor ?? FirebreakDescriptors.InternalError,
-                        ex,
-                        origin
-                    )
+                    .FromException(fallbackDescriptor ?? Descriptors.InternalError, ex, origin)
                     .WithMessageArgs(messageArgs.Add(ex.Message).ToArray()),
             origin
         );
@@ -244,7 +240,7 @@ public static class Result
     /// <param name="origin">The node the stage was working on, if known.</param>
     /// <param name="fallbackDescriptor">
     /// The descriptor used for unexpected exceptions. Defaults to
-    /// <see cref="FirebreakDescriptors.InternalError" />.
+    /// <see cref="Descriptors.InternalError" />.
     /// </param>
     /// <param name="fallbackMessage">
     /// The single argument for the fallback descriptor's message format, or
@@ -394,12 +390,7 @@ public static class Result
         Exception exception,
         SyntaxNode? origin,
         DiagnosticDescriptor? descriptor
-    ) =>
-        GenerationError.FromException(
-            descriptor ?? FirebreakDescriptors.InternalError,
-            exception,
-            origin
-        );
+    ) => GenerationError.FromException(descriptor ?? Descriptors.InternalError, exception, origin);
 
     /// <summary>
     /// Runs every guard against the value and collects every failure they
@@ -451,9 +442,7 @@ public static class Result
             }
             catch (Exception ex)
             {
-                failures.Add(
-                    GenerationError.FromException(FirebreakDescriptors.InternalError, ex, null)
-                );
+                failures.Add(GenerationError.FromException(Descriptors.InternalError, ex, null));
             }
         }
 
@@ -550,7 +539,7 @@ public abstract record Result<T>
     /// <param name="selector">The transformation to apply.</param>
     /// <param name="descriptor">
     /// The descriptor used when the selector throws. Defaults to
-    /// <see cref="FirebreakDescriptors.InternalError" />.
+    /// <see cref="Descriptors.InternalError" />.
     /// </param>
     /// <typeparam name="U">The value produced by the transformation.</typeparam>
     /// <returns>The transformed result, or the original failure.</returns>
@@ -564,7 +553,7 @@ public abstract record Result<T>
     /// <param name="selector">The next stage in the pipeline.</param>
     /// <param name="descriptor">
     /// The descriptor used when the selector throws. Defaults to
-    /// <see cref="FirebreakDescriptors.InternalError" />.
+    /// <see cref="Descriptors.InternalError" />.
     /// </param>
     /// <typeparam name="U">The value produced by the next stage.</typeparam>
     /// <returns>
@@ -584,7 +573,7 @@ public abstract record Result<T>
     /// <param name="selector">The transformation to apply.</param>
     /// <param name="descriptor">
     /// The descriptor used when the selector throws. Defaults to
-    /// <see cref="FirebreakDescriptors.InternalError" />.
+    /// <see cref="Descriptors.InternalError" />.
     /// </param>
     /// <typeparam name="U">The value produced by the transformation.</typeparam>
     /// <returns>The transformed result, or the original failure.</returns>
@@ -604,7 +593,7 @@ public abstract record Result<T>
     /// <param name="selector">The next stage in the pipeline.</param>
     /// <param name="descriptor">
     /// The descriptor used when the selector throws. Defaults to
-    /// <see cref="FirebreakDescriptors.InternalError" />.
+    /// <see cref="Descriptors.InternalError" />.
     /// </param>
     /// <typeparam name="U">The value produced by the next stage.</typeparam>
     /// <returns>
@@ -633,7 +622,7 @@ public abstract record Result<T>
     /// </param>
     /// <param name="descriptor">
     /// The descriptor used when either selector throws. Defaults to
-    /// <see cref="FirebreakDescriptors.InternalError" />.
+    /// <see cref="Descriptors.InternalError" />.
     /// </param>
     /// <typeparam name="TElement">The value produced by the second stage.</typeparam>
     /// <typeparam name="TResult">The value produced by the combination.</typeparam>
@@ -676,7 +665,7 @@ public abstract record Result<T>
     /// </param>
     /// <param name="descriptor">
     /// The descriptor used when either selector throws. Defaults to
-    /// <see cref="FirebreakDescriptors.InternalError" />.
+    /// <see cref="Descriptors.InternalError" />.
     /// </param>
     /// <typeparam name="TElement">The value produced by the second stage.</typeparam>
     /// <typeparam name="TResult">The value produced by the combination.</typeparam>

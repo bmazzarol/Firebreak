@@ -12,7 +12,7 @@ namespace Firebreak;
 /// squiggle, so a bad option is reported as an unlocated failure that names the
 /// key and the value the user actually wrote.
 /// </remarks>
-public static class FirebreakConfigExtensions
+public static class ConfigExtensions
 {
     /// <summary>
     /// The boolean value of <paramref name="key" />, or a located failure when

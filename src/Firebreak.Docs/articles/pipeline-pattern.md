@@ -61,7 +61,7 @@ else
 `Select` and `SelectMany`, and `Result<T>` carries both: they delegate to
 `Map`/`FlatMap`, which stay the single implementation, so every rule above -
 short-circuiting, exception capture, and the optional descriptor, which defaults
-to `FirebreakDescriptors.InternalError` (FB0001) - applies to both names. It
+to `Descriptors.InternalError` (FB0001) - applies to both names. It
 carries `Where` too, as the query name for `Guard`.
 
 The reason to keep both is the C# query syntax. It lowers each chained `from`
