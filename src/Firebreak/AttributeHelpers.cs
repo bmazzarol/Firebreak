@@ -1,4 +1,3 @@
-using System;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
@@ -36,15 +35,13 @@ public static class AttributeHelpers
         var attribute = AttributesOf(node).FirstOrDefault(a => a.IsNamed(attributeName));
         if (attribute != null)
         {
-            return new Ok<AttributeSyntax>(attribute);
+            return attribute;
         }
 
-        return Result.Err<AttributeSyntax>(
-            GenerationError.At(
-                descriptor ?? Descriptors.InternalError,
-                $"Missing attribute: {attributeName}.",
-                node
-            )
+        return GenerationError.At(
+            descriptor ?? Descriptors.InternalError,
+            $"Missing attribute: {attributeName}.",
+            node
         );
     }
 
@@ -65,7 +62,7 @@ public static class AttributeHelpers
     /// <param name="name">The attribute name, without the <c>Attribute</c>
     /// suffix.</param>
     /// <returns>True when the names match.</returns>
-    public static bool IsNamed(this AttributeSyntax attribute, string name)
+    public static bool IsNamed(this AttributeSyntax? attribute, string? name)
     {
         if (attribute is null || name is null)
         {
@@ -108,24 +105,24 @@ public static class AttributeHelpers
 
         if (attribute.ArgumentList is null)
         {
-            return Result.Err<AttributeArgumentSyntax>(
-                GenerationError.At(descriptorToUse, "The attribute has no arguments.", attribute)
+            return GenerationError.At(
+                descriptorToUse,
+                "The attribute has no arguments.",
+                attribute
             );
         }
 
         var arguments = attribute.ArgumentList.Arguments;
         if (index < 0 || index >= arguments.Count)
         {
-            return Result.Err<AttributeArgumentSyntax>(
-                GenerationError.At(
-                    descriptorToUse,
-                    $"Attribute argument {index} is missing.",
-                    attribute
-                )
+            return GenerationError.At(
+                descriptorToUse,
+                $"Attribute argument {index} is missing.",
+                attribute
             );
         }
 
-        return new Ok<AttributeArgumentSyntax>(arguments[index]);
+        return arguments[index];
     }
 
     /// <summary>
@@ -148,8 +145,7 @@ public static class AttributeHelpers
         DiagnosticDescriptor? descriptor = null
     )
     {
-        return AttributeHelpers
-            .TryGetArgument(attribute, index, descriptor)
+        return TryGetArgument(attribute, index, descriptor)
             .FlatMap(argument =>
                 SemanticHelpers
                     .GetConstantValue(

@@ -1,4 +1,3 @@
-using System;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.Diagnostics;
 
@@ -48,7 +47,7 @@ public static class ConfigExtensions
             return descriptor.FailOption(key, value);
         }
 
-        return new Ok<bool>(parsed);
+        return parsed;
     }
 
     /// <summary>
@@ -80,7 +79,7 @@ public static class ConfigExtensions
             return descriptor.FailMissingOption(key);
         }
 
-        return new Ok<string>(value);
+        return value;
     }
 
     /// <summary>

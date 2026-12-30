@@ -1,8 +1,5 @@
-using System;
-using System.Collections.Generic;
 using System.Collections.Immutable;
 using Microsoft.CodeAnalysis;
-using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace Firebreak;
 
@@ -31,7 +28,7 @@ public static class Result
     /// </summary>
     /// <param name="value">The value produced by the stage.</param>
     /// <typeparam name="T">The value type.</typeparam>
-    public static Result<T> Ok<T>(T value) => new Ok<T>(value);
+    public static Result<T> Ok<T>(T value) => value;
 
     /// <summary>
     /// A failed result with a single located error.
@@ -39,7 +36,7 @@ public static class Result
     /// <param name="error">The failure to report.</param>
     /// <typeparam name="T">The value type the stage would have produced.</typeparam>
     public static Result<T> Err<T>(GenerationError error) =>
-        new Err<T>(EquatableArray<GenerationError>.Create(error));
+        EquatableArray<GenerationError>.Create(error);
 
     /// <summary>
     /// A failed result with several located errors.
@@ -47,14 +44,14 @@ public static class Result
     /// <param name="errors">The failures to report.</param>
     /// <typeparam name="T">The value type the stage would have produced.</typeparam>
     public static Result<T> Err<T>(IEnumerable<GenerationError> errors) =>
-        new Err<T>(EquatableArray<GenerationError>.Create(errors));
+        EquatableArray<GenerationError>.Create(errors);
 
     /// <summary>
     /// A failed result from an error payload that is already equatable.
     /// </summary>
     /// <param name="errors">The failures to report.</param>
     /// <typeparam name="T">The value type the stage would have produced.</typeparam>
-    public static Result<T> Err<T>(EquatableArray<GenerationError> errors) => new Err<T>(errors);
+    public static Result<T> Err<T>(EquatableArray<GenerationError> errors) => errors;
 
     /// <summary>
     /// A result from a value that may not exist: the value when it is present,
@@ -132,7 +129,7 @@ public static class Result
         DiagnosticDescriptor descriptor,
         string message,
         SyntaxNode node
-    ) => Err<T>(GenerationError.At(descriptor, message, node));
+    ) => GenerationError.At(descriptor, message, node);
 
     /// <summary>
     /// A failure located at <paramref name="node" /> with message arguments for
@@ -148,7 +145,7 @@ public static class Result
         string message,
         SyntaxNode node,
         ImmutableArray<string> messageArgs
-    ) => Err<T>(GenerationError.At(descriptor, message, node, messageArgs));
+    ) => GenerationError.At(descriptor, message, node, messageArgs);
 
     /// <summary>
     /// A failure with no syntax node to point at.
@@ -157,7 +154,7 @@ public static class Result
     /// <param name="message">The human readable failure message.</param>
     /// <typeparam name="T">The value type the stage would have produced.</typeparam>
     public static Result<T> Fail<T>(DiagnosticDescriptor descriptor, string message) =>
-        Err<T>(GenerationError.Unlocated(descriptor, message));
+        GenerationError.Unlocated(descriptor, message);
 
     /// <summary>
     /// Runs <paramref name="action" /> and captures whatever it produces.
@@ -180,7 +177,12 @@ public static class Result
         DiagnosticDescriptor? fallbackDescriptor = null
     )
     {
-        return Capture(action, origin, fallbackDescriptor, ImmutableArray<string>.Empty);
+        return Capture(
+            action,
+            origin,
+            fallbackDescriptor,
+            fallbackMessageArgs: ImmutableArray<string>.Empty
+        );
     }
 
     /// <summary>
@@ -217,7 +219,7 @@ public static class Result
             ex =>
                 GenerationError
                     .FromException(fallbackDescriptor ?? Descriptors.InternalError, ex, origin)
-                    .WithMessageArgs(messageArgs.Add(ex.Message).ToArray()),
+                    .WithMessageArgs([.. messageArgs, ex.Message]),
             origin
         );
     }
@@ -257,9 +259,7 @@ public static class Result
             action,
             origin,
             fallbackDescriptor,
-            fallbackMessage is null
-                ? ImmutableArray<string>.Empty
-                : ImmutableArray.Create(fallbackMessage)
+            fallbackMessage is null ? ImmutableArray<string>.Empty : [fallbackMessage]
         );
 
     /// <summary>
@@ -348,11 +348,11 @@ public static class Result
     {
         try
         {
-            return Ok(action());
+            return action();
         }
         catch (LocatedFailureException located)
         {
-            return Err<T>(located.Error);
+            return located.Error;
         }
         catch (OperationCanceledException)
         {
@@ -362,7 +362,7 @@ public static class Result
         }
         catch (Exception exception)
         {
-            return Err<T>(DecideFailure(onFailure, exception, origin, fallbackDescriptor));
+            return DecideFailure(onFailure, exception, origin, fallbackDescriptor);
         }
     }
 
@@ -473,7 +473,7 @@ public static class Result
         }
 
         return new PartitionedResult<T>(
-            values.ToImmutableArray(),
+            [.. values],
             EquatableArray<GenerationError>.Create(errors)
         );
     }

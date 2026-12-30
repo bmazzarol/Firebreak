@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Immutable;
 using Microsoft.CodeAnalysis;
 
@@ -46,11 +45,11 @@ public sealed record Ok<T>(T Value) : Result<T>
 
         try
         {
-            return new Ok<U>(selector(Value));
+            return selector(Value);
         }
         catch (LocatedFailureException located)
         {
-            return Result.Err<U>(located.Error);
+            return located.Error;
         }
         catch (OperationCanceledException)
         {
@@ -60,9 +59,7 @@ public sealed record Ok<T>(T Value) : Result<T>
         }
         catch (Exception ex)
         {
-            return Result.Err<U>(
-                GenerationError.FromException(descriptor ?? Descriptors.InternalError, ex, null)
-            );
+            return GenerationError.FromException(descriptor ?? Descriptors.InternalError, ex, null);
         }
     }
 
@@ -83,7 +80,7 @@ public sealed record Ok<T>(T Value) : Result<T>
         }
         catch (LocatedFailureException located)
         {
-            return Result.Err<U>(located.Error);
+            return located.Error;
         }
         catch (OperationCanceledException)
         {
@@ -91,9 +88,7 @@ public sealed record Ok<T>(T Value) : Result<T>
         }
         catch (Exception ex)
         {
-            return Result.Err<U>(
-                GenerationError.FromException(descriptor ?? Descriptors.InternalError, ex, null)
-            );
+            return GenerationError.FromException(descriptor ?? Descriptors.InternalError, ex, null);
         }
     }
 
@@ -108,11 +103,11 @@ public sealed record Ok<T>(T Value) : Result<T>
         try
         {
             var error = guard(Value);
-            return error is null ? this : Result.Err<T>(error);
+            return error is null ? this : error;
         }
         catch (LocatedFailureException located)
         {
-            return Result.Err<T>(located.Error);
+            return located.Error;
         }
         catch (OperationCanceledException)
         {
@@ -120,9 +115,7 @@ public sealed record Ok<T>(T Value) : Result<T>
         }
         catch (Exception ex)
         {
-            return Result.Err<T>(
-                GenerationError.FromException(Descriptors.InternalError, ex, null)
-            );
+            return GenerationError.FromException(Descriptors.InternalError, ex, null);
         }
     }
 

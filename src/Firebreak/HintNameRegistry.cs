@@ -1,6 +1,3 @@
-using System;
-using System.Collections.Generic;
-
 namespace Firebreak;
 
 /// <summary>
@@ -18,9 +15,7 @@ public sealed class HintNameRegistry
 {
     // Roslyn compares hint names without regard to case, so the registry has to
     // as well. "Report.g.cs" and "report.g.cs" are the same file to the driver
-    private readonly HashSet<string> _claimed = new HashSet<string>(
-        StringComparer.OrdinalIgnoreCase
-    );
+    private readonly HashSet<string> _claimed = new(StringComparer.OrdinalIgnoreCase);
 
     /// <summary>
     /// Claims <paramref name="hintName" /> for this generation pass.
@@ -29,14 +24,9 @@ public sealed class HintNameRegistry
     /// <returns>
     /// True when the name was free, false when it has already been claimed.
     /// </returns>
-    public bool TryClaim(string hintName)
+    public bool TryClaim(string? hintName)
     {
-        if (hintName is null || hintName.Length == 0)
-        {
-            return false;
-        }
-
-        return _claimed.Add(hintName);
+        return !string.IsNullOrWhiteSpace(hintName) && _claimed.Add(hintName ?? string.Empty);
     }
 
     /// <summary>
@@ -46,7 +36,7 @@ public sealed class HintNameRegistry
     /// <returns>The first free name derived from <paramref name="hintName" />.</returns>
     public string Unique(string hintName)
     {
-        if (hintName is null || hintName.Length == 0)
+        if (string.IsNullOrEmpty(hintName))
         {
             throw new ArgumentException("A hint name is required.", nameof(hintName));
         }

@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Immutable;
 using Microsoft.CodeAnalysis;
 
@@ -53,7 +52,7 @@ public sealed record Err<T>(EquatableArray<GenerationError> Errors) : Result<T>
     }
 
     /// <inheritdoc />
-    public override Result<T> OrElse(T fallback) => new Ok<T>(fallback);
+    public override Result<T> OrElse(T fallback) => fallback;
 
     /// <inheritdoc />
     /// <remarks>
@@ -62,7 +61,7 @@ public sealed record Err<T>(EquatableArray<GenerationError> Errors) : Result<T>
     /// </remarks>
     public override Result<U> Map<U>(Func<T, U> selector, DiagnosticDescriptor? descriptor = null)
     {
-        return Result.Err<U>(Errors);
+        return Errors;
     }
 
     /// <inheritdoc />
@@ -71,7 +70,7 @@ public sealed record Err<T>(EquatableArray<GenerationError> Errors) : Result<T>
         DiagnosticDescriptor? descriptor = null
     )
     {
-        return Result.Err<U>(Errors);
+        return Errors;
     }
 
     /// <inheritdoc />
@@ -90,14 +89,15 @@ public sealed record Err<T>(EquatableArray<GenerationError> Errors) : Result<T>
     {
         if (Errors.IsEmpty)
         {
-            return ImmutableArray.Create(
+            return
+            [
                 GenerationError
                     .Unlocated(
                         Descriptors.InternalError,
                         "The stage failed without a located error."
                     )
-                    .ToDiagnostic()
-            );
+                    .ToDiagnostic(),
+            ];
         }
 
         return Diagnostics.Distinct(Errors);

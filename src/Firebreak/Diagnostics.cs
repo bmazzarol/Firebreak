@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Globalization;
 using Microsoft.CodeAnalysis;
@@ -51,6 +50,6 @@ internal static class Diagnostics
             }
         }
 
-        return diagnostics.ToImmutableArray();
+        return [.. diagnostics];
     }
 }

@@ -1,4 +1,3 @@
-using System;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
@@ -33,10 +32,10 @@ public static class SemanticHelpers
         var symbol = semanticModel.GetDeclaredSymbol(node, cancellationToken);
         if (symbol is TSymbol typed)
         {
-            return new Ok<TSymbol>(typed);
+            return typed;
         }
 
-        return Fail<TSymbol>(
+        return GenerationError.At(
             descriptor ?? Descriptors.InternalError,
             "Could not resolve the declared symbol for the target node.",
             node
@@ -63,10 +62,12 @@ public static class SemanticHelpers
         var typeInfo = semanticModel.GetTypeInfo(node, cancellationToken);
         if (typeInfo.Type != null)
         {
+            // Result<T>'s implicit conversion does not fire when T is an
+            // interface, so this one stays explicit
             return new Ok<ITypeSymbol>(typeInfo.Type);
         }
 
-        return Fail<ITypeSymbol>(
+        return GenerationError.At(
             descriptor ?? Descriptors.InternalError,
             "Could not resolve the type of the target expression.",
             node
@@ -93,19 +94,13 @@ public static class SemanticHelpers
         var constant = semanticModel.GetConstantValue(expression, cancellationToken);
         if (constant.HasValue)
         {
-            return new Ok<object>(constant.Value!);
+            return constant.Value!;
         }
 
-        return Fail<object>(
+        return GenerationError.At(
             descriptor ?? Descriptors.InternalError,
             "Expected a compile time constant value.",
             expression
         );
     }
-
-    private static Result<T> Fail<T>(
-        DiagnosticDescriptor descriptor,
-        string message,
-        SyntaxNode node
-    ) => Result.Err<T>(GenerationError.At(descriptor, message, node));
 }
