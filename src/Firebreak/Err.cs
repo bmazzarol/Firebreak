@@ -89,15 +89,14 @@ public sealed record Err<T>(EquatableArray<GenerationError> Errors) : Result<T>
     {
         if (Errors.IsEmpty)
         {
-            return
-            [
+            return ImmutableArray.Create(
                 GenerationError
                     .Unlocated(
                         Descriptors.InternalError,
                         "The stage failed without a located error."
                     )
-                    .ToDiagnostic(),
-            ];
+                    .ToDiagnostic()
+            );
         }
 
         return Diagnostics.Distinct(Errors);

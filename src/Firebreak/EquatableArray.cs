@@ -63,7 +63,7 @@ public sealed class EquatableArray<T> : IEnumerable<T>, IEquatable<EquatableArra
     /// <param name="items">The items to wrap.</param>
     /// <returns>An <see cref="EquatableArray{T}" />.</returns>
     public static EquatableArray<T> Create(params T[] items) =>
-        new(items == null ? ImmutableArray<T>.Empty : [.. items]);
+        new(items == null ? ImmutableArray<T>.Empty : items.ToImmutableArray());
 
     /// <summary>
     /// Creates an equatable array from a sequence.
