@@ -1,6 +1,5 @@
 using System.Collections.Immutable;
 using Microsoft.CodeAnalysis;
-using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Text;
 
 namespace Firebreak;
@@ -21,7 +20,7 @@ namespace Firebreak;
 /// the caller supply the values. Never pass both.
 /// </para>
 /// </remarks>
-public static class FirebreakDescriptorExtensions
+public static class DescriptorExtensions
 {
     /// <summary>
     /// A failure described by this descriptor, located at

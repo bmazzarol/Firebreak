@@ -49,7 +49,7 @@ public class SourceOutputTests
         // the refusal into a reportable failure naming the argument.
         private static GenerationError GuardFailure(Action action)
         {
-            var guarded = FirebreakPipeline.Capture(
+            var guarded = Result.Capture(
                 () =>
                 {
                     action();
@@ -87,14 +87,11 @@ public class SourceOutputTests
                 var registry = new HintNameRegistry();
 
                 // the plain text shape
-                sourceContext.AddSourceOrReport(
-                    "text.g.cs",
-                    FirebreakPipeline.Ok("class FromText {}")
-                );
-                sourceContext.AddSourceOrReport("blank.g.cs", FirebreakPipeline.Ok(string.Empty));
+                sourceContext.AddSourceOrReport("text.g.cs", Result.Ok("class FromText {}"));
+                sourceContext.AddSourceOrReport("blank.g.cs", Result.Ok(string.Empty));
                 sourceContext.AddSourceOrReport(
                     "failed.g.cs",
-                    FirebreakPipeline.Err<string>(
+                    Result.Err<string>(
                         GenerationError.At(OutputDescriptor, "the render failed", origin)
                     )
                 );
@@ -102,15 +99,15 @@ public class SourceOutputTests
                 // the SourceText shape
                 sourceContext.AddSourceOrReport(
                     "sourcetext.g.cs",
-                    FirebreakPipeline.Ok(SourceText.From("class FromSourceText {}", Encoding.UTF8))
+                    Result.Ok(SourceText.From("class FromSourceText {}", Encoding.UTF8))
                 );
                 sourceContext.AddSourceOrReport(
                     "blank-sourcetext.g.cs",
-                    FirebreakPipeline.Ok(SourceText.From(string.Empty, Encoding.UTF8))
+                    Result.Ok(SourceText.From(string.Empty, Encoding.UTF8))
                 );
                 sourceContext.AddSourceOrReport(
                     "failed-sourcetext.g.cs",
-                    FirebreakPipeline.Err<SourceText>(
+                    Result.Err<SourceText>(
                         GenerationError.At(OutputDescriptor, "no text to emit", origin)
                     )
                 );
@@ -119,25 +116,25 @@ public class SourceOutputTests
                 sourceContext.AddSourceOrReport(
                     registry,
                     "unique.g.cs",
-                    FirebreakPipeline.Ok("class Unique {}"),
+                    Result.Ok("class Unique {}"),
                     origin
                 );
                 sourceContext.AddSourceOrReport(
                     registry,
                     "unique.g.cs",
-                    FirebreakPipeline.Ok("class Duplicate {}"),
+                    Result.Ok("class Duplicate {}"),
                     values[1]
                 );
                 sourceContext.AddSourceOrReport(
                     registry,
                     "nothing.g.cs",
-                    FirebreakPipeline.Ok(string.Empty),
+                    Result.Ok(string.Empty),
                     origin
                 );
                 sourceContext.AddSourceOrReport(
                     registry,
                     "declined.g.cs",
-                    FirebreakPipeline.Err<string>(
+                    Result.Err<string>(
                         GenerationError.At(OutputDescriptor, "the stage declined", origin)
                     ),
                     origin
@@ -147,27 +144,25 @@ public class SourceOutputTests
                 sourceContext.AddSourceOrReport(
                     registry,
                     "text-and-source.g.cs",
-                    FirebreakPipeline.Ok(SourceText.From("class TextAndSource {}", Encoding.UTF8)),
+                    Result.Ok(SourceText.From("class TextAndSource {}", Encoding.UTF8)),
                     origin
                 );
                 sourceContext.AddSourceOrReport(
                     registry,
                     "text-and-source.g.cs",
-                    FirebreakPipeline.Ok(
-                        SourceText.From("class TextAndSourceAgain {}", Encoding.UTF8)
-                    ),
+                    Result.Ok(SourceText.From("class TextAndSourceAgain {}", Encoding.UTF8)),
                     values[1]
                 );
                 sourceContext.AddSourceOrReport(
                     registry,
                     "empty-source.g.cs",
-                    FirebreakPipeline.Ok(SourceText.From(string.Empty, Encoding.UTF8)),
+                    Result.Ok(SourceText.From(string.Empty, Encoding.UTF8)),
                     origin
                 );
                 sourceContext.AddSourceOrReport(
                     registry,
                     "declined-source.g.cs",
-                    FirebreakPipeline.Err<SourceText>(
+                    Result.Err<SourceText>(
                         GenerationError.At(OutputDescriptor, "source text declined", origin)
                     ),
                     origin
@@ -190,11 +185,11 @@ public class SourceOutputTests
                     }
                 );
                 sourceContext.ReportDiagnostics(
-                    FirebreakPipeline.Partition(
+                    Result.Partition(
                         new Result<string>[]
                         {
-                            FirebreakPipeline.Ok("class Fine {}"),
-                            FirebreakPipeline.Err<string>(
+                            Result.Ok("class Fine {}"),
+                            Result.Err<string>(
                                 GenerationError.At(OutputDescriptor, "a partition failed", origin)
                             ),
                         }
@@ -215,7 +210,7 @@ public class SourceOutputTests
                             sourceContext.AddSourceOrReport(
                                 null!,
                                 "guard.g.cs",
-                                FirebreakPipeline.Ok("class Guarded {}"),
+                                Result.Ok("class Guarded {}"),
                                 origin
                             )
                         ),
@@ -231,9 +226,7 @@ public class SourceOutputTests
                             sourceContext.AddSourceOrReport(
                                 null!,
                                 "guard.g.cs",
-                                FirebreakPipeline.Ok(
-                                    SourceText.From("class Guarded {}", Encoding.UTF8)
-                                ),
+                                Result.Ok(SourceText.From("class Guarded {}", Encoding.UTF8)),
                                 origin
                             )
                         ),

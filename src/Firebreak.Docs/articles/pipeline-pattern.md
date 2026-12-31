@@ -41,7 +41,7 @@ away work: the declarations that succeeded still produce source, the ones that
 did not produce diagnostics.
 
 ```csharp
-var partition = FirebreakPipeline.Partition(
+var partition = Result.Partition(
     root.DescendantNodes().OfType<ClassDeclarationSyntax>().Select(Generate)
 );
 
@@ -55,13 +55,14 @@ else
 }
 ```
 
-## Query syntax: Select and SelectMany
+## Query syntax: Select, SelectMany and Where
 
 `Map` and `FlatMap` are the Rust names. The LINQ names for the same shapes are
 `Select` and `SelectMany`, and `Result<T>` carries both: they delegate to
 `Map`/`FlatMap`, which stay the single implementation, so every rule above -
 short-circuiting, exception capture, and the optional descriptor, which defaults
-to `FirebreakDescriptors.InternalError` (FB0001) - applies to both names.
+to `Descriptors.InternalError` (FB0001) - applies to both names. It
+carries `Where` too, as the query name for `Guard`.
 
 The reason to keep both is the C# query syntax. It lowers each chained `from`
 clause to a `SelectMany` call and each `select` clause to a `Select`, so a whole
@@ -80,6 +81,23 @@ is why the three-argument `SelectMany(collectionSelector, resultSelector)`
 overload exists: the two-argument form alone does not compile a multi-stage
 query. An error at any stage short-circuits the rest, exactly as the chained
 `FlatMap` calls would.
+
+A `where` clause lowers to `Where`, and `Result<T>` carries it as the query name
+for `Guard`: the predicate returns the located failure that rejects the value,
+or `null` when the value is acceptable. Unlike `Where` over a sequence, which
+drops what the predicate rejects, it keeps the value and turns the rejection
+into the result's failure, so the squiggle still points at the code:
+
+```csharp
+var pipeline =
+    from method in candidates
+    where method.IsLocal ? null : LocalSymbol.Fail("cannot generate a local", method)
+    from symbol in GetDeclaredSymbol(method, model, token)
+    select Render(symbol);
+```
+
+A guard that rejects the value stops the query there, exactly as the chained
+`Guard` calls would; a failure already in the pipeline passes through untouched.
 
 ## Guards
 
@@ -100,8 +118,10 @@ is enough on its own:
 resolved.Guard(symbol => symbol.Name.Length > 0, EmptyName, "the symbol has no name", node)
 ```
 
-A guard never runs on an `Err`: there is no value to validate, so the existing
-errors pass through untouched.
+Inside a query expression the same check is a `where` clause, written with the
+`Guard` shape so the rejection keeps its located failure. A guard never runs on
+an `Err`: there is no value to validate, so the existing errors pass through
+untouched.
 
 ## Several questions at once
 
@@ -109,7 +129,7 @@ A guard answers one question and stops at the first problem. When a value has to
 pass several checks, `Validate` runs all of them and collects every failure:
 
 ```csharp
-var checked = FirebreakPipeline.Validate(
+var checked = Result.Validate(
     template,
     value => value.Length == 0 ? EmptyTemplate.Fail("the template is empty", node) : null,
     value => value.Contains("{{") ? UnbalancedBraces.Fail("the braces are not balanced", node) : null
@@ -118,6 +138,36 @@ var checked = FirebreakPipeline.Validate(
 
 The author gets both diagnostics. Reporting only the first one makes them fix one
 problem, recompile, and find the second.
+
+## Value or fail
+
+Generators keep meeting the same three shapes: a symbol or node that may not
+exist, a node that may not be the type the stage needs, and a sequence of
+per-item results that must all succeed. `From`, `Cast` and `Collect` are the
+constructors for them, so the check is a value instead of an early return:
+
+```csharp
+var wrapper = Result.From(
+    wrapperType,
+    LoadFailure.Fail(attributeNode, target.MethodName)
+);
+
+var body = Result.Cast<MethodDeclarationSyntax>(
+    declaration,
+    ShapeFailure.Fail("not a method", declaration)
+);
+
+var frozen = Result.Collect(groups.Select(Freeze));
+```
+
+`From` is the `ok_or` of the Result world: a reference type fails on null, a
+nullable value type fails without a value, and a plain value type always
+succeeds. `Cast` narrows a value to the type the stage needs, and fails with
+the located error when it is not. `Collect` folds a sequence of results into
+one: Ok with every value when every stage succeeded, Err with every failure
+when any did not. Where `Partition` keeps the values and the failures together,
+`Collect` keeps the values only when there are no failures - partial work is
+not worth keeping.
 
 ## Result primitives
 
@@ -167,7 +217,7 @@ private static Result<TemplateParts> ReadParts(AttributeSyntax attribute)
         return TemplateFailure.Fail("the template argument is missing", attribute);
     }
 
-    return FirebreakPipeline.Ok(Parse(attribute));
+    return Result.Ok(Parse(attribute));
 }
 ```
 
@@ -235,7 +285,7 @@ file, a value - is worth handling explicitly. `Capture` takes an `onFailure` tha
 builds the error from the exception:
 
 ```csharp
-FirebreakPipeline.Capture<Model, InvalidOperationException>(
+Result.Capture<Model, InvalidOperationException>(
     () => Resolve(model),
     exception => ResolveFailure.AtFormat(node, model.Name, exception.Message),
     node
@@ -246,7 +296,7 @@ When every exception from the stage is expected, leave the type argument out. Th
 handler still comes second, so the two forms read the same way:
 
 ```csharp
-FirebreakPipeline.Capture(
+Result.Capture(
     () => Resolve(model),
     exception => ResolveFailure.AtFormat(node, model.Name, exception.Message),
     node
@@ -268,7 +318,7 @@ appended as the last one. A single argument does not need the `ImmutableArray`
 wrapping - hand over the argument itself, or `null` when there is nothing to add:
 
 ```csharp
-FirebreakPipeline.Capture(
+Result.Capture(
     () => Resolve(model),
     node,
     ResolveFailure,

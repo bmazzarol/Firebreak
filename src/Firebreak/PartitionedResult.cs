@@ -27,13 +27,13 @@ public sealed record PartitionedResult<T>(
     /// <summary>
     /// The diagnostics for the failures.
     /// </summary>
-    public ImmutableArray<Diagnostic> ToDiagnostics() => FirebreakDiagnostics.Distinct(Errors);
+    public ImmutableArray<Diagnostic> ToDiagnostics() => Diagnostics.Distinct(Errors);
 
     /// <summary>
     /// Value equality, so the partition can be cached by the incremental driver.
     /// </summary>
     /// <param name="other">The partition to compare with.</param>
-    public bool Equals(PartitionedResult<T> other)
+    public bool Equals(PartitionedResult<T>? other)
     {
         if (other is null)
         {
@@ -62,7 +62,7 @@ public sealed record PartitionedResult<T>(
         var hash = Errors.GetHashCode();
         foreach (var value in Values)
         {
-            hash = hash * 17 + EqualityComparer<T>.Default.GetHashCode(value);
+            hash = (hash * 17) + EqualityComparer<T>.Default.GetHashCode(value);
         }
 
         return hash;

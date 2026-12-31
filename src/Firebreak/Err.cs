@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Immutable;
 using Microsoft.CodeAnalysis;
 
@@ -30,7 +29,7 @@ public sealed record Err<T>(EquatableArray<GenerationError> Errors) : Result<T>
         if (Errors.IsEmpty)
         {
             throw new LocatedFailureException(
-                FirebreakDescriptors.InternalError,
+                Descriptors.InternalError,
                 "The stage failed without a located error."
             );
         }
@@ -53,7 +52,7 @@ public sealed record Err<T>(EquatableArray<GenerationError> Errors) : Result<T>
     }
 
     /// <inheritdoc />
-    public override Result<T> OrElse(T fallback) => new Ok<T>(fallback);
+    public override Result<T> OrElse(T fallback) => fallback;
 
     /// <inheritdoc />
     /// <remarks>
@@ -62,7 +61,7 @@ public sealed record Err<T>(EquatableArray<GenerationError> Errors) : Result<T>
     /// </remarks>
     public override Result<U> Map<U>(Func<T, U> selector, DiagnosticDescriptor? descriptor = null)
     {
-        return ErrFactory.Create<U>(Errors);
+        return Errors;
     }
 
     /// <inheritdoc />
@@ -71,7 +70,7 @@ public sealed record Err<T>(EquatableArray<GenerationError> Errors) : Result<T>
         DiagnosticDescriptor? descriptor = null
     )
     {
-        return ErrFactory.Create<U>(Errors);
+        return Errors;
     }
 
     /// <inheritdoc />
@@ -93,14 +92,14 @@ public sealed record Err<T>(EquatableArray<GenerationError> Errors) : Result<T>
             return ImmutableArray.Create(
                 GenerationError
                     .Unlocated(
-                        FirebreakDescriptors.InternalError,
+                        Descriptors.InternalError,
                         "The stage failed without a located error."
                     )
                     .ToDiagnostic()
             );
         }
 
-        return FirebreakDiagnostics.Distinct(Errors);
+        return Diagnostics.Distinct(Errors);
     }
 
     /// <summary>
@@ -110,8 +109,5 @@ public sealed record Err<T>(EquatableArray<GenerationError> Errors) : Result<T>
     public GenerationError First =>
         Errors.Count > 0
             ? Errors[0]
-            : GenerationError.Unlocated(
-                FirebreakDescriptors.InternalError,
-                "Unknown generator failure."
-            );
+            : GenerationError.Unlocated(Descriptors.InternalError, "Unknown generator failure.");
 }

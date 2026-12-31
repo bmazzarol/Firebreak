@@ -1,4 +1,3 @@
-using System;
 using System.Collections;
 using System.Collections.Immutable;
 
@@ -48,7 +47,7 @@ public sealed class EquatableArray<T> : IEnumerable<T>, IEquatable<EquatableArra
     /// <summary>
     /// An empty equatable array.
     /// </summary>
-    public static EquatableArray<T> Empty => new EquatableArray<T>(ImmutableArray<T>.Empty);
+    public static EquatableArray<T> Empty => new(ImmutableArray<T>.Empty);
 
     /// <summary>
     /// A plain <see cref="ImmutableArray{T}" /> is an
@@ -56,8 +55,7 @@ public sealed class EquatableArray<T> : IEnumerable<T>, IEquatable<EquatableArra
     /// already has.
     /// </summary>
     /// <param name="items">The items to wrap.</param>
-    public static implicit operator EquatableArray<T>(ImmutableArray<T> items) =>
-        new EquatableArray<T>(items);
+    public static implicit operator EquatableArray<T>(ImmutableArray<T> items) => new(items);
 
     /// <summary>
     /// Creates an equatable array from the supplied items.
@@ -65,7 +63,7 @@ public sealed class EquatableArray<T> : IEnumerable<T>, IEquatable<EquatableArra
     /// <param name="items">The items to wrap.</param>
     /// <returns>An <see cref="EquatableArray{T}" />.</returns>
     public static EquatableArray<T> Create(params T[] items) =>
-        new EquatableArray<T>(items == null ? ImmutableArray<T>.Empty : items.ToImmutableArray());
+        new(items == null ? ImmutableArray<T>.Empty : items.ToImmutableArray());
 
     /// <summary>
     /// Creates an equatable array from a sequence.
@@ -73,7 +71,7 @@ public sealed class EquatableArray<T> : IEnumerable<T>, IEquatable<EquatableArra
     /// <param name="items">The items to wrap.</param>
     /// <returns>An <see cref="EquatableArray{T}" />.</returns>
     public static EquatableArray<T> Create(IEnumerable<T> items) =>
-        new EquatableArray<T>(items == null ? ImmutableArray<T>.Empty : items.ToImmutableArray());
+        new(items == null ? ImmutableArray<T>.Empty : items.ToImmutableArray());
 
     /// <summary>
     /// The number of elements.
@@ -107,7 +105,7 @@ public sealed class EquatableArray<T> : IEnumerable<T>, IEquatable<EquatableArra
     /// loop, so there is no win to show and the manual loop stays. See
     /// <c>EquatableArrayEqualsBenchmarks</c>.
     /// </remarks>
-    public bool Equals(EquatableArray<T> other)
+    public bool Equals(EquatableArray<T>? other)
     {
         if (other is null)
         {
@@ -131,7 +129,7 @@ public sealed class EquatableArray<T> : IEnumerable<T>, IEquatable<EquatableArra
     }
 
     /// <inheritdoc />
-    public override bool Equals(object obj) => obj is EquatableArray<T> other && Equals(other);
+    public override bool Equals(object? obj) => obj is EquatableArray<T> other && Equals(other);
 
     /// <inheritdoc />
     public override int GetHashCode() => _cachedHash ??= ComputeHash();
@@ -141,7 +139,7 @@ public sealed class EquatableArray<T> : IEnumerable<T>, IEquatable<EquatableArra
         var hash = 0;
         foreach (var item in _items)
         {
-            hash = hash * 17 + EqualityComparer<T>.Default.GetHashCode(item);
+            hash = (hash * 17) + EqualityComparer<T>.Default.GetHashCode(item);
         }
 
         return hash;

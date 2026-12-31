@@ -45,7 +45,7 @@ public class ExtensionTests
             var names = context.SyntaxProvider.CreateSyntaxProvider(
                 (node, _) => node is ClassDeclarationSyntax,
                 (semanticContext, _) =>
-                    FirebreakPipeline.Capture(
+                    Result.Capture(
                         () => ((ClassDeclarationSyntax)semanticContext.Node).Identifier.Text,
                         semanticContext.Node,
                         TestDescriptor
@@ -61,11 +61,8 @@ public class ExtensionTests
                     (result, _) =>
                         result.FlatMap(text =>
                             text.Contains("Bad", StringComparison.Ordinal)
-                                ? FirebreakPipeline.Fail<string>(
-                                    TestDescriptor,
-                                    text + " cannot be emitted"
-                                )
-                                : FirebreakPipeline.Ok(text)
+                                ? Result.Fail<string>(TestDescriptor, text + " cannot be emitted")
+                                : Result.Ok(text)
                         )
                 );
 
@@ -79,7 +76,7 @@ public class ExtensionTests
                 {
                     sourceContext.AddSourceOrReport(
                         "generated.g.cs",
-                        FirebreakPipeline.Ok(SourceText.From(value, Encoding.UTF8))
+                        Result.Ok(SourceText.From(value, Encoding.UTF8))
                     );
                 }
             });
@@ -93,7 +90,7 @@ public class ExtensionTests
             var source = context.SyntaxProvider.CreateSyntaxProvider(
                 (node, _) => node is ClassDeclarationSyntax,
                 (semanticContext, _) =>
-                    FirebreakPipeline.Capture(
+                    Result.Capture(
                         () =>
                             "// " + ((ClassDeclarationSyntax)semanticContext.Node).Identifier.Text,
                         semanticContext.Node,
@@ -111,7 +108,7 @@ public class ExtensionTests
                 sourceContext.AddSourceOrReport("emitted.g.cs", result);
                 sourceContext.AddSourceOrReport(
                     "failed.g.cs",
-                    FirebreakPipeline.Fail<SourceText>(TestDescriptor, "the stage declined")
+                    Result.Fail<SourceText>(TestDescriptor, "the stage declined")
                 );
                 sourceContext.ReportDiagnostics(result);
             });

@@ -5,7 +5,7 @@ reports: a generator reports through `SourceProductionContext`, an analyzer
 reports through the analysis context it was given.
 
 ```csharp
-public class MissingFailureMessageAnalyzer : DiagnosticAnalyzer
+public class MissingFailureMessageAnalyser : DiagnosticAnalyzer
 {
     public void Initialize(AnalysisContext context)
     {
@@ -38,4 +38,4 @@ the end of a stage. A single located failure does not need the loop: a
 A descriptor without a message is a bad rule. Every descriptor in this
 repository is constructed with a message and a help link, and the analyzer that
 enforces it is
-[Tuxedo's `MissingFailureMessageAnalyzer`](https://github.com/bmazzarol/Tuxedo).
+[Tuxedo's `MissingFailureMessageAnalyser`](https://github.com/bmazzarol/Tuxedo).

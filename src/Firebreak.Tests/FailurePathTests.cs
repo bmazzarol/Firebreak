@@ -50,7 +50,7 @@ public class FailurePathTests
     [Fact(DisplayName = "a known failure inside a typed capture is reported")]
     public Task KnownFailureInsideATypedCaptureIsReported() =>
         Arrange(() =>
-                FirebreakPipeline.Capture<int, InvalidOperationException>(
+                Result.Capture<int, InvalidOperationException>(
                     () =>
                         throw new LocatedFailureException(
                             PlainDescriptor.Fail("the stage declined", Root("class Target {}"))
@@ -69,7 +69,7 @@ public class FailurePathTests
     [Fact(DisplayName = "a typed capture reports an unlocated failure")]
     public Task TypedCaptureReportsAnUnlocatedFailure() =>
         Arrange(() =>
-                FirebreakPipeline.Capture<int, InvalidOperationException>(
+                Result.Capture<int, InvalidOperationException>(
                     () =>
                         throw new LocatedFailureException(
                             GenerationError.Unlocated(PlainDescriptor, "no origin")
@@ -87,7 +87,7 @@ public class FailurePathTests
     [Fact(DisplayName = "an unexpected exception in a typed capture falls back")]
     public Task UnexpectedExceptionInATypedCaptureFallsBack() =>
         Arrange(() =>
-                FirebreakPipeline.Capture<int, InvalidOperationException>(
+                Result.Capture<int, InvalidOperationException>(
                     () => throw new TimeoutException("the stage timed out"),
                     _ => PlainDescriptor.Fail("the expected exception"),
                     Root("class Target {}"),
@@ -105,7 +105,7 @@ public class FailurePathTests
     public Task CancelledCaptureRethrows() =>
         Arrange(() => Root("class Target {}"))
             .Act(node =>
-                FirebreakPipeline.Capture<int>(
+                Result.Capture<int>(
                     () =>
                     {
                         throw new OperationCanceledException(TestContext.Current.CancellationToken);
@@ -120,7 +120,7 @@ public class FailurePathTests
     [Fact(DisplayName = "a capture with an on failure handler reports that failure")]
     public Task CaptureWithOnFailureHandlerReports() =>
         Arrange(() =>
-                FirebreakPipeline.Capture<int>(
+                Result.Capture<int>(
                     () =>
                     {
                         throw new InvalidOperationException("the stage declined");
@@ -139,7 +139,7 @@ public class FailurePathTests
     [Fact(DisplayName = "a capture with no descriptor falls back to the internal error")]
     public Task CaptureWithNoDescriptorUsesTheInternalError() =>
         Arrange(() =>
-                FirebreakPipeline.Capture<int>(
+                Result.Capture<int>(
                     () =>
                     {
                         throw new InvalidOperationException("the stage declined");
@@ -158,7 +158,7 @@ public class FailurePathTests
     [Fact(DisplayName = "a handler that throws is reported instead of crashing the driver")]
     public Task AHandlerThatThrowsIsReported() =>
         Arrange(() =>
-                FirebreakPipeline.Capture<int>(
+                Result.Capture<int>(
                     () =>
                     {
                         throw new InvalidOperationException("the stage declined");
@@ -183,14 +183,14 @@ public class FailurePathTests
     [Fact(DisplayName = "a null handler is refused before the stage runs")]
     public Task ANullHandlerIsRefused() =>
         Arrange(() => Root("class Target {}"))
-            .Act(node => FirebreakPipeline.Capture<int>(() => 1, null!, node, null))
+            .Act(node => Result.Capture<int>(() => 1, null!, node, null))
             .Throw<ArgumentNullException>()
             .Assert(exception => Assert.Equal("onFailure", exception.ParamName));
 
     [Fact(DisplayName = "a typed capture reports a handler that throws")]
     public Task ATypedCaptureReportsAHandlerThatThrows() =>
         Arrange(() =>
-                FirebreakPipeline.Capture<int, InvalidOperationException>(
+                Result.Capture<int, InvalidOperationException>(
                     () =>
                     {
                         throw new InvalidOperationException("the stage declined");
@@ -213,7 +213,7 @@ public class FailurePathTests
     [Fact(DisplayName = "a capture fallback can carry message arguments")]
     public Task CaptureFallbackCarriesMessageArguments() =>
         Arrange(() =>
-                FirebreakPipeline.Capture<int>(
+                Result.Capture<int>(
                     () =>
                     {
                         throw new InvalidOperationException("the stage declined");
@@ -233,7 +233,7 @@ public class FailurePathTests
     [Fact(DisplayName = "a guard that declines is reported")]
     public Task AGuardThatDeclinesIsReported() =>
         Arrange(() =>
-                FirebreakPipeline.Validate(Root("class Target { void Method() {} }"), _ =>
+                Result.Validate(Root("class Target { void Method() {} }"), _ =>
                     GenerationError.Unlocated(PlainDescriptor, "the node is not allowed")
                 )
             )
@@ -247,7 +247,7 @@ public class FailurePathTests
     [Fact(DisplayName = "every declining guard is reported")]
     public Task EveryDecliningGuardIsReported() =>
         Arrange(() =>
-                FirebreakPipeline.Validate(
+                Result.Validate(
                     Root("class Target {}"),
                     _ => GenerationError.Unlocated(PlainDescriptor, "first"),
                     _ => GenerationError.Unlocated(PlainDescriptor, "second")
@@ -259,7 +259,7 @@ public class FailurePathTests
     [Fact(DisplayName = "no guards means everything is valid")]
     public Task NoGuardsMeansEverythingIsValid() =>
         Arrange(() =>
-                FirebreakPipeline.Validate(
+                Result.Validate(
                     Root("class Target {}"),
                     Array.Empty<Func<SyntaxNode, GenerationError?>>()
                 )
@@ -269,7 +269,7 @@ public class FailurePathTests
 
     [Fact(DisplayName = "a guard that throws becomes a located failure")]
     public Task GuardThatThrowsBecomesAFailure() =>
-        Arrange(() => FirebreakPipeline.Validate(Root("class Target {}"), node =>
+        Arrange(() => Result.Validate(Root("class Target {}"), node =>
                 {
                     throw new InvalidOperationException("the guard declined");
                 }))
@@ -283,14 +283,14 @@ public class FailurePathTests
     [Fact(DisplayName = "a null guard list is rejected")]
     public Task ANullGuardListIsRejected() =>
         Arrange(() => Root("class Target {}"))
-            .Act(node => FirebreakPipeline.Validate(node, null!))
+            .Act(node => Result.Validate(node, null!))
             .Throw<ArgumentNullException>()
             .Assert(exception => Assert.NotNull(exception));
 
     [Fact(DisplayName = "a guard that is cancelled rethrows instead of reporting")]
     public Task AGuardThatIsCancelledRethrows() =>
         Arrange(() => Root("class Target {}"))
-            .Act(node => FirebreakPipeline.Validate(node, _ =>
+            .Act(node => Result.Validate(node, _ =>
                 {
                     throw new OperationCanceledException();
                 }))
@@ -465,9 +465,7 @@ public class FailurePathTests
     [Fact(DisplayName = "unwrapping an error throws the failure message")]
     public Task UnwrappingAnErrorThrows() =>
         Arrange(() =>
-                FirebreakPipeline.Err<string>(
-                    PlainDescriptor.Fail("cannot unwrap", Root("class Target {}"))
-                )
+                Result.Err<string>(PlainDescriptor.Fail("cannot unwrap", Root("class Target {}")))
             )
             .Act(error => error.Unwrap())
             .Throw<LocatedFailureException>()
@@ -490,7 +488,7 @@ public class FailurePathTests
         Arrange(() =>
             {
                 var root = Root("class Target {}");
-                return FirebreakPipeline.Err<string>(
+                return Result.Err<string>(
                     new[]
                     {
                         PlainDescriptor.Fail("the same failure", root),
@@ -506,7 +504,7 @@ public class FailurePathTests
         Arrange(() =>
             {
                 var root = Root("class Target {}");
-                return FirebreakPipeline.Err<string>(
+                return Result.Err<string>(
                     new[]
                     {
                         PlainDescriptor.Fail("first failure", root),
@@ -537,7 +535,7 @@ public class FailurePathTests
     [Fact(DisplayName = "a handler that returns nothing is reported as an internal failure")]
     public Task AHandlerThatReturnsNothingIsReported() =>
         Arrange(() =>
-                FirebreakPipeline.Capture<int>(
+                Result.Capture<int>(
                     () =>
                     {
                         throw new InvalidOperationException("the stage declined");
@@ -558,7 +556,7 @@ public class FailurePathTests
     [Fact(DisplayName = "a typed handler that returns nothing falls back to the fallback")]
     public Task ATypedHandlerThatReturnsNothingFallsBack() =>
         Arrange(() =>
-                FirebreakPipeline.Capture<int, InvalidOperationException>(
+                Result.Capture<int, InvalidOperationException>(
                     () =>
                     {
                         throw new InvalidOperationException("the stage declined");
@@ -578,14 +576,7 @@ public class FailurePathTests
     [Fact(DisplayName = "a typed capture refuses a missing handler")]
     public Task ATypedCaptureRefusesAMissingHandler() =>
         Arrange(() => Root("class Target {}"))
-            .Act(node =>
-                FirebreakPipeline.Capture<int, InvalidOperationException>(
-                    () => 1,
-                    null!,
-                    node,
-                    null
-                )
-            )
+            .Act(node => Result.Capture<int, InvalidOperationException>(() => 1, null!, node, null))
             .Throw<ArgumentNullException>()
             .Assert(exception => Assert.Equal("onFailure", exception.ParamName));
 
@@ -593,7 +584,7 @@ public class FailurePathTests
     public Task ACancelledCaptureIsNotTurnedIntoAFailure() =>
         Arrange(() => Root("class Target {}"))
             .Act(node =>
-                FirebreakPipeline.Capture<int>(
+                Result.Capture<int>(
                     () =>
                     {
                         throw new OperationCanceledException();
@@ -608,7 +599,7 @@ public class FailurePathTests
 
     [Fact(DisplayName = "a cancelled flat map is not turned into a failure")]
     public Task ACancelledFlatMapIsNotTurnedIntoAFailure() =>
-        Arrange(() => FirebreakPipeline.Ok(42))
+        Arrange(() => Result.Ok(42))
             .Act(result =>
                 result.FlatMap<int>(_ =>
                 {

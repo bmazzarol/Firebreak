@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Immutable;
 using Microsoft.CodeAnalysis;
 
@@ -46,11 +45,11 @@ public sealed record Ok<T>(T Value) : Result<T>
 
         try
         {
-            return new Ok<U>(selector(Value));
+            return selector(Value);
         }
         catch (LocatedFailureException located)
         {
-            return ErrFactory.Create<U>(located.Error);
+            return located.Error;
         }
         catch (OperationCanceledException)
         {
@@ -60,13 +59,7 @@ public sealed record Ok<T>(T Value) : Result<T>
         }
         catch (Exception ex)
         {
-            return ErrFactory.Create<U>(
-                GenerationError.FromException(
-                    descriptor ?? FirebreakDescriptors.InternalError,
-                    ex,
-                    null
-                )
-            );
+            return GenerationError.FromException(descriptor ?? Descriptors.InternalError, ex, null);
         }
     }
 
@@ -87,7 +80,7 @@ public sealed record Ok<T>(T Value) : Result<T>
         }
         catch (LocatedFailureException located)
         {
-            return ErrFactory.Create<U>(located.Error);
+            return located.Error;
         }
         catch (OperationCanceledException)
         {
@@ -95,13 +88,7 @@ public sealed record Ok<T>(T Value) : Result<T>
         }
         catch (Exception ex)
         {
-            return ErrFactory.Create<U>(
-                GenerationError.FromException(
-                    descriptor ?? FirebreakDescriptors.InternalError,
-                    ex,
-                    null
-                )
-            );
+            return GenerationError.FromException(descriptor ?? Descriptors.InternalError, ex, null);
         }
     }
 
@@ -116,11 +103,11 @@ public sealed record Ok<T>(T Value) : Result<T>
         try
         {
             var error = guard(Value);
-            return error is null ? this : ErrFactory.Create<T>(error);
+            return error is null ? this : error;
         }
         catch (LocatedFailureException located)
         {
-            return ErrFactory.Create<T>(located.Error);
+            return located.Error;
         }
         catch (OperationCanceledException)
         {
@@ -128,9 +115,7 @@ public sealed record Ok<T>(T Value) : Result<T>
         }
         catch (Exception ex)
         {
-            return ErrFactory.Create<T>(
-                GenerationError.FromException(FirebreakDescriptors.InternalError, ex, null)
-            );
+            return GenerationError.FromException(Descriptors.InternalError, ex, null);
         }
     }
 

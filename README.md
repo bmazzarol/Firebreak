@@ -28,7 +28,7 @@ public class MyGenerator : ISourceGenerator
     {
         var root = context.Compilation.SyntaxTrees.First().Root;
 
-        var partition = FirebreakPipeline.Partition(
+        var partition = Result.Partition(
             root.DescendantNodes()
                 .OfType<ClassDeclarationSyntax>()
                 .Select(node => Inspect(node))          // Result<DeclarationInfo>
@@ -56,7 +56,7 @@ dotnet add package Firebreak
 and a syntax node location.
 
 ```csharp
-var rendered = FirebreakPipeline
+var rendered = Result
     .Capture(() => GetAttribute(node))
     .Map(attribute => Parse(attribute))
     .Map(model => Render(model));
@@ -92,22 +92,27 @@ The compiler fuses the last `from` with the `select`, so the three-argument
 `SelectMany(collectionSelector, resultSelector)` overload is what makes a
 multi-stage query compile. Like `Map` and `FlatMap`, a selector that throws
 becomes a located diagnostic instead of `AD0001`; the optional descriptor says
-which one to report, defaulting to `FirebreakDescriptors.InternalError` (FB0001).
+which one to report, defaulting to `Descriptors.InternalError` (FB0001).
+
+A `where` clause lowers to `Where`, the query name for `Guard`: the predicate
+returns the located failure that rejects the value, or `null` when the value is
+acceptable. Unlike `Where` over a sequence, which drops what the predicate
+rejects, it keeps the value and turns the rejection into the result's failure.
 
 ## API
 
 | Type | What it gives you |
 | --- | --- |
-| `Result<T>` | `Ok<T>` or `Err<T>`, with `Map`, `FlatMap`, `Guard`, `ToDiagnostics`, the LINQ aliases `Select`/`SelectMany`, and the Result primitives (`OrElse`, `UnwrapOr`, `UnwrapOrElse`) - see the [pipeline pattern article](https://bmazzarol.github.io/Firebreak/articles/pipeline-pattern.html) |
+| `Result` | the non-generic companion that builds a `Result<T>`: `Ok`, `Err`, `From`, `Cast`, `Collect`, `Partition`, `Validate`, `Capture`, `Fail`. It is not generic, so `Result.Ok(value)` infers the type the value carries |
+| `Result<T>` | `Ok<T>` or `Err<T>`, with `Map`, `FlatMap`, `Guard`, `ToDiagnostics`, the LINQ aliases `Select`/`SelectMany`/`Where`, and the Result primitives (`OrElse`, `UnwrapOr`, `UnwrapOrElse`) - see the [pipeline pattern article](https://bmazzarol.github.io/Firebreak/articles/pipeline-pattern.html) |
 | `GenerationError` | descriptor, message, syntax tree and span, materialised with `ToDiagnostic()` |
 | `EquatableArray<T>` | an `ImmutableArray<T>` that compares by value |
 | `PartitionedResult<T>` | the values that succeeded and the failures that did not |
 | `LocatedFailureException` | an exception that already carries its located error |
-| `FirebreakPipeline` | `Capture`, `Partition`, `Validate` |
-| `FirebreakDescriptorExtensions` | `descriptor.Fail(message, node)` for a located failure |
-| `FirebreakSemanticHelpers` | null-safe `GetDeclaredSymbol`, `GetTypeInfo`, `GetConstantValue` |
-| `FirebreakAttributeHelpers` | attribute and argument access that fails with a location |
-| `FirebreakSourceOutputExtensions` | `AddSourceOrReport`, `ReportDiagnostics` |
+| `DescriptorExtensions` | `descriptor.Fail(message, node)` for a located failure |
+| `SemanticHelpers` | null-safe `GetDeclaredSymbol`, `GetTypeInfo`, `GetConstantValue` |
+| `AttributeHelpers` | attribute and argument access that fails with a location |
+| `SourceOutputExtensions` | `AddSourceOrReport`, `ReportDiagnostics` |
 | `IncrementalValuesProviderExtensions` | `PartitionResults` |
 
 ## Using it in a generator

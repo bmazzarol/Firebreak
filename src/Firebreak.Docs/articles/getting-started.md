@@ -46,7 +46,7 @@ public class HelloGenerator : ISourceGenerator
     {
         var root = context.Compilation.SyntaxTrees.First().Root;
 
-        var rendered = FirebreakPipeline
+        var rendered = Result
             .Capture(() => FindTarget(root), root)
             .Map(target => BuildModel(target))
             .Map(model => Render(model));
@@ -119,12 +119,12 @@ return MissingTemplate.Fail($"the method '{model.Name}' has no template string",
 ```
 
 A `GenerationError` converts to `Result<T>` for any `T`, so the failure does not
-have to name the type it would have produced. `FirebreakPipeline.Fail<T>` is the
+have to name the type it would have produced. `Result.Fail<T>` is the
 same thing written out, and it is still the right tool where the compiler cannot
 infer the type, for example a ternary that mixes an `Ok` with an `Err`, or a
 collection literal of results.
 
-`FirebreakDescriptors.InternalError` (`FB0001`) is the fallback used when no
+`Descriptors.InternalError` (`FB0001`) is the fallback used when no
 descriptor is supplied.
 
 ## Implicit or explicit?
@@ -148,7 +148,7 @@ private Result<DeclarationInfo> Inspect(ClassDeclarationSyntax node)
 
 Inside a pipeline the compiler often cannot infer `T`: a ternary that mixes an
 `Ok` with an `Err`, a collection literal of results, a generic helper. There the
-explicit `FirebreakPipeline.Ok<T>` and `FirebreakPipeline.Err<T>` are the right
+explicit `Result.Ok<T>` and `Result.Err<T>` are the right
 tool, because they name the type the inference cannot:
 
 ```csharp
@@ -157,9 +157,9 @@ var results = declarations
         declaration switch
         {
             ClassDeclarationSyntax classDeclaration =>
-                FirebreakPipeline.Ok(Infer(classDeclaration)),
+                Result.Ok(Infer(classDeclaration)),
             _ =>
-                FirebreakPipeline.Err<DeclarationInfo>(
+                Result.Err<DeclarationInfo>(
                     UnsupportedDescriptor.Fail("not a class", declaration)
                 ),
         })
@@ -168,4 +168,4 @@ var results = declarations
 
 Both styles are correct and produce the same value. The convention: implicit
 conversions at `return` boundaries, where the signature states the type; explicit
-`FirebreakPipeline.Ok`/`Err<T>` wherever the type has to be written down anyway.
+`Result.Ok`/`Err<T>` wherever the type has to be written down anyway.

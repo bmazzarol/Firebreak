@@ -4,5 +4,5 @@
 
 Rule ID | Category | Severity | Notes
 --------|----------|----------|-------
-FB0001 | Firebreak | Error | FirebreakDescriptors
-FB0002 | Firebreak | Error | FirebreakDescriptors
+FB0001 | Firebreak | Error | Descriptors
+FB0002 | Firebreak | Error | Descriptors

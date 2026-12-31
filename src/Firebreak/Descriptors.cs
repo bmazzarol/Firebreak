@@ -10,13 +10,13 @@ namespace Firebreak;
 /// These exist so an unexpected exception still produces a readable diagnostic
 /// instead of <c>AD0001</c>.
 /// </remarks>
-public static class FirebreakDescriptors
+public static class Descriptors
 {
     /// <summary>
     /// Reported when a pipeline stage threw something the generator did not
     /// expect.
     /// </summary>
-    public static readonly DiagnosticDescriptor InternalError = new DiagnosticDescriptor(
+    public static readonly DiagnosticDescriptor InternalError = new(
         "FB0001",
         "Generator pipeline failure",
         "The generator caught a failure it could not recover from: {0}",
@@ -32,7 +32,7 @@ public static class FirebreakDescriptors
     /// <see cref="HintNameRegistry" /> so the collision becomes a diagnostic
     /// instead of a crash.
     /// </summary>
-    public static readonly DiagnosticDescriptor DuplicateHintName = new DiagnosticDescriptor(
+    public static readonly DiagnosticDescriptor DuplicateHintName = new(
         "FB0002",
         "Duplicate generated file name",
         "{0} would be generated more than once, so the second one was skipped",

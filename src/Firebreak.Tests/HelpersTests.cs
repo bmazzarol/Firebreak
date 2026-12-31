@@ -47,7 +47,7 @@ public class HelpersTests
                     .OfType<MethodDeclarationSyntax>()
                     .Single();
 
-                return FirebreakSemanticHelpers.GetDeclaredSymbol<IMethodSymbol>(
+                return SemanticHelpers.GetDeclaredSymbol<IMethodSymbol>(
                     method,
                     semanticModel,
                     TestContext.Current.CancellationToken,
@@ -69,7 +69,7 @@ public class HelpersTests
                     .OfType<FieldDeclarationSyntax>()
                     .Single();
 
-                return FirebreakSemanticHelpers.GetDeclaredSymbol<IMethodSymbol>(
+                return SemanticHelpers.GetDeclaredSymbol<IMethodSymbol>(
                     field,
                     semanticModel,
                     TestContext.Current.CancellationToken,
@@ -92,7 +92,7 @@ public class HelpersTests
                 var semanticModel = compilation.GetSemanticModel(compilation.SyntaxTrees[0]);
                 var attribute = root.DescendantNodes().OfType<AttributeSyntax>().Single();
 
-                return FirebreakAttributeHelpers.GetConstantStringArgument(
+                return AttributeHelpers.GetConstantStringArgument(
                     attribute,
                     0,
                     semanticModel,
@@ -110,7 +110,7 @@ public class HelpersTests
                 var root = compilation.SyntaxTrees[0].GetRoot();
                 var attribute = root.DescendantNodes().OfType<AttributeSyntax>().Single();
 
-                return FirebreakAttributeHelpers.TryGetArgument(attribute, 0, TestDescriptor);
+                return AttributeHelpers.TryGetArgument(attribute, 0, TestDescriptor);
             })
             .Assert(result =>
             {
@@ -122,7 +122,7 @@ public class HelpersTests
     public Task AttributesAreFoundByName() =>
         Arrange(() => Compile("class Test { [System.Marker(\"value\")] void Foo() {} }"))
             .Act(compilation =>
-                FirebreakAttributeHelpers.TryGetAttribute(
+                AttributeHelpers.TryGetAttribute(
                     compilation
                         .SyntaxTrees[0]
                         .GetRoot()
@@ -143,7 +143,7 @@ public class HelpersTests
     public Task NestedAttributesAreNotBlamedOnTheDeclaration() =>
         Arrange(() => Compile("class Test { void Foo() { [Marker] var x = 1; } }"))
             .Act(compilation =>
-                FirebreakAttributeHelpers.TryGetAttribute(
+                AttributeHelpers.TryGetAttribute(
                     compilation
                         .SyntaxTrees[0]
                         .GetRoot()
@@ -164,7 +164,7 @@ public class HelpersTests
     public Task MissingAttributeIsLocated() =>
         Arrange(() => Compile("class Test { void Foo() {} }"))
             .Act(compilation =>
-                FirebreakAttributeHelpers.TryGetAttribute(
+                AttributeHelpers.TryGetAttribute(
                     compilation.SyntaxTrees[0].GetRoot(),
                     "Marker",
                     TestDescriptor
@@ -190,7 +190,7 @@ public class HelpersTests
                     .OfType<LiteralExpressionSyntax>()
                     .Single();
 
-                return FirebreakSemanticHelpers.GetTypeInfo(
+                return SemanticHelpers.GetTypeInfo(
                     literal,
                     semanticModel,
                     TestContext.Current.CancellationToken,
@@ -214,7 +214,7 @@ public class HelpersTests
                     .OfType<ClassDeclarationSyntax>()
                     .Single();
 
-                return FirebreakSemanticHelpers.GetTypeInfo(
+                return SemanticHelpers.GetTypeInfo(
                     declaration,
                     semanticModel,
                     TestContext.Current.CancellationToken,
@@ -236,7 +236,7 @@ public class HelpersTests
                 var semanticModel = compilation.GetSemanticModel(compilation.SyntaxTrees[0]);
                 var attribute = root.DescendantNodes().OfType<AttributeSyntax>().Single();
 
-                return FirebreakAttributeHelpers.GetConstantStringArgument(
+                return AttributeHelpers.GetConstantStringArgument(
                     attribute,
                     0,
                     semanticModel,
@@ -265,7 +265,7 @@ public class HelpersTests
                     .OfType<AttributeSyntax>()
                     .Single();
 
-                return FirebreakAttributeHelpers.TryGetArgument(attribute, 5, TestDescriptor);
+                return AttributeHelpers.TryGetArgument(attribute, 5, TestDescriptor);
             })
             .Assert(result =>
             {
@@ -280,7 +280,7 @@ public class HelpersTests
     public Task AliasQualifiedAttributesAreFound() =>
         Arrange(() => Compile("class Test { [global::Marker(\"value\")] void Foo() {} }"))
             .Act(compilation =>
-                FirebreakAttributeHelpers.TryGetAttribute(
+                AttributeHelpers.TryGetAttribute(
                     compilation
                         .SyntaxTrees[0]
                         .GetRoot()

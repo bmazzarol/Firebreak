@@ -35,10 +35,8 @@ public class PartitionTests
 
     [Fact(DisplayName = "a partition of successes has nothing to report")]
     public Task AllSuccessesPartitionCleanly() =>
-        Arrange(() =>
-                new Result<string>[] { FirebreakPipeline.Ok("one"), FirebreakPipeline.Ok("two") }
-            )
-            .Act(results => FirebreakPipeline.Partition(results))
+        Arrange(() => new Result<string>[] { Result.Ok("one"), Result.Ok("two") })
+            .Act(results => Result.Partition(results))
             .Assert(partition =>
             {
                 Assert.False(partition.HasErrors);
@@ -49,7 +47,7 @@ public class PartitionTests
     [Fact(DisplayName = "an empty provider partitions into nothing")]
     public Task EmptyInputPartitionsToNothing() =>
         Arrange(() => ImmutableArray<Result<string>>.Empty)
-            .Act(results => FirebreakPipeline.Partition(results))
+            .Act(results => Result.Partition(results))
             .Assert(partition =>
             {
                 Assert.False(partition.HasErrors);
@@ -65,11 +63,11 @@ public class PartitionTests
                 )
             )
             .Act(tree =>
-                FirebreakPipeline.Partition(
+                Result.Partition(
                     new Result<string>[]
                     {
-                        FirebreakPipeline.Fail<string>(TestDescriptor, "first", tree.GetRoot()),
-                        FirebreakPipeline.Fail<string>(TestDescriptor, "second", tree.GetRoot()),
+                        Result.Fail<string>(TestDescriptor, "first", tree.GetRoot()),
+                        Result.Fail<string>(TestDescriptor, "second", tree.GetRoot()),
                     }
                 )
             )
@@ -84,19 +82,11 @@ public class PartitionTests
     public Task PartitionsCompareByValue() =>
         Arrange(() =>
                 (
-                    first: FirebreakPipeline.Partition(
-                        new Result<int>[]
-                        {
-                            FirebreakPipeline.Ok(1),
-                            FirebreakPipeline.Fail<int>(TestDescriptor, "bad"),
-                        }
+                    first: Result.Partition(
+                        new Result<int>[] { Result.Ok(1), Result.Fail<int>(TestDescriptor, "bad") }
                     ),
-                    second: FirebreakPipeline.Partition(
-                        new Result<int>[]
-                        {
-                            FirebreakPipeline.Ok(1),
-                            FirebreakPipeline.Fail<int>(TestDescriptor, "bad"),
-                        }
+                    second: Result.Partition(
+                        new Result<int>[] { Result.Ok(1), Result.Fail<int>(TestDescriptor, "bad") }
                     )
                 )
             )
@@ -112,12 +102,8 @@ public class PartitionTests
     public Task DifferentPartitionsAreNotEqual() =>
         Arrange(() =>
                 (
-                    first: FirebreakPipeline.Partition(
-                        new Result<int>[] { FirebreakPipeline.Ok(1) }
-                    ),
-                    second: FirebreakPipeline.Partition(
-                        new Result<int>[] { FirebreakPipeline.Ok(2) }
-                    )
+                    first: Result.Partition(new Result<int>[] { Result.Ok(1) }),
+                    second: Result.Partition(new Result<int>[] { Result.Ok(2) })
                 )
             )
             .Act(partitions => partitions.first.Equals(partitions.second))
@@ -132,7 +118,7 @@ public class PartitionTests
                 )
             )
             .Act(tree =>
-                FirebreakPipeline.Err<int>(
+                Result.Err<int>(
                     ImmutableArray.Create(
                         GenerationError.At(TestDescriptor, "first", tree.GetRoot()),
                         GenerationError.At(TestDescriptor, "second", tree.GetRoot())
@@ -145,15 +131,17 @@ public class PartitionTests
                 Assert.Equal("Partition failure: first", result.ToDiagnostics()[0].GetMessage());
             });
 
-    [Fact(DisplayName = "the Result factories build the same shapes as the pipeline")]
+    [Fact(
+        DisplayName = "the companion factories and the implicit conversions build the same shapes"
+    )]
     public Task ResultFactoriesBuildValues() =>
         Arrange(() =>
                 (
-                    value: Result<int>.Ok(7),
-                    singleError: Result<int>.Err(
+                    value: Result.Ok(7),
+                    singleError: Result.Err<int>(
                         GenerationError.Unlocated(TestDescriptor, "single")
                     ),
-                    manyErrors: Result<int>.Err(
+                    manyErrors: Result.Err<int>(
                         EquatableArray<GenerationError>.Create(
                             ImmutableArray.Create(
                                 GenerationError.Unlocated(TestDescriptor, "one"),
@@ -181,7 +169,7 @@ public class PartitionTests
 
     [Fact(DisplayName = "a success carries no diagnostics")]
     public Task SuccessHasNoDiagnostics() =>
-        Arrange(() => FirebreakPipeline.Ok("value"))
+        Arrange(() => Result.Ok("value"))
             .Act(result => result.ToDiagnostics().Length)
             .Assert(count => count == 0);
 

@@ -59,10 +59,10 @@ public class GuardAndOptionTests
     [Fact(DisplayName = "a guard that rejects its input is reported, not swallowed")]
     public Task GuardFailuresAreReportedWhereTheyWereCaught() =>
         Arrange(() =>
-                FirebreakPipeline.Capture(
+                Result.Capture(
                     () =>
                     {
-                        FirebreakPipeline.Validate(1, null!);
+                        Result.Validate(1, null!);
                         return (object)"never reached";
                     },
                     CSharpSyntaxTree
@@ -93,13 +93,13 @@ public class GuardAndOptionTests
                     .First();
 
                 return (
-                    FirebreakSemanticHelpers.GetDeclaredSymbol<IMethodSymbol>(
+                    SemanticHelpers.GetDeclaredSymbol<IMethodSymbol>(
                         target,
                         model,
                         TestContext.Current.CancellationToken,
                         GuardDescriptor
                     ),
-                    FirebreakSemanticHelpers.GetDeclaredSymbol<INamedTypeSymbol>(
+                    SemanticHelpers.GetDeclaredSymbol<INamedTypeSymbol>(
                         target,
                         model,
                         TestContext.Current.CancellationToken
@@ -127,13 +127,13 @@ public class GuardAndOptionTests
                 var literal = root.DescendantNodes().OfType<LiteralExpressionSyntax>().First();
 
                 return (
-                    FirebreakSemanticHelpers.GetTypeInfo(
+                    SemanticHelpers.GetTypeInfo(
                         declaration,
                         model,
                         TestContext.Current.CancellationToken,
                         GuardDescriptor
                     ),
-                    FirebreakSemanticHelpers.GetConstantValue(
+                    SemanticHelpers.GetConstantValue(
                         literal,
                         model,
                         TestContext.Current.CancellationToken,
@@ -170,11 +170,7 @@ public class GuardAndOptionTests
                     .OfType<MethodDeclarationSyntax>()
                     .First();
 
-                return FirebreakAttributeHelpers.TryGetAttribute(
-                    method,
-                    "Anything",
-                    GuardDescriptor
-                );
+                return AttributeHelpers.TryGetAttribute(method, "Anything", GuardDescriptor);
             })
             .Act(result => (result.IsErr, FirstMessage(result)))
             .Assert(outcome =>
@@ -203,9 +199,9 @@ public class GuardAndOptionTests
                     .First();
 
                 return (
-                    FirebreakAttributeHelpers.TryGetArgument(attribute, 0, GuardDescriptor),
-                    FirebreakAttributeHelpers.IsNamed(attribute, "Anything"),
-                    FirebreakAttributeHelpers.IsNamed(null!, "Anything")
+                    AttributeHelpers.TryGetArgument(attribute, 0, GuardDescriptor),
+                    AttributeHelpers.IsNamed(attribute, "Anything"),
+                    AttributeHelpers.IsNamed(null!, "Anything")
                 );
             })
             .Act(outcome => (outcome.Item1.IsErr, outcome.Item2, outcome.Item3))

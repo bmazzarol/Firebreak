@@ -1,4 +1,3 @@
-using System;
 using Microsoft.CodeAnalysis;
 
 namespace Firebreak;
@@ -8,9 +7,9 @@ namespace Firebreak;
 /// </summary>
 /// <remarks>
 /// Throw this from inside a pipeline stage when the failure is known and
-/// located. <c>FirebreakPipeline.Capture</c> and
-/// <see cref="Ok{T}.Map{U}" /> surface it as an <see cref="Err{T}" /> with the
-/// payload intact, instead of treating it as an internal generator bug.
+/// located. <c>Result.Capture</c> and <see cref="Ok{T}.Map{U}" /> surface it as
+/// an <see cref="Err{T}" /> with the payload intact, instead of treating it as
+/// an internal generator bug.
 /// </remarks>
 #pragma warning disable RCS1194 // Exception constructors must be implemented; the GenerationError payload is required
 public sealed class LocatedFailureException : Exception
@@ -49,7 +48,7 @@ public sealed class LocatedFailureException : Exception
     public LocatedFailureException(string message)
         : base(message)
     {
-        Error = GenerationError.Unlocated(FirebreakDescriptors.InternalError, message);
+        Error = GenerationError.Unlocated(Descriptors.InternalError, message);
     }
 
     /// <summary>
@@ -73,7 +72,7 @@ public sealed class LocatedFailureException : Exception
     public LocatedFailureException(string message, Exception cause)
         : base(message, cause)
     {
-        Error = GenerationError.Unlocated(FirebreakDescriptors.InternalError, message);
+        Error = GenerationError.Unlocated(Descriptors.InternalError, message);
     }
 }
 
