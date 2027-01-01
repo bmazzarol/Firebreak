@@ -3,7 +3,7 @@ bin/
 obj/
 /packages/
 .packages/
-/projects/dotnet/node_modules/
+/node_modules
 *.DotSettings.user
 
 # docfx generated output for the profile site
